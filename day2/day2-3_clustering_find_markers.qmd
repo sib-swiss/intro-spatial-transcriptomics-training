@@ -80,7 +80,13 @@ Clustering methods can also incorporate spatial information to identify spatial 
 
 #### Probabilistic: BayesSpace
 
-The `BayesSpace` package performs spatially-aware clustering using a Bayesian modeling approach. Unfortunately it is not possible yet to use it on segmented data, see for example: https://github.com/edward130603/BayesSpace/issues/136 
+<!--
+##!!! TODO (notes: "BayesSpace: check updates to see if works on segmented/imaging-based? Drop otherwise?").
+##!!! Not checked: the status of https://github.com/edward130603/BayesSpace/issues/136 and the BayesSpace NEWS for Bioc 3.23.
+##!!! If still not supported: drop the BayesSpace bonus and keep the hoodscanR bonus added below.
+-->
+
+The `BayesSpace` package performs spatially-aware clustering using a Bayesian modeling approach. Unfortunately it is not possible yet to use it on segmented data, see for example: https://github.com/edward130603/BayesSpace/issues/136
 
 #### Exercise 1: Bonus 
 
@@ -141,8 +147,51 @@ sfe$Banksy <- factor(k$membership)
 table(sfe$Banksy)
 ```
 
-#### Exercise 2: Bonus 
+#### Exercise 2: Bonus
 Perform a similar graph-based clustering on Banksy PCs in the binned `spe` object
+
+<!--
+##!!! NEW (notes: "Other method: hoodscanR", as alternative to BayesSpace for segmented data). Possible since the annotation is now done earlier.
+##!!! hoodscanR clusters cells by the cell-type composition of their neighborhood (k-means), see
+##!!! https://www.bioconductor.org/packages/release/bioc/vignettes/hoodscanR/inst/doc/Quick_start.html
+##!!! UNTESTED. readHoodData() converts the counts assay into a dense data.frame, so it is run on an object with a few genes only
+##!!! (the expression is not used by hoodscanR). Results are then transferred back to sfe.
+-->
+
+#### Neighborhood-based: hoodscanR (Bonus)
+
+Since the cells were annotated in `Exercise 1D`, we can define spatial domains based on the cell-type composition of the neighborhood of each cell, with the `hoodscanR` package.
+
+```{r day2-3-clustering-find-markers-5b}
+#| eval: false
+library(hoodscanR)
+
+## Small object: the expression values are not used, only the coordinates and annotation
+hood_spe <- sfe[1:10, !is.na(sfe$SingleR_label)]
+hood_spe <- readHoodData(hood_spe, anno_col = "SingleR_label")
+
+## k nearest cells and probability of each cell to belong to each cell-type neighborhood
+fnc <- findNearCells(hood_spe, k = 100)
+pm <- scanHoods(fnc$distance)
+hoods <- mergeByGroup(pm, fnc$cells)
+hood_spe <- mergeHoodSpe(hood_spe, hoods)
+
+## Entropy and perplexity of the neighborhood
+hood_spe <- calcMetrics(hood_spe, pm_cols = colnames(hoods))
+## Cluster cells based on their neighborhood (k-means, 8 clusters)
+set.seed(123)
+hood_spe <- clustByHood(hood_spe, pm_cols = colnames(hoods), k = 8)
+
+## Transfer back to sfe
+sfe$hoodscanR <- NA
+sfe$hoodscanR[match(colnames(hood_spe), colnames(sfe))] <- hood_spe$clusters
+sfe$hood_perplexity <- NA
+sfe$hood_perplexity[match(colnames(hood_spe), colnames(sfe))] <- hood_spe$perplexity
+
+plotSpatialFeature(sfe, features = c("hoodscanR", "hood_perplexity"), colGeometryName = "cellSeg")
+plotProbDist(hood_spe, pm_cols = colnames(hoods), by_cluster = TRUE, plot_all = TRUE,
+             show_clusters = as.character(seq(8)))
+```
 
 ## Comparison of results from the different clustering methods
 
@@ -187,11 +236,119 @@ Visualise the clusters obtained with the 3 methods, and compare their spatial di
 
 What is the interpretation of a domain compared to a cluster?
 
-:::   
+<!--
+##!!! MOVED from the former Exercise 7 (annotation), since the annotation is now done before clustering
+-->
 
-<!-- 
+How do the clusters and domains match the cell types annotated in `Exercise 1D`?
+
+:::
+
+<!--
 TO DO: answer this
 -->
+
+::: {.callout-tip collapse="true"}
+### Answer
+
+<!--
+##!!! MOVED from the former Exercise 7: comparison Leiden clusters vs. SingleR labels.
+##!!! Unchanged code (margin = 1: proportion of each label within each cluster).
+-->
+
+```{r day2-3-clustering-find-markers-7b}
+plotSpatialFeature(sfe,
+                   colGeometryName = "cellSeg",
+                   features = "SingleR_label") +
+  plotSpatialFeature(sfe,
+                   colGeometryName = "cellSeg",
+                   features = "Leiden")
+
+## For a more formal comparison
+tab_prop <- prop.table(table(sfe$Leiden, sfe$SingleR_label), margin = 1)
+## Display the proportions: round and remove 0s
+num_mat <- round(tab_prop, 2)
+num_mat[num_mat == 0] <- ""
+
+pheatmap(
+  tab_prop,
+  cluster_rows = TRUE,
+  cluster_cols = TRUE,
+  color = viridis(100, option = "magma", direction = -1),
+  display_numbers = num_mat,
+  main = "Leiden clusters vs. SingleR labels"
+)
+```
+
+<!--
+##!!! NEW (notes: formal comparison of Leiden clusters vs. Banksy domains). Code from the notes; the annotation_colors argument
+##!!! (referring to SingleR_label) was removed since it does not apply to this table.
+-->
+
+```{r day2-3-clustering-find-markers-7c}
+tab_prop <- prop.table(table(sfe$Leiden, sfe$Banksy), margin = 2)
+num_mat <- round(tab_prop, 2)
+num_mat[num_mat == 0] <- ""
+pheatmap(
+  tab_prop,
+  cluster_rows = TRUE,
+  cluster_cols = TRUE,
+  color = viridis(100, option = "magma", direction = -1),
+  display_numbers = num_mat,
+  main = "Leiden clusters vs. Banksy domains"
+)
+
+## Same for the Banksy domains vs. SingleR labels
+tab_prop <- prop.table(table(sfe$Banksy, sfe$SingleR_label), margin = 1)
+num_mat <- round(tab_prop, 2)
+num_mat[num_mat == 0] <- ""
+pheatmap(
+  tab_prop,
+  cluster_rows = TRUE,
+  cluster_cols = TRUE,
+  color = viridis(100, option = "magma", direction = -1),
+  display_numbers = num_mat,
+  main = "Banksy domains vs. SingleR labels"
+)
+```
+
+<!--
+##!!! TODO: write the interpretation (cluster = group of transcriptionally similar cells, close to a cell type;
+##!!! domain = spatially contiguous region with a mixture of cell types). Check against the rendered heatmaps.
+-->
+:::
+
+<!--
+##!!! NEW (notes: "Compare different lambda more formally"; "lambda ... => but this didn't seem to be the case when looking at the plots!
+##!!! because too few clusters?"). Bonus: cluster the Banksy PCs computed with several lambda values (Exercise 5 bonus) at a higher resolution.
+##!!! UNTESTED; requires the reductions PCA_banksy_lam0 / lam0.2 / lam0.8 from the Exercise 5 bonus.
+-->
+
+::: callout-important
+### Bonus exercise
+If you computed Banksy PCs for several values of `lambda` in Exercise 5, cluster each of them with the same parameters (try also a higher `resolution`). Compare the clusters with the SingleR labels. Do small `lambda` values give clusters closer to cell types, and large values clusters closer to domains?
+:::
+
+::: {.callout-tip collapse="true"}
+### Answer
+
+```{r day2-3-clustering-find-markers-7d}
+#| eval: false
+for (lam in c("0", "0.2", "0.8")) {
+  g <- buildSNNGraph(sfe, use.dimred = paste0("PCA_banksy_lam", lam), type = "jaccard", k = 20)
+  k <- cluster_leiden(g, objective_function = "modularity", resolution = 0.6)
+  colData(sfe)[[paste0("Banksy_lam", lam)]] <- factor(k$membership)
+}
+plotSpatialFeature(sfe, features = c("Banksy_lam0", "Banksy_lam0.2", "Banksy_lam0.8"),
+                   colGeometryName = "cellSeg")
+
+## Agreement with the cell types (adjusted Rand index)
+## (cells without a SingleR label are excluded)
+ok <- !is.na(sfe$SingleR_label)
+sapply(c("Banksy_lam0", "Banksy_lam0.2", "Banksy_lam0.8"), \(x)
+  bluster::pairwiseRand(colData(sfe)[[x]][ok], sfe$SingleR_label[ok], mode = "index", adjusted = TRUE))
+```
+:::
 
 ## Save the object
 

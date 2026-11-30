@@ -12,6 +12,11 @@ execute:
 knitr::opts_chunk$set(cache.lazy = FALSE)
 ```
 
+<!--
+##!!! CHANGED: this exercise is now taught on day 2 (block 2, see schedule). File name kept; moved to the "day 2" menu in _quarto.yml.
+##!!! Notes on "Plot cell area vs. nUMIs" and "tiles borders visible" are already covered here (Exercise 4, transcript maps).
+-->
+
 ## QC imaging ST data
 
 Imaging-based spatial transcriptomics platforms require specific quality control steps because of the specific technology they use. Three sources of error are specific to imaging-based ST and shape the QC strategy:
@@ -136,6 +141,8 @@ table(is_any_neg)
 `addPerCellQCMetrics()` (from `scuttle`) computes, for every cell, the total counts and the percentage of counts falling into each subset we hand it. The `_percent` columns are the key background metric. 
 
 ```{r day1-2b-img-qc-8}
+##!!! TODO (notes: scuttle -> scrapper): could use scrapper::quickRnaQc.se() as in Exercise 2A; kept scuttle here because
+##!!! the downstream code uses the scuttle column names (subsets_*_percent, subsets_*_sum) for 4 subsets.
 # run scuttle() automatic QC function
 sfe <- addPerCellQCMetrics(sfe, subsets = list(unassigned = is_blank,
                                                negProbe = is_neg,
@@ -187,6 +194,18 @@ plotSpatialFeature(sfe, "subsets_any_neg_sum", colGeometryName = "cellSeg",
 
 Change this cutoff to a more stringent one. What do you conclude about the quality of this sample?
 
+<!--
+##!!! NEW (participant feedback: less copy-pasting): fill-in-the-blanks skeleton
+-->
+
+```{r day1-2b-img-qc-11b}
+#| eval: false
+sfe$more_neg <- sfe$subsets_any_neg_percent > ___
+plotSpatialFeature(sfe, ___, colGeometryName = "cellSeg", show_axes = TRUE) +
+  geom_sf(data = SpatialFeatureExperiment::centroids(sfe)[sfe$more_neg,],
+          size = 0.5, color = "darkred")
+```
+
 :::
 
 :::{.callout-tip collapse="true"}
@@ -230,7 +249,13 @@ The negative-control signal is low across the entire tissue (most bins are pale,
 
 The denser bins are not random: they coincide with morphologically crowded regions, see for example the folded edge along the left margin, or the structure in the lower-right. Cells with higher transcript complexity could also lead to more non-specific binding and misdecoding since more amplified product leads to more non-specific binding and misdecoding.
 
-Crucially, there are no straight lines, regular grids, or isolated bright squares in empty space, so there is no sign of field-of-view stitching seams or discrete optical artifacts. 
+Crucially, there are no straight lines, regular grids, or isolated bright squares in empty space, so there is no sign of field-of-view stitching seams or discrete optical artifacts.
+
+<!--
+##!!! NEW (notes: "tiles borders visible"): link with Exercise 2A, where participants look for tile borders in the Visium HD QC maps.
+-->
+
+Compare with the Visium HD QC maps of `Exercise 2A`: did you notice straight lines there?
 
 <!-- Put this as bonus? --> 
 

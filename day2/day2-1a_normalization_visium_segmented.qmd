@@ -51,14 +51,22 @@ sfe
 
 ## Log-normalization
 
-The object contains raw counts. We use the `scuttle::logNormCounts()` function to compute size factors and add a `logcounts` assay.
+<!--
+##!!! CHANGED (notes: scuttle -> scrapper): scrapper::normalizeRnaCounts.se() instead of scuttle::logNormCounts().
+##!!! Default: library-size factors (column sums), centered; log-transformed with pseudo-count 1. Size factors stored in colData(sfe)$sizeFactor.
+##!!! UNTESTED: written from scrapper 1.6.0 source. Previous version kept below (eval: false).
+-->
 
-::: callout-note
-This function will deprecate soon and replaced by the faster `scrapper::normalizeRnaCounts.se()` function.
-:::
+The object contains raw counts. We use the `scrapper::normalizeRnaCounts.se()` function to compute library size factors and add a `logcounts` assay.
 
 ```{r day2-1a-normalization-visium-segmented-3}
 assayNames(sfe)
+sfe <- normalizeRnaCounts.se(sfe)
+```
+
+```{r day2-1a-normalization-visium-segmented-3-old}
+#| eval: false
+##!!! PREVIOUS VERSION (scuttle)
 sfe <- logNormCounts(sfe)
 ```
 
@@ -86,8 +94,7 @@ Other more advanced normalization methods exist for scRNA-seq data, which aim at
 We can inspect whether size factors have a spatial pattern. 
 
 ```{r day2-1a-normalization-visium-segmented-5}
-colData(sfe)$sizeFactor <- sizeFactors(sfe)
-
+##!!! CHANGED: sizeFactor column already added to colData by normalizeRnaCounts.se()
 plotSpatialFeature(
     sfe,
     colGeometryName = "cellSeg", features = "sizeFactor"
@@ -98,6 +105,35 @@ plotSpatialFeature(
 ## Exercise 2
 
 Do size factors show a spatial pattern across the tissue region? What biological or technical effects could explain this?
+
+<!--
+##!!! NEW (annotation moved before QC): size factors per cell type
+-->
+
+Compare the size factors across the cell types annotated in `Exercise 1D`. What is the consequence of library-size normalization for the comparison of cell types?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer
+
+<!--
+##!!! NEW answer. Wording based on the notes ("scran/scTransform: cell type differences are normalised for, which could be
+##!!! detrimental to domain identification; not doing so gives a lot of weight to the most highly expressed genes")
+-->
+
+```{r day2-1a-normalization-visium-segmented-5b}
+ggcells(sfe, aes(x = SingleR_label, y = sizeFactor, fill = SingleR_label)) +
+  geom_violin(scale = "width") +
+  scale_y_log10() +
+  labs(x = NULL) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
+
+## Size factors are proportional to the library size, which correlates with the cell area
+plot(sfe$area, sfe$sizeFactor, log = "xy", pch = 16, col = rgb(0, 0, 0, 0.05),
+     xlab = "Cell area", ylab = "Size factor")
+```
+
+Size factors differ across cell types. Library-size normalization removes these differences, which may partly be biological (cell size, RNA content). Not normalizing would give more weight to the cells and genes with the highest counts.
 :::
 
 ## Scaling selected features
@@ -157,6 +193,57 @@ Look back at the spatial plot of Visium HD size factors. Would you expect a spat
 Not necessarily. Some spatial pattern in size factors may reflect technical effects, but some may reflect real tissue structure, local cell density, or biological differences. A spatially-aware method should avoid removing meaningful spatial biology while reducing unwanted technical variation.
 :::
 
+<!--
+##!!! NEW (notes: "try SpaNorm? how does it perform? Show results on very complex villi structures" + "Issues with SpaNorm").
+##!!! Bonus: run SpaNorm and compare with library-size normalization and no normalization.
+##!!! SpaNorm() overwrites the "logcounts" assay, so it is run on a copy of the object.
+##!!! UNTESTED: written from the SpaNorm vignette (GitHub version 1.7.17). Check arguments and runtime on the course VM (Bioc 3.23).
+##!!! Discussion points below are from the notes (instructors' assessment), phrased as questions. Verify each before presenting:
+##!!!   - "none" (no normalization) performs as well in the benchmark? claims not matching figures? benchmark not reproducible?
+##!!!   - SpaNorm starts from spatial smoothing, so domains are expected to be more coherent: is a comparison against non-smoothing methods fair?
+##!!!   - "weird discretization of counts" in the normalized output (logPAC): check on the plots below
+##!!!   - should this problem rather be handled at the QC step?
+-->
+
+### Bonus: running SpaNorm
+
+::: callout-important
+## Bonus exercise
+Run `SpaNorm` on the Visium HD object (see the [package vignette](https://bioconductor.org/packages/SpaNorm)) and compare the normalized expression of `PIGR` with the library-size normalized values and with non-normalized values (`log1p` of the counts). Focus on the complex villi structures.
+
+- What does the `logcounts` assay contain after running `SpaNorm` with the default `adj.method`?
+- Does the spatial pattern of `PIGR` change? Do you see a discretization of the normalized values?
+- Read the benchmark in the `SpaNorm` paper critically: which methods are compared, and is the comparison fair for a method based on spatial smoothing?
+:::
+
+::: {.callout-tip collapse="true"}
+## Answer
+
+```{r day2-1a-normalization-visium-segmented-7b}
+#| eval: false
+library(SpaNorm)
+
+sfe_spanorm <- sfe
+set.seed(36)
+## sample.p: proportion of cells used to fit the model (default 0.25)
+sfe_spanorm <- SpaNorm(sfe_spanorm, sample.p = 0.25)
+
+## Store the 3 versions in the original object for comparison
+assay(sfe, "logcounts_spanorm") <- logcounts(sfe_spanorm)
+assay(sfe, "logcounts_none") <- log1p(counts(sfe))
+
+p1 <- plotSpatialFeature(sfe, "PIGR", colGeometryName = "cellSeg", exprs_values = "logcounts_none") + ggtitle("No normalization")
+p2 <- plotSpatialFeature(sfe, "PIGR", colGeometryName = "cellSeg", exprs_values = "logcounts") + ggtitle("Library size")
+p3 <- plotSpatialFeature(sfe, "PIGR", colGeometryName = "cellSeg", exprs_values = "logcounts_spanorm") + ggtitle("SpaNorm")
+p1 + p2 + p3
+
+## Distribution of the normalized values for one gene
+hist(as.numeric(assay(sfe, "logcounts_spanorm")["PIGR", ]), breaks = 200, main = "SpaNorm, PIGR")
+```
+
+By default, `SpaNorm` stores percentile-adjusted counts (logPAC) in the `logcounts` assay.
+:::
+
 ## Save normalized object
 
 We save the normalized Visium HD object for downstream exercises.
@@ -178,7 +265,11 @@ gc()
 ::: callout-important
 **Key Takeaways:**
 
-- `logNormCounts()` adds a `logcounts` assay and stores size factors.
+<!--
+##!!! CHANGED: first bullet (scrapper)
+-->
+
+- `normalizeRnaCounts.se()` (or `logNormCounts()`) adds a `logcounts` assay and stores size factors.
 - Scaling centers and rescales genes after normalization.
 - Spatial structure in size factors may be technical, biological, but likely reflects both.
 :::

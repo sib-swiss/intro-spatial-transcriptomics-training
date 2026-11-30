@@ -91,7 +91,7 @@ roi_visium
 Download P2 Visium HD data:
 
 ```{r day1-1a-SpatialExperiment-5}
-options(timeout = 600) # Increase if download takes too long
+options(timeout = 2000) # Increase if download takes too long
 
 data_dir <- "data"
 dir.create(data_dir, showWarnings = FALSE)

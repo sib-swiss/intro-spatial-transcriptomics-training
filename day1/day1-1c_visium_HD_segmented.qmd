@@ -52,39 +52,11 @@ Since `Space Ranger` version 4, the output of cell segmentation is available as 
 
 ## Data download
 
-```{r day1-1c-visium_HD_segmented-2}
-options(timeout = 2000)
+This should have already been done in the `Data for the course` section of the first practical `day1-1a_SpatialExperiment.qmd`. The data files were downloaded from https://www.10xgenomics.com/datasets/visium-hd-cytassist-gene-expression-libraries-of-human-crc-v4 ("Output and supplementary files"), and to make the data package lighter only the required ones were kept.
 
-if (!dir.exists("data/segmented_outputs/")) {
-  dir.create("data", showWarnings = FALSE)
-  download.file(
-    url = "https://cf.10xgenomics.com/samples/spatial-exp/4.0.1/Visium_HD_Human_Colon_Cancer/Visium_HD_Human_Colon_Cancer_segmented_outputs.tar.gz",
-    destfile = "data/Visium_HD_Human_Colon_Cancer_segmented_outputs.tar.gz",
-    mode = "wb"
-  )
-
-  untar(
-    tarfile = "data/Visium_HD_Human_Colon_Cancer_segmented_outputs.tar.gz",
-    exdir = "data/"
-  )
-
-  download.file(
-    url = "https://cf.10xgenomics.com/samples/spatial-exp/4.0.1/Visium_HD_Human_Colon_Cancer/Visium_HD_Human_Colon_Cancer_barcode_mappings.parquet",
-    destfile = "data/segmented_outputs/Visium_HD_Human_Colon_Cancer_barcode_mappings.parquet",
-    mode = "wb"
-  )
-
-  file.remove("data/Visium_HD_Human_Colon_Cancer_segmented_outputs.tar.gz")
-} else {
-  message("Data exists, please proceed to next steps!")
-}
-```
 
 <!-- 
-TO DO: this should be available from the package downloaded in day1-1, but it seems some nuclear segmentation data was missing to read it in 
-this year we directly read in data with the SpatialFeatureExperiment::readVisiumHD(use_cellseg = TRUE), which adds 3 colGeometries directly: "centroids", "cellSeg" and "nucSeg". We are fow now missing the file: `nucleus_segmentations.geojson`
-
-TO DO: remove the above section when this is done by Deepak 
+TO DO: `nucleus_segmentations.geojson` added by Deepak? It is required below
 --> 
 
 ::: callout-important
