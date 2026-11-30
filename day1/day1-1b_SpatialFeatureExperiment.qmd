@@ -31,7 +31,9 @@ library(ggplot2)
 library(patchwork)
 library(scuttle)
 library(sfarrow)
-library(HDF5Array)
+library(alabaster.base)
+library(alabaster.sfe)
+library(fs)
 ```
 
 ## Input data
@@ -189,8 +191,6 @@ ggplot(xy, aes(x = x, y = y)) +
   labs(x = "x", y = "y")
 ```
 
-<!-- TO DO: ask to flip coordinates here? I'm rather only asking a question related to the coordinates below for now -->
-
 ::: callout-important
 ## Exercise 4
 
@@ -215,11 +215,15 @@ ggplot(xy, aes(x = -y, y = -x)) +
 In the Visium HD exercise, each point or square represents a 16 um spatial bin. In the Xenium exercise, each point represents a segmented cell centroid. This is one of the key conceptual differences between binned sequencing-based spatial data and image-based cell-resolved spatial data.
 :::
 
-We can also visualize expression for a marker gene. For example, `PIGR` is present in the Xenium panel and shows a clear spatial pattern in this region. We renamed the rows to gene symbols after import, which is why we can refer to this marker as `"PIGR"` rather than by its Ensembl ID. At this stage we plot the number of molecules since log-normalized counts will be introduced later in the course. The `plotSpatialFeature()` function from the `Voyager` package is handy:
+We can visualize the expression of a marker gene (if it's in the Xenium panel). For example, `PIGR` shows a clear spatial pattern in this region. We renamed the rows to gene symbols after import, which is why we can refer to this marker as `"PIGR"` rather than by its Ensembl ID. At this stage we plot the number of molecules since log-normalized counts will be introduced later in the course. 
+
+The `plotSpatialFeature()` function from the `Voyager` package is a quite convenient analog to the `plotVisium()` function seen early:
 
 ```{r day1-1b-SFE-11}
 plotSpatialFeature(sfe, "PIGR", exprs_values = "counts")
 ```
+
+The `Voyager` package also provides many other plotting and spatial statistics functions for `SpatialFeatureExperiment` objects. See the [Voyager Xenium vignette](https://pachterlab.github.io/voyager/articles/vig5_xenium.html).
 
 ::: callout-important
 ## Exercise 5
@@ -245,10 +249,10 @@ p_xen <- ggplot(xy, aes(x = -y, y = x, color=PIGR)) +
   theme_bw() 
 
 ## load the object from Exercise 1A
-spe <- loadHDF5SummarizedExperiment(dir="results/day1/", prefix="01.1a_spe_")
+spe <- alabaster.base::readObject("results/day1/01.1a_spe")
 xy <- data.frame(spatialCoords(spe), colData(spe), PIGR=counts(spe)["PIGR",] + 1)
 names(xy)[1:2] <- c("x", "y")
-p_vis <- ggplot(xy, aes(x = x, y = y, color=PIGR)) +
+p_vis <- ggplot(xy, aes(x = x, y = -y, color=PIGR)) +
   geom_point(size = 1, shape=15) +
   coord_fixed() +
   scale_color_gradient(trans = "log", low = "white", high = "red") +
@@ -262,12 +266,20 @@ p_xen + p_vis
 ## Exercise 6
 
 Use the `plotSpatialFeature()` function to visualize the cell segmentation mask, colored by cell area, and the nuclei segmentation mask, colored by nucleus area
+
+```{r day1-1b-SFE-13a}
+#| eval: false
+plotSpatialFeature(sfe, 
+                   colGeometryName=____, 
+                   features=____)
+```
+
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Answer
 
-```{r day1-1b-SFE-13}
+```{r day1-1b-SFE-13b}
 plotSpatialFeature(sfe, 
                    colGeometryName="cellSeg", 
                    features="cell_area") 
@@ -280,17 +292,38 @@ plotSpatialFeature(sfe,
 
 ## Save the object
 
-In the `Exercise 1A` we used the function `saveHDF5SummarizedExperiment` because the count matrix of the `SpatialExperiment` object is stored on-disk for efficiency.
+As in the `Exercise 1A` we use the `alabaster` framework to save the object. Here the appropriate package to represent a `SpatialFeatureExperiment` object on disk is `alabaster.sfe`. See the package vignette [here](https://bioconductor.org/packages/3.23/bioc/vignettes/alabaster.sfe/inst/doc/Overview.html).
 
-As you could see above, the `SpatialFeatureExperiment` includes additional layers, and some of them are also not loaded in memory. This complicates things further and even saving the object with the  `saveHDF5SummarizedExperiment` function does not allow to fully re-import it.
-
-A nice way to save the object is to use the `alabaster.sfe` package, implementing a (language agnostic) format to represent `SpatialFeatureExperiment` on disk (see the [ArtifactDB project](https://github.com/ArtifactDB)). See the package vignette [here](https://bioconductor.org/packages/3.23/bioc/vignettes/alabaster.sfe/inst/doc/Overview.html).
+How is the object saved? Inspect the on-disk structure
 
 ```{r day1-1b-SFE-14}
-dir.create("results/day1", showWarnings = FALSE, recursive = TRUE)
-
 alabaster.sfe::saveObject(sfe, "results/day1/01.1b_sfe_xenium")
+
+fs::dir_tree("results/day1/01.1b_sfe_xenium")
+
+# The saved object can be re-imported with:
+
+sfe <- alabaster.base::readObject("results/day1/01.1b_sfe_xenium")
 ```
+
+## Bonus exercise
+
+For `python` afficionadios, you can read-in easily the objects saved with `alabaster` using the matching `dolomite` packages. See https://artifactdb.github.io/dolomite-sfe/ for the `SpatialFeatureExperiment` objects
+
+::: {.callout-tip collapse="true"}
+## Answer
+
+```{python}
+#| eval: false
+import dolomite_base as dl
+sfe = dl.read_object("results/day1/01.1b_sfe_xenium")
+print(sfe)
+```
+:::
+
+<!-- 
+TO DO: test this!
+--> 
 
 Clear your environment:
 

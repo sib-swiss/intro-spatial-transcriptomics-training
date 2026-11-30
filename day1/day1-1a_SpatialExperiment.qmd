@@ -30,8 +30,6 @@ library(downlit)
 library(xml2)
 library(GenomeInfoDb)
 library(scrapper)
-# library(SingleR)
-# library(BayesSpace)
 library(xgboost)
 library(namer)
 library(styler)
@@ -49,7 +47,9 @@ library(ggspavis)
 library(patchwork)
 library(dplyr)
 library(scuttle)
-library(HDF5Array)
+library(alabaster.base)
+library(alabaster.spatial)
+library(fs)
 ```
 
 <!-- TO DO: check here and in other qmd which packages are required -->
@@ -62,6 +62,16 @@ For this sample, the study provides Visium HD data at 2, 8, and 16 um resolution
 
 In this exercise we will work with **Visium HD** data and focus on the "binned output" available as an output of the Space Ranger pipeline (version 3.0). The full output is very large, so for practical reasons we use a region of interest, selected to include an interesting part of the tissue, because it contains gland-like epithelial structures together with stromal or lower-density areas:
 
+<!--
+##!!! TO DO (notes + participant feedback): is subsetting really needed? Options to evaluate before the course:
+##!!!   - use the whole slide (check runtime/memory)
+##!!!   - select a different ROI that contains a clear QC issue (e.g., air bubble, tile borders) to make Exercise 2A more instructive
+##!!! TO DO (participant feedback): provide another dataset participants can use to practice on their own, e.g.:
+##!!!   - ATERA WTA FFPE human breast cancer: https://www.10xgenomics.com/datasets/atera-wta-ffpe-human-breast-cancer
+##!!!   - matched Xenium human breast biomarkers: https://www.10xgenomics.com/datasets/xenium-ffpe-human-breast-biomarkers
+##!!!   - check for public Illumina spatial data: https://www.illumina.com/company/news-center/press-releases/2026/582e652d-8a03-475c-87da-db84a18b0b1a.html
+##!!!   - GSE311609 / bdsc-tds resources: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE311609
+-->
 
 ```{r day1-1a-SpatialExperiment-4}
 # Define region of interest (roi)
@@ -81,7 +91,7 @@ roi_visium
 Download P2 Visium HD data:
 
 ```{r day1-1a-SpatialExperiment-5}
-options(timeout = 600)
+options(timeout = 600) # Increase if download takes too long
 
 data_dir <- "data"
 dir.create(data_dir, showWarnings = FALSE)
@@ -167,7 +177,6 @@ spe <- spe[, spatialCoords(spe)[, 1] >= roi_visium[["xmin"]] &
   spatialCoords(spe)[, 1] <= roi_visium[["xmax"]] &
   spatialCoords(spe)[, 2] >= roi_visium[["ymin"]] &
   spatialCoords(spe)[, 2] <= roi_visium[["ymax"]]]
-
 spe
 ```
 
@@ -192,6 +201,8 @@ The measurements of RNA molecules are indirect: targeted probe pairs are hybridi
 The smallest Visium HD bins are 2x2 um. Larger bins are pools of neighboring 2 um bins: an 8 um bin aggregates 16 smaller bins, and a 16 um bin aggregates 64 smaller bins. This increases the number of UMIs per gene and per bin and reduces the sparsity of the data. This is of course at the cost of spatial resolution, and it should be kept in mind that a 16 um may captures material from multiple cells. For this course, 16 um bins are a practical compromise. They make the object smaller and faster to plot and process while still preserving tissue-level spatial structure. 
 
 The [Space Ranger web summary](https://www.10xgenomics.com/datasets/visium-hd-cytassist-gene-expression-libraries-of-human-crc) and metrics summary are useful reports for checking processing quality before using the sample in the course.
+
+You can find the report for this slide at: `data/Human_Colon_Cancer_P2/reports/Visium_HD_Human_Colon_Cancer_P2_web_summary.html`
 :::
 
 ## Exploring the object
@@ -200,7 +211,7 @@ In this exercise, we will inspect the `SpatialExperiment` class used to store th
 
 ![Overview of the `SpatialExperiment` class structure](../assets/images/spe.png)
 
-*Note*: The practical `Exercise 1B` uses a Xenium dataset stored into a `SpatialFeatureExperiment` class, which is an extension of the `SpatialExperiment` incorporating geometries, allowing to store cell segmentation polygons for example.
+*Note*: In the next exercises we will use a `SpatialFeatureExperiment` class to stor the objects, which is an extension of the `SpatialExperiment` incorporating geometries, allowing to store cell segmentation polygons for example.
 
 
 ::: callout-important
@@ -223,7 +234,7 @@ Questions:
 
 -   What kind of data is stored in each slot?
 -   How many bins and genes are retained in the subsetted `spe` object?
--   Are all retained bins within the tissue area?
+-   Are the bins within the tissue area? Why? (see the tissue detection algorithm description: https://www.10xgenomics.com/support/software/space-ranger/3.0/algorithms-overview/image-processing#tissue-detection)
 -   Bonus: what class is used to store the UMI count matrix? What is special about it?
 :::
 
@@ -237,7 +248,7 @@ colData(spe) |> head()
 ncol(spe)
 ```
 
-We can check whether bins are covered by tissue:
+We can check whether bins are covered by tissue. All of them are within the tissue slice because we subseted to a small regions within the tissue. Note that the spots detected to be within the tissue do not always capture cells, for example if they overlap lumens and cavities:
 
 ```{r day1-1a-SpatialExperiment-9}
 colData(spe) |>
@@ -246,7 +257,6 @@ colData(spe) |>
   summarise(number = n())
 ```
 
-<!-- TO DO: This doesn't seem to work very well since some spots obviously are not in_tissue...-->
 
 The slot `rowData` contains gene metadata:
 
@@ -300,7 +310,7 @@ plotVisium(spe, spots = FALSE)
 Then we overlay the 16 um bins to see which part of the tissue was covered by the array:
 
 ```{r day1-1a-SpatialExperiment-17}
-plotVisium(spe, point_shape = 22, point_size = 0.5)
+plotVisium(spe, point_shape = 22, point_size = 0.5) 
 ```
 
 ::: callout-important
@@ -329,12 +339,54 @@ plotVisium(spe,
 )
 ```
 
+Produce the same plot without the H&E background (fill-in the blanks `___` in the skeleton).
+
+```{r day1-1a-SpatialExperiment-18b}
+#| eval: false
+
+?plotVisium
+plotVisium(spe,
+  annotate = "PIGR",
+  assay = "counts",
+  zoom = TRUE,
+  point_size = 1,
+  point_shape = 22,
+  ___ = FALSE
+)
+```
+
+::: {.callout-tip collapse="true"}
+## Answer
+```{r day1-1a-SpatialExperiment-18c}
+#| warning: false
+plotVisium(spe,
+  annotate = "PIGR",
+  assay = "counts",
+  zoom = TRUE,
+  point_size = 1,
+  point_shape = 22,
+  image = FALSE
+)
+
+```
+:::
+
 ::: callout-important
 ## Exercise 4
 
 Check the usage of `plotVisium` with `?plotVisium`. Create a plot that zooms into the selected region and colors the bins according to column `array_row`.
 
-In which slot is `array_row` stored, and what does it represent?
+In which slot is `array_row` stored, and what does it represent? Fill-in the blanks `___` in the skeleton before opening the answer.
+
+```{r day1-1a-SpatialExperiment-19a}
+#| eval: false
+plotVisium(
+  spe,
+  annotate = ___,
+  zoom = ___,
+  point_shape = 22
+)
+```
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -342,7 +394,8 @@ In which slot is `array_row` stored, and what does it represent?
 
 The column `array_row` is stored in `colData`. It represents the row position of each bin in the Visium HD grid, so the plot shows a smooth coordinate gradient across the selected region. This is technical spatial metadata, not a gene expression pattern.
 
-```{r day1-1a-SpatialExperiment-19}
+```{r day1-1a-SpatialExperiment-19b}
+#| warning: false
 plotVisium(
   spe,
   annotate = "array_row",
@@ -357,7 +410,7 @@ plotVisium(
 ::: callout-important
 ## Exercise 5
 
-Subset the `SpatialExperiment` object to retain only bins that are within the tissue area.
+Subset the `SpatialExperiment` object to retain only bins that are really overlapping some cells within the tissue. How would you proceed?
 
 How many bins were present in `spe`, and how many are left after selecting bins overlapping the tissue?
 :::
@@ -365,38 +418,59 @@ How many bins were present in `spe`, and how many are left after selecting bins 
 ::: {.callout-tip collapse="true"}
 ## Answer
 
+As we've seen above all spots are detected to be `in_tissue`, although it's clear that some do not overlap some cells.
+
 ```{r day1-1a-SpatialExperiment-20}
 table(colData(spe)$in_tissue) 
-## all spots, although it's clear that some do not overlap the tissue...
 
-## let's assume that the spots not overlapping the tissue will not collect many counts
-quantile(colSums(counts(spe)), prob=0.01)
-quantile(colSums(counts(spe)), prob=0.02)
-sub <- colSums(counts(spe)) > 50
-table(sub)
+## let's assume that the spots not overlapping the tissue will not collect many UMI counts
+quantile(colSums(counts(spe)), prob=c(0.01, 0.02, 0.05))
+spe$overlap_tissue <- colSums(counts(spe)) > 50
+table(spe$overlap_tissue)
 
 plotVisium(
-  spe[, sub],
-  annotate = "array_row",
+  spe,
+  annotate = "overlap_tissue",
   zoom = TRUE,
-  point_shape = 22
+  point_shape = 22,
+  image=FALSE,
+)
+plotVisium(
+  spe,
+  zoom = TRUE,
+  spots = FALSE
 )
 ```
 
-Filtering on the library size thus seems to remove a few"empty" bins not overlapping the tissue. Let's keep this in mind for the Exercise 2 where we perform QC filtering!
+Thresholding on the library size thus seems to flag a few "empty" bins not overlapping cells. Let's keep that in mind for the Exercise 2 where we perform QC filtering.
 :::
 
 ## Save the object
 
-We save the filtered `SpatialExperiment` object for the next steps. Remember that the count matrix is stored as an out-of-memory `DelayedArray` object, so the object cannot be saved with the usual `saveRDS` command. The following command saves the assay matrices as `.h5` files along with the `SpatialExperiment` object as an `.rds` file.
-
-```{r day1-1a-SpatialExperiment-21}
+We save the filtered `SpatialExperiment` object. Remember that the count matrix is stored as an out-of-memory `DelayedArray` object, so the object cannot be saved with the usual `saveRDS` command. 
+- A possibility is to use the `HDF5Array::saveHDF5SummarizedExperiment` function to save the assay matrices as `.h5` files along with the `SpatialExperiment` object as an `.rds` file.
+<!--
+```{r day1-1a-SpatialExperiment-21-old}
 dir.create("results/day1", showWarnings = FALSE, recursive = TRUE)
 saveHDF5SummarizedExperiment(spe,
   dir = "results/day1", prefix = "01.1a_spe_", replace = TRUE,
   chunkdim = NULL, level = NULL, as.sparse = NA,
   verbose = NA
 )
+```
+-->
+
+- Even more versatile, a series of packages called `alabaster.<...>` allow to save objects from multiple classes in a (language agnostic) format, see the [ArtifactDB project](https://github.com/ArtifactDB). In our case the `alabaster.spatial` package implements how to save all slots of a SpatialExperiment object on disk. See the package vignette [here](https://bioconductor.org/packages/3.23/bioc/vignettes/alabaster.spatial/inst/doc/userguide.html).
+
+```{r day1-1a-SpatialExperiment-21}
+dir.create("results/day1", showWarnings = FALSE, recursive = TRUE)
+
+alabaster.spatial::saveObject(spe, "results/day1/01.1a_spe")
+## How is the object saved on disk?
+fs::dir_tree("results/day1/01.1a_spe")
+
+# The saved object can be re-imported with:
+spe <- alabaster.base::readObject("results/day1/01.1a_spe")
 ```
 
 Clear your environment:
