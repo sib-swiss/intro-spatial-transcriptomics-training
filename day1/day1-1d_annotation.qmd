@@ -33,6 +33,7 @@ library(viridis)
 library(RColorBrewer)
 library(pheatmap)
 library(alabaster.sfe)
+library(HDF5Array)
 ```
 
 ## Learning objectives
@@ -310,6 +311,15 @@ prop.table(table(sfe$SingleR_label))
 out <- "results/day1/01.1d_sfe_visium"
 if (dir.exists(out)) unlink(out, recursive = TRUE)
 alabaster.sfe::saveObject(sfe, out)
+
+## Save the FLEX reference for later use in Day 2 (deconvolution)
+ref_out <- "results/day1/01.1d_ref_"
+if (dir.exists(ref_out)) unlink(ref_out, recursive = TRUE)
+saveHDF5SummarizedExperiment(ref.sce,
+  dir = "results/day1", prefix = "01.1d_ref_", replace = TRUE,
+  chunkdim = NULL, level = NULL, as.sparse = NA,
+  verbose = NA
+)
 ```
 
 Clear your environment:
