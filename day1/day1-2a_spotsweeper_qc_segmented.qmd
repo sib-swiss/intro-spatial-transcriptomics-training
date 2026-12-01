@@ -16,7 +16,7 @@ execute:
 
 ## Quality control at cell-level
 
-In this second exercise, we will focus on the critical step of quality control (QC) for sequencing-based spatial transcriptomics data. We will focus on the segmented Visium HD dataset used in `Exercise 1C`, so each observation is an individual cell with the selected region of interest. QC helps flag low-quality cells or technical artifacts before downstream analysis.
+In this second exercise, we will focus on the critical step of quality control (QC) for sequencing-based spatial transcriptomics data. We will focus on the segmented Visium HD dataset used in `Exercise 1D` (which includes the cell-type annotation from `Exercise 1C`), so each observation is an individual cell with the selected region of interest. QC helps flag low-quality cells or technical artifacts before downstream analysis.
 
 ::: callout-note
 A similar QC can be done per bin or aggregated bin if a binned analysis of Visium HD is performed.
