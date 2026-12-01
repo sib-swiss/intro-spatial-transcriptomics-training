@@ -74,7 +74,7 @@ RUN Rscript -e 'BiocManager::install(version = "3.24", ask = FALSE)'
 RUN Rscript -e 'install.packages("xgboost", repos = c("https://dmlc.r-universe.dev", "https://cloud.r-project.org"))'
 
 # restore everything except renv and xgboost
-RUN Rscript -e 'renv::restore(exclude = "renv", rebuild = c("EBImage", "RBioFormats", "SpatialFeatureExperiment", "Voyager", "alabaster.sfe", "spacexr"))'
+RUN Rscript -e 'renv::restore(exclude = "renv")'
 
 EXPOSE 8787
 
