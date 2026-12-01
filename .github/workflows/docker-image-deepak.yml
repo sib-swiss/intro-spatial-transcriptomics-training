@@ -38,14 +38,7 @@ jobs:
           echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
         shell: bash
 
-      # 5. Cache R package layers
-      - name: Restore Docker cache
-        uses: actions/cache@v3
-        with:
-          path: /tmp/renv-cache
-          key: renv-cache-${{ hashFiles('Docker/renv.lock') }}
-
-      # 6. Build and push Docker image
+      # 5. Build and push Docker image (with BuildKit cache mount for renv)
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
@@ -57,3 +50,4 @@ jobs:
           cache-to: type=gha,mode=max,scope=renv
           build-args: |
             NCPUS=4
+            RENV_PATHS_CACHE=/tmp/renv-cache

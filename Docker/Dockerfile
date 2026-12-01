@@ -57,10 +57,12 @@ RUN apt-get update && apt-get install -y \
 
 COPY renv.lock ./
 
+ARG RENV_PATHS_CACHE=/tmp/renv-cache
 ENV RENV_INSTALL_THREADS=8
 ENV RENV_DOWNLOAD_FILE_METHOD=libcurl
 ENV RENV_CONFIG_PAK_ENABLED=FALSE
 ENV BIOCONDUCTOR_VERSION=3.24
+ENV RENV_PATHS_CACHE=${RENV_PATHS_CACHE}
 
 
 RUN Rscript -e 'install.packages("remotes", repos="https://cloud.r-project.org")'
@@ -74,7 +76,8 @@ RUN Rscript -e 'BiocManager::install(version = "3.24", ask = FALSE)'
 RUN Rscript -e 'install.packages("xgboost", repos = c("https://dmlc.r-universe.dev", "https://cloud.r-project.org"))'
 
 # restore everything except renv and xgboost
-RUN Rscript -e 'renv::restore(exclude = "renv")'
+RUN --mount=type=cache,id=renv,target=/tmp/renv-cache \
+    Rscript -e 'renv::restore(exclude = "renv")'
 
 EXPOSE 8787
 
