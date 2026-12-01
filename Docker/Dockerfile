@@ -54,7 +54,7 @@ ENV RENV_CONFIG_PAK_ENABLED=FALSE
 
 
 RUN Rscript -e 'install.packages("remotes", repos="https://cloud.r-project.org")'
-RUN Rscript -e 'remotes::install_version("renv", version = "1.2.2", repos="https://cloud.r-project.org")'
+RUN Rscript -e 'remotes::install_version("renv", version = "1.3.1", repos="https://cloud.r-project.org")'
 
 # install xgboost first (required by BayesSpace)
 RUN Rscript -e 'install.packages("xgboost", repos = c("https://dmlc.r-universe.dev", "https://cloud.r-project.org"))'
