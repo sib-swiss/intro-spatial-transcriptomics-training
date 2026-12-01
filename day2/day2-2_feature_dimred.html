@@ -2,13 +2,10 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.36">
+<meta name="generator" content="quarto-1.8.27">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>Exercise 5: Feature Selection and Dimensionality Reduction – Spatial Transcriptomics</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -67,14 +64,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../assets/SIB_logo.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-fa1cbcfefbdf0c37fbaa05aa50b4ec06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-416d0afab5eaf77b6e3abee7d4113ad9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
@@ -152,6 +150,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Exercise 1C: SpatialFeatureExperiment - VisiumHD segmented</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../day1/day1-1d_annotation.html">
+ <span class="dropdown-text">Exercise 1D: Cell-type annotation</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../day1/day1-2a_spotsweeper_qc_segmented.html">
  <span class="dropdown-text">Exercise 2A: Visium HD QC</span></a>
   </li>  
@@ -184,7 +186,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
         <li>
     <a class="dropdown-item" href="../day2/day2-4_annotation.html">
- <span class="dropdown-text">Exercise 7: Annotation</span></a>
+ <span class="dropdown-text">Exercise 7: Deconvolution &amp; decontamination</span></a>
   </li>  
     </ul>
 </li>
@@ -284,7 +286,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul></section><section id="libraries" class="level2"><h2 class="anchored" data-anchor-id="libraries">Libraries</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/drighelli/SpatialExperiment">SpatialExperiment</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/pachterlab/SpatialFeatureExperiment">SpatialFeatureExperiment</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://pachterlab.github.io/SpatialFeatureExperiment">SpatialFeatureExperiment</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/pachterlab/voyager">Voyager</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/MarioniLab/scran/">scran</a></span><span class="op">)</span> </span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://bioconductor.org/packages/scater/">scater</a></span><span class="op">)</span> </span>
@@ -308,24 +310,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="va">sfe</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: SpatialFeatureExperiment 
-dim: 18878 33763 
-metadata(2): resources spatialList
+dim: 18873 32792 
+metadata(2): Samples qc
 assays(2): counts logcounts
-rownames(18878): OR4F5 SAMD11 ... DEPRECATED_ENSG00000291096
+rownames(18873): OR4F5 SAMD11 ... DEPRECATED_ENSG00000291096
   DEPRECATED_TRIM16L
-rowData names(4): ID Symbol Type subsets_Mito
-colnames(33763): cellid_000080404-1 cellid_000080411-1 ...
-  cellid_000189331-1 cellid_000189341-1
-colData names(31): sample_id area ... artifact sizeFactor
+rowData names(3): ID Symbol Type
+colnames(32792): 80404 80411 ... 189312 189341
+colData names(36): Sample Barcode ... artifact sizeFactor
 reducedDimNames(1): PCA_artifacts
-mainExpName: Gene Expression
+mainExpName: NULL
 altExpNames(0):
 spatialCoords names(2) : pxl_col_in_fullres pxl_row_in_fullres
 imgData names(4): sample_id image_id data scaleFactor
 
-unit: 
+unit: full_res_image_pixel
 Geometries:
-colGeometries: centroids (POINT), cellSeg (POLYGON) 
+colGeometries: centroids (POINT), cellSeg (POLYGON), nucSeg (POLYGON) 
 
 Graphs:
 sample01: </code></pre>
@@ -358,9 +359,16 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>this function will soon be deprecated in favor of the faster <code>scrapper::chooseRnaHvgs.se()</code></p>
+<p>this function will soon be deprecated in favor of the faster <code><a href="https://rdrr.io/pkg/scrapper/man/chooseRnaHvgs.se.html">scrapper::chooseRnaHvgs.se()</a></code></p>
 </div>
 </div>
+<!--
+##!!! TODO (notes: scuttle -> scrapper): decide whether to switch to scrapper here too, for consistency with Exercises 2A and 4A. UNTESTED:
+##!!!   sfe <- chooseRnaHvgs.se(sfe, top = 1000)   # adds rowData columns means, variances, fitted, residuals, hvg
+##!!!   sfe <- runPca.se(sfe, features = rowData(sfe)$hvg, number = 10)   # PCA stored as reducedDim "PCA"
+##!!! Kept scran::modelGeneVarByPoisson() since the Poisson-noise model is discussed in Exercise 1. The "Not verified" statement about
+##!!! deprecation in the callout above should be checked.
+-->
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Model gene variance to identify highly variable genes.</span></span>
 <span><span class="co"># This function fits a mean-variance trend to the log-normalized counts.</span></span>
@@ -406,10 +414,19 @@ Note
 [5] "IGLC2"            "DEPRECATED_IGHA2"</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Create a plot to visualize the logcounts expression for each gene in top_HVG</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>, features <span class="op">=</span> <span class="va">top_HVG</span><span class="op">)</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>, features <span class="op">=</span> <span class="va">top_HVG</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">##!!! NEW (annotation moved before QC): expression of the top HVGs per cell type</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotExpression.html">plotExpression</a></span><span class="op">(</span><span class="va">sfe</span>, features <span class="op">=</span> <span class="va">top_HVG</span>, x <span class="op">=</span> <span class="st">"SingleR_label"</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-4-2.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -429,7 +446,7 @@ Note
 </div>
 <p>For downstream analysis, we use the defined larger group of HVG, see the list in the <code>rowData</code> slot:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Select the top 1000 highly variable genes.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Select the top 1000 highly variable genes.</span></span>
 <span><span class="va">hvg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scran/man/getTopHVGs.html">getTopHVGs</a></span><span class="op">(</span><span class="va">dec</span>, n <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span> </span>
 <span></span>
 <span><span class="co"># Store HVG information in rowData</span></span>
@@ -439,13 +456,13 @@ Note
 <span><span class="va">dec</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span><span class="op">]</span>, <span class="op">]</span><span class="op">$</span><span class="va">bio</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-0.01172 0.01499 0.02112 0.08338 0.04127 8.84989 </code></pre>
+0.01185 0.01528 0.02142 0.08401 0.04163 8.98551 </code></pre>
 </div>
 </div>
 </section><section id="spatially-variable-genes-svgs" class="level3"><h3 class="anchored" data-anchor-id="spatially-variable-genes-svgs">Spatially Variable Genes (SVGs)</h3>
 <p>Here, the idea is to get an intuition about the difference between HVGs and SVGs. For this, we first select randomly 6 other HVGs from the list, and plot their expression:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Select randomly 6 HVGs</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Select randomly 6 HVGs</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="va">random_HVG</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/row.names.html">row.names</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span><span class="op">]</span>, size <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
 <span></span>
@@ -488,7 +505,7 @@ Note
 </div>
 <p>We will launch it on a small subset of the HVGs</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="va">random_HVG</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/row.names.html">row.names</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span><span class="op">]</span>, size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sub</span> <span class="op">&lt;-</span> <span class="va">sfe</span><span class="op">[</span><span class="va">random_HVG</span>, <span class="op">]</span></span>
@@ -528,42 +545,77 @@ This took 4 minutes to run on my laptop
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Select top SVGs</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Select top SVGs</span></span>
 <span><span class="va">res_nnSVG</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span> </span>
 <span><span class="va">res_nnSVG</span> <span class="op">&lt;-</span> <span class="va">res_nnSVG</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">res_nnSVG</span><span class="op">$</span><span class="va">pval</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">res_nnSVG</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>DataFrame with 6 rows and 19 columns
-                   ID      Symbol            Type subsets_Mito       hvg
-          &lt;character&gt; &lt;character&gt;        &lt;factor&gt;    &lt;logical&gt; &lt;logical&gt;
-MDFIC ENSG00000135272       MDFIC Gene Expression        FALSE      TRUE
-YWHAZ ENSG00000164924       YWHAZ Gene Expression        FALSE      TRUE
-BMPR2 ENSG00000204217       BMPR2 Gene Expression        FALSE      TRUE
-DDIT4 ENSG00000168209       DDIT4 Gene Expression        FALSE      TRUE
-ITPR1 ENSG00000150995       ITPR1 Gene Expression        FALSE      TRUE
-ADA2  ENSG00000093072        ADA2 Gene Expression        FALSE      TRUE
-        sigma.sq    tau.sq         phi    loglik   runtime      mean       var
-       &lt;numeric&gt; &lt;numeric&gt;   &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt;
-MDFIC 0.00378417 0.1064014 5.91250e+00 -10537.97     5.036 0.0783034 0.1101381
-YWHAZ 0.07322184 0.3723851 2.58846e+00 -32390.28     3.061 0.4392026 0.4410260
-BMPR2 0.01101202 0.1670222 3.44077e+01 -18528.95     4.599 0.1402710 0.1778655
-DDIT4 0.00556181 0.0715665 9.87672e+01  -4507.21     2.942 0.0558141 0.0770677
-ITPR1 0.00110560 0.0629643 7.24635e-05  -1477.40     3.220 0.0470433 0.0640744
-ADA2  0.00781089 0.1109479 8.37616e+01 -11792.91     3.913 0.0855133 0.1188903
-          spcov   prop_sv loglik_lm   LR_stat      rank      pval      padj
-      &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt;
-MDFIC  0.785606 0.0343436 -10666.20  256.4530        16         0         0
-YWHAZ  0.616106 0.1643193 -34087.06 3393.5474         4         0         0
-BMPR2  0.748110 0.0618534 -18757.37  456.8333        12         0         0
-DDIT4  1.336177 0.0721111  -4638.63  262.8368        15         0         0
-ITPR1  0.706808 0.0172562  -1521.65   88.5021        18         0         0
-ADA2   1.033515 0.0657711 -11957.06  328.2928        14         0         0</code></pre>
+<pre><code>DataFrame with 6 rows and 18 columns
+                      ID      Symbol            Type       hvg   sigma.sq
+             &lt;character&gt; &lt;character&gt;     &lt;character&gt; &lt;logical&gt;  &lt;numeric&gt;
+MDFIC    ENSG00000135272       MDFIC Gene Expression      TRUE 0.00361672
+CTHRC1   ENSG00000164932      CTHRC1 Gene Expression      TRUE 0.13227506
+ARL4C    ENSG00000188042       ARL4C Gene Expression      TRUE 0.00606760
+ADA2     ENSG00000093072        ADA2 Gene Expression      TRUE 0.00742853
+MAPKAPK2 ENSG00000162889    MAPKAPK2 Gene Expression      TRUE 0.01225959
+SLCO2A1  ENSG00000174640     SLCO2A1 Gene Expression      TRUE 0.05422897
+            tau.sq       phi    loglik   runtime      mean       var     spcov
+         &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt;
+MDFIC    0.1076314   2.53767 -10396.67     3.321 0.0792971  0.111226  0.758403
+CTHRC1   0.1262013  35.46475 -17485.83     6.789 0.1563841  0.237190  2.325661
+ARL4C    0.1003318  13.50487  -9512.48     2.188 0.0754847  0.106277  1.031928
+ADA2     0.1130187  68.45270 -11676.65     4.336 0.0870280  0.120590  0.990359
+MAPKAPK2 0.2387972 148.09374 -23829.75     3.624 0.2196601  0.251129  0.504065
+SLCO2A1  0.0792013 100.77436 -10922.94     5.985 0.0729815  0.128954  3.190826
+           prop_sv loglik_lm    LR_stat      rank      pval      padj
+         &lt;numeric&gt; &lt;numeric&gt;  &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt; &lt;numeric&gt;
+MDFIC    0.0325103 -10520.58   247.8234        11         0         0
+CTHRC1   0.5117492 -22937.21 10902.7607         1         0         0
+ARL4C    0.0570267  -9774.29   523.6226         8         0         0
+ADA2     0.0616746 -11845.86   338.4150        10         0         0
+MAPKAPK2 0.0488319 -23873.52    87.5277        15         0         0
+SLCO2A1  0.4064218 -12945.40  4044.9110         2         0         0</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">top_nnSVG</span> <span class="op">&lt;-</span> <span class="va">res_nnSVG</span><span class="op">$</span><span class="va">Symbol</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">top_nnSVG</span> <span class="op">&lt;-</span> <span class="va">res_nnSVG</span><span class="op">$</span><span class="va">Symbol</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The main output is in <code>rowData</code> of the <code>SpatialExperiment</code> object, which includes: the likelihood ratio statistic (<code>LR_stat</code>), the gene’s rank based on this statistic (<code>rank</code>), raw p-values from a chi-squared test with 2 degrees of freedom (<code>pval</code>), p-values adjusted for multiple testing (<code>padj</code>), and the estimated effect size (<code>prop_sv</code>), defined as the proportion of spatial variance relative to total variance.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">##!!! NEW (annotation moved before QC): are the top SVGs cell-type markers?</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotExpression.html">plotExpression</a></span><span class="op">(</span><span class="va">sfe</span>, features <span class="op">=</span> <span class="va">top_nnSVG</span>, x <span class="op">=</span> <span class="st">"SingleR_label"</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-svg-feature-set-signatures-5b-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
 </div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<!--
+##!!! NEW (notes: "SVGs: alternative to nnSVG?"): Moran's I with Voyager, much faster, can be run on all HVGs.
+##!!! UNTESTED. Requires a spatial neighborhood graph (k nearest neighbors on the cell centroids).
+##!!! Other options to consider (not implemented): SPARK-X, and see the OSTA book chapter on SVGs (https://bioconductor.org/books/release/OSTA/).
+-->
+</section><section id="bonus-svg-detection-with-morans-i" class="level4"><h4 class="anchored" data-anchor-id="bonus-svg-detection-with-morans-i">Bonus: SVG detection with Moran’s I</h4>
+<p>A faster, simpler alternative is to compute the Moran’s I spatial autocorrelation statistic for each gene, as implemented in the <code>Voyager</code> package. It requires a spatial neighborhood graph.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># k-nearest neighbor graph on the cell centroids</span></span>
+<span><span class="fu"><a href="https://pachterlab.github.io/SpatialFeatureExperiment/reference/spatialGraphs.html">colGraph</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"knn"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://pachterlab.github.io/SpatialFeatureExperiment/reference/findSpatialNeighbors.html">findSpatialNeighbors</a></span><span class="op">(</span><span class="va">sfe</span>, method <span class="op">=</span> <span class="st">"knearneigh"</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Moran's I for all HVGs</span></span>
+<span><span class="va">sfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/calculateUnivariate.html">runMoransI</a></span><span class="op">(</span><span class="va">sfe</span>, features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span><span class="op">]</span>, colGraphName <span class="op">=</span> <span class="st">"knn"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Results are stored in rowData</span></span>
+<span><span class="va">moran_col</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">grep</a></span><span class="op">(</span><span class="st">"^moran"</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">moran_col</span></span>
+<span><span class="va">res_moran</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span>, <span class="va">moran_col</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">res_moran</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">res_moran</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co">## Compare with nnSVG on the 20 genes tested above</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span>, <span class="va">moran_col</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sub</span><span class="op">)</span><span class="op">$</span><span class="va">LR_stat</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">"Moran's I"</span>, ylab <span class="op">=</span> <span class="st">"nnSVG LR statistic"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section></section></section><section id="dimensionality-reduction-dr" class="level2"><h2 class="anchored" data-anchor-id="dimensionality-reduction-dr">Dimensionality Reduction (DR)</h2>
 <p>Thereafter we make use of the highly variable genes (HVGs) to perform dimensionality reduction and clustering.</p>
@@ -571,7 +623,7 @@ ADA2   1.033515 0.0657711 -11957.06  328.2928        14         0         0</cod
 <section id="pca" class="level4"><h4 class="anchored" data-anchor-id="pca">PCA</h4>
 <p>We can perform dimensionality reduction using Principal Component Analysis (PCA) on the log-normalized expression values of the HVGs. This method is agnostic to spatial information, and focuses solely on capturing the main axes of variation in the gene expression data.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Run PCA on the log-normalized counts of the HVGs</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Run PCA on the log-normalized counts of the HVGs</span></span>
 <span><span class="va">sfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocSingular/man/runPCA.html">runPCA</a></span><span class="op">(</span><span class="va">sfe</span>, ncomponents <span class="op">=</span> <span class="fl">30</span>, subset_row <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Visualize the explained variance by each principal component.</span></span>
@@ -642,7 +694,7 @@ plotDimLoadings(sfe)
 </div>
 <p>Choose the number of PCs accordingly for downstream analysis. Visualize the PCs on the tissue slice coordinates.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Run PCA on the log-normalized counts of the HVGs using the top PCs, for example 10 PCs</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Run PCA on the log-normalized counts of the HVGs using the top PCs, for example 10 PCs</span></span>
 <span><span class="va">sfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocSingular/man/runPCA.html">runPCA</a></span><span class="op">(</span><span class="va">sfe</span>, ncomponents <span class="op">=</span> <span class="fl">10</span>, subset_row <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Plot each principal component</span></span>
@@ -686,20 +738,82 @@ plotDimLoadings(sfe)
 <p>We observe a strong correlation between the PCs scores and the expression patterns observed above for the top HVGs, suggesting that they reflect cell type or domain biology.</p>
 <p>To extract the 10 genes most associated to PC2:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attributes.html">attributes</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDims</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[[</span><span class="st">"PCA"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">rotation</span><span class="op">[</span>, <span class="st">"PC2"</span><span class="op">]</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span>decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span>n<span class="op">=</span><span class="fl">10</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attributes.html">attributes</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDims</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[[</span><span class="st">"PCA"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">rotation</span><span class="op">[</span>, <span class="st">"PC2"</span><span class="op">]</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span>decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span>n<span class="op">=</span><span class="fl">10</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> [1] "IGKC"             "JCHAIN"           "DEPRECATED_IGHA2" "IGLC3"           
- [5] "COL3A1"           "IGLC2"            "COL1A1"           "IGHG1"           
+<pre><code> [1] "IGKC"             "JCHAIN"           "DEPRECATED_IGHA2" "COL3A1"          
+ [5] "IGLC3"            "COL1A1"           "IGLC2"            "IGHG1"           
  [9] "COL1A2"           "SPARC"           </code></pre>
 </div>
 </div>
 </div>
 </div>
 </div>
+<!--
+##!!! NEW (notes: annotation moved earlier to visualize cell types on reduced dims; "Talk about 'Bleeding' effect / show on a PCA").
+##!!! UNTESTED. TODO: pick the marker/cell-type pair that best shows the effect on the rendered plots (PIGR in non-epithelial cells is a guess).
+-->
+</section><section id="pca-and-cell-types" class="level4"><h4 class="anchored" data-anchor-id="pca-and-cell-types">PCA and cell types</h4>
+<p>Since the cells were annotated in <code>Exercise 1D</code>, we can color the PCA by cell type:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"PCA"</span>, ncomponents <span class="op">=</span> <span class="fl">2</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-10b-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 5b
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Are the cell types well separated on the first PCs? Some cells are located between two groups of cells.</p>
+<p>Color the PCA by the expression of the epithelial marker <code>PIGR</code>. Is it expressed in cells annotated as non-epithelial? Where are these cells located on the tissue?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"PCA"</span>, ncomponents <span class="op">=</span> <span class="fl">2</span>, colour_by <span class="op">=</span> <span class="st">"PIGR"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-10c-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotExpression.html">plotExpression</a></span><span class="op">(</span><span class="va">sfe</span>, features <span class="op">=</span> <span class="st">"PIGR"</span>, x <span class="op">=</span> <span class="st">"SingleR_label"</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-10c-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Transcripts can “bleed” from one cell to its neighbors, because of segmentation errors, overlapping cells in the tissue section, or diffusion of transcripts before capture. Cells then show a mixture of the profiles of neighboring cell types, and are located between groups of cells in the PCA. This contamination is addressed with deconvolution methods in <code>Exercise 7</code>.</p>
+</div>
+</div>
+</div>
 </section></section><section id="spatially-aware-dr-with-banksy" class="level3"><h3 class="anchored" data-anchor-id="spatially-aware-dr-with-banksy">Spatially aware DR with Banksy</h3>
 <p>We can also perform spatially aware dimensionality reduction using the <code>Banksy</code> method, which integrates spatial coordinates and gene expression into the PCA framework. This allows us to capture spatial patterns in the data while reducing dimensionality.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># 'Banksy' parameter settings</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># 'Banksy' parameter settings</span></span>
 <span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">20</span>   <span class="co"># consider first order neighbors</span></span>
 <span><span class="va">l</span> <span class="op">&lt;-</span> <span class="fl">0.8</span> <span class="co"># use spatial information with weight lambda</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="st">"logcounts"</span> <span class="co"># assay to use</span></span>
@@ -707,13 +821,13 @@ plotDimLoadings(sfe)
 <span></span>
 <span><span class="co"># compute spatially aware 'Banksy' PCs, using the HVGs only</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">112358</span><span class="op">)</span></span>
-<span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Banksy/man/computeBanksy.html">computeBanksy</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span>, <span class="op">]</span>, </span>
+<span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://prabhakarlab.github.io/Banksy/reference/computeBanksy.html">computeBanksy</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">hvg</span>, <span class="op">]</span>, </span>
 <span>                     assay_name<span class="op">=</span><span class="va">a</span>, </span>
 <span>                     coord_names<span class="op">=</span><span class="va">xy</span>, </span>
 <span>                     k_geom<span class="op">=</span><span class="va">k</span>, </span>
 <span>                     parallel<span class="op">=</span><span class="cn">T</span>,</span>
 <span>                     num_cores<span class="op">=</span><span class="fl">4</span><span class="op">)</span></span>
-<span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Banksy/man/runBanksyPCA.html">runBanksyPCA</a></span><span class="op">(</span><span class="va">tmp</span>, </span>
+<span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://prabhakarlab.github.io/Banksy/reference/runBanksyPCA.html">runBanksyPCA</a></span><span class="op">(</span><span class="va">tmp</span>, </span>
 <span>                    lambda<span class="op">=</span><span class="va">l</span>, </span>
 <span>                    npcs<span class="op">=</span><span class="fl">10</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA_banksy"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">tmp</span>, <span class="st">"PCA_M0_lam0.8"</span><span class="op">)</span> <span class="co"># transfer 'Banksy' PCs to original object</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -733,7 +847,7 @@ plotDimLoadings(sfe)
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -742,40 +856,42 @@ plotDimLoadings(sfe)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sfe</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sfe</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>class: SpatialFeatureExperiment 
-dim: 18878 33763 
-metadata(2): resources spatialList
+dim: 18873 32792 
+metadata(2): Samples qc
 assays(2): counts logcounts
-rownames(18878): OR4F5 SAMD11 ... DEPRECATED_ENSG00000291096
+rownames(18873): OR4F5 SAMD11 ... DEPRECATED_ENSG00000291096
   DEPRECATED_TRIM16L
-rowData names(5): ID Symbol Type subsets_Mito hvg
-colnames(33763): cellid_000080404-1 cellid_000080411-1 ...
-  cellid_000189331-1 cellid_000189341-1
-colData names(31): sample_id area ... artifact sizeFactor
+rowData names(4): ID Symbol Type hvg
+colnames(32792): 80404 80411 ... 189312 189341
+colData names(36): Sample Barcode ... artifact sizeFactor
 reducedDimNames(3): PCA_artifacts PCA PCA_banksy
-mainExpName: Gene Expression
+mainExpName: NULL
 altExpNames(0):
 spatialCoords names(2) : pxl_col_in_fullres pxl_row_in_fullres
 imgData names(4): sample_id image_id data scaleFactor
 
-unit: 
+unit: full_res_image_pixel
 Geometries:
-colGeometries: centroids (POINT), cellSeg (POLYGON) 
+colGeometries: centroids (POINT), cellSeg (POLYGON), nucSeg (POLYGON) 
 
 Graphs:
 sample01: </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDimNames</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDimNames</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "PCA_artifacts" "PCA"           "PCA_banksy"   </code></pre>
 </div>
 </div>
-<p>There are now three dimensionality reductions stored in the <code>sfe</code> object: :<code>PCA_artifacts</code> (computed to capture technical artifacts in day2-1a exercise about QC), <code>PCA</code> calculated above, and the newly added <code>PCA_banksy</code>.</p>
+<!--
+##!!! CORRECTED: the previous answer mentioned 3 reductions including "PCA_artifacts", which is not computed in the current QC exercise
+-->
+<p>There are now two dimensionality reductions stored in the <code>sfe</code> object: <code>PCA</code> calculated above, and the newly added <code>PCA_banksy</code>.</p>
 <p>“PCA” represents the non-spatially aware principal components, while “PCA_banksy” represents the spatially aware principal components computed using the Banksy method. Both methods have used HVGs for dimensionality reduction.</p>
 </div>
 </div>
@@ -795,7 +911,7 @@ sample01: </code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -804,10 +920,10 @@ sample01: </code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## Visualize PCs on the tissue slice coordinates</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## Visualize PCs on the tissue slice coordinates</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/spatialReducedDim.html">spatialReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA_banksy"</span>, <span class="fl">10</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, </span>
 <span>                  scattermore <span class="op">=</span> <span class="cn">TRUE</span>, divergent <span class="op">=</span> <span class="cn">TRUE</span>, diverge_center <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
@@ -820,6 +936,80 @@ sample01: </code></pre>
 </div>
 </div>
 </div>
+<!--
+##!!! NEW (notes: "How do the PCA and PCA_banksy differ: correlation of PC scores => not strong!" and
+##!!! "show PC1 vs PC2 and color by cell type: should be more 'connected' across cell types")
+-->
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 7b
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Compare the PC scores of the non-spatial PCA and the Banksy PCA. Are they correlated? Plot PC1 vs.&nbsp;PC2 for both reductions and color the cells by cell type. What do you observe?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## Correlation of the PC1 scores</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA"</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA_banksy"</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>     col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.02</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">"PCA - PC1"</span>, ylab <span class="op">=</span> <span class="st">"Banksy PCA - PC1"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-13b-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## Correlation matrix of the first 5 PCs of both reductions</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA"</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA_banksy"</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      PC1   PC2   PC3   PC4   PC5
+PC1 -0.69 -0.51 -0.03 -0.08 -0.11
+PC2 -0.55  0.44  0.25 -0.09  0.12
+PC3  0.09  0.12  0.26 -0.82 -0.09
+PC4 -0.01 -0.14 -0.57 -0.25  0.15
+PC5 -0.02  0.05 -0.07  0.03 -0.06</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## PC1 vs PC2 colored by cell type</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"PCA"</span>, ncomponents <span class="op">=</span> <span class="fl">2</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"PCA"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"PCA_banksy"</span>, ncomponents <span class="op">=</span> <span class="fl">2</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"Banksy PCA"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-13b-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<!--
+##!!! TODO: write the interpretation after running (notes: correlation "not strong"; Banksy PCs expected to be more "connected" across cell types,
+##!!! since the neighborhood expression of a cell mixes the profiles of neighboring cell types)
+-->
+</div>
+</div>
+</div>
+<!--
+##!!! NEW (notes: "Compare different lambda more formally"). runBanksyPCA() accepts a vector of lambda values and stores one reduction per value
+##!!! (named "PCA_M0_lam<lambda>"). lambda = 0 uses only the cell's own expression (non-spatial).
+##!!! Banksy documentation: "Larger values (e.g. 0.8) incorporate more spatial neighborhood and find spatial domains, while smaller values
+##!!! (e.g. 0.2) perform spatial cell-typing." Notes: this was not obvious on the plots last time, possibly because of too few clusters.
+##!!! UNTESTED. Formal comparison of the resulting clusters is in Exercise 6.
+-->
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -833,15 +1023,53 @@ sample01: </code></pre>
 <p>Try to change Banksy parameters k and lambda. How does it affect the results?</p>
 </div>
 </div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://prabhakarlab.github.io/Banksy/reference/runBanksyPCA.html">runBanksyPCA</a></span><span class="op">(</span><span class="va">tmp</span>, lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.2</span>, <span class="fl">0.8</span><span class="op">)</span>, npcs <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDimNames</a></span><span class="op">(</span><span class="va">tmp</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">lam</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"0"</span>, <span class="st">"0.2"</span>, <span class="st">"0.8"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"PCA_banksy_lam"</span>, <span class="va">lam</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">tmp</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"PCA_M0_lam"</span>, <span class="va">lam</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA_banksy_lam0"</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"lambda = 0"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA_banksy_lam0.2"</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"lambda = 0.2"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA_banksy_lam0.8"</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"lambda = 0.8"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+<!--
+##!!! TODO (notes: "BANKSY: run the PCA_banksy with runPCA() function to simplify"). Possible approach, UNTESTED:
+##!!! extract the weighted BANKSY matrix with Banksy::getBanksyMatrix() and run a standard PCA on it with scater::calculatePCA().
+##!!! This gives the same type of output (incl. percentVar) as the non-spatial PCA, and makes the lambda weighting explicit.
+##!!! Not used as default because it does not reduce the number of steps (computeBanksy() is still needed).
+-->
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">bm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://prabhakarlab.github.io/Banksy/reference/getBanksyMatrix.html">getBanksyMatrix</a></span><span class="op">(</span><span class="va">tmp</span>, M <span class="op">=</span> <span class="fl">0</span>, lambda <span class="op">=</span> <span class="fl">0.8</span>, assay_name <span class="op">=</span> <span class="st">"logcounts"</span>, scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">bm</span> <span class="op">&lt;-</span> <span class="va">bm</span><span class="op">[</span><span class="fu">MatrixGenerics</span><span class="fu">::</span><span class="fu">rowSds</span><span class="op">(</span><span class="va">bm</span><span class="op">)</span> <span class="op">!=</span> <span class="fl">0</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html">reducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"PCA_banksy_v2"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scater/man/runPCA.html">calculatePCA</a></span><span class="op">(</span><span class="va">bm</span>, ncomponents <span class="op">=</span> <span class="fl">10</span>, ntop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">bm</span><span class="op">)</span>, scale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section><section id="umap-and-comparison-of-non-spatially-aware-and-spatially-aware-dr" class="level3"><h3 class="anchored" data-anchor-id="umap-and-comparison-of-non-spatially-aware-and-spatially-aware-dr">UMAP and comparison of non-spatially aware and spatially aware DR</h3>
 <p>For visualization purposes only, we’ll produce UMAPs based on both spatially aware and not spatially aware PCA results:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># UMAP</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># UMAP</span></span>
 <span><span class="va">sfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scater/man/runUMAP.html">runUMAP</a></span><span class="op">(</span><span class="va">sfe</span>, dimred<span class="op">=</span><span class="st">"PCA"</span>, name<span class="op">=</span><span class="st">"UMAP"</span><span class="op">)</span></span>
 <span><span class="va">sfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scater/man/runUMAP.html">runUMAP</a></span><span class="op">(</span><span class="va">sfe</span>, dimred<span class="op">=</span><span class="st">"PCA_banksy"</span>, name<span class="op">=</span><span class="st">"UMAP_banksy"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Visualise</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Visualise</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"UMAP"</span>, colour_by <span class="op">=</span> <span class="st">"detected"</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html">scale_colour_gradient</a></span><span class="op">(</span>trans <span class="op">=</span> <span class="st">"log"</span>, high <span class="op">=</span> <span class="st">"yellow"</span>, low <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
@@ -850,11 +1078,26 @@ sample01: </code></pre>
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"UMAP_banksy"</span>, colour_by <span class="op">=</span> <span class="st">"detected"</span><span class="op">)</span> <span class="op">+</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"UMAP_banksy"</span>, colour_by <span class="op">=</span> <span class="st">"detected"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html">scale_colour_gradient</a></span><span class="op">(</span>trans <span class="op">=</span> <span class="st">"log"</span>, high <span class="op">=</span> <span class="st">"yellow"</span>, low <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-15-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">##!!! MOVED from the former Exercise 7 (annotation): UMAPs colored by cell type</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"UMAP"</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"UMAP"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-15-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/plotReducedDim.html">plotReducedDim</a></span><span class="op">(</span><span class="va">sfe</span>, dimred <span class="op">=</span> <span class="st">"UMAP_banksy"</span>, colour_by <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"UMAP Banksy"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day2-2_feature_dimred_files/figure-html/day2-2-feature-dimred-15-4.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -873,9 +1116,21 @@ sample01: </code></pre>
 </div>
 </div>
 <!-- TO DO: Identify potential pitfalls of segmentation (contamination, “bleeding” effect)? -->
+<!--
+##!!! DONE: bleeding effect now shown on the PCA (Exercise 5b). Notes also suggested to "group clustering together with reducedDims
+##!!! so that you can directly compare? Maybe not needed if we have the annotation already" => not done, cell types are used instead.
+-->
+<!--
+##!!! NEW (participant feedback: less copy-pasting): fill-in-the-blanks skeleton for the UMAP step (could replace the chunk above)
+-->
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>sfe <span class="ot">&lt;-</span> <span class="fu">runUMAP</span>(sfe, <span class="at">dimred =</span> ___, <span class="at">name =</span> ___)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plotReducedDim</span>(sfe, <span class="at">dimred =</span> ___, <span class="at">colour_by =</span> ___)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Next:</strong> In <a href="../day2/day2-3_clustering_find_markers.html"><code>Exercise 6</code></a>, we will perform clustering and find marker genes.</p>
 </section></section><section id="save-data-for-later" class="level2"><h2 class="anchored" data-anchor-id="save-data-for-later">Save data for later</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"results/day2/02.2_sfe"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"results/day2/02.2_sfe"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 
@@ -952,7 +1207,7 @@ sample01: </code></pre>
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/sib-swiss\.github\.io\/intro-spatial-transcriptomics-training\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.36">
+<meta name="generator" content="quarto-1.8.27">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>Course schedule – Spatial Transcriptomics</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -36,14 +33,15 @@ ul.task-list li input[type="checkbox"] {
 <link href="../assets/SIB_logo.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-fa1cbcfefbdf0c37fbaa05aa50b4ec06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-416d0afab5eaf77b6e3abee7d4113ad9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -130,6 +128,10 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">Exercise 1C: SpatialFeatureExperiment - VisiumHD segmented</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../day1/day1-1d_annotation.html">
+ <span class="dropdown-text">Exercise 1D: Cell-type annotation</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../day1/day1-2a_spotsweeper_qc_segmented.html">
  <span class="dropdown-text">Exercise 2A: Visium HD QC</span></a>
   </li>  
@@ -162,7 +164,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="../day2/day2-4_annotation.html">
- <span class="dropdown-text">Exercise 7: Annotation</span></a>
+ <span class="dropdown-text">Exercise 7: Deconvolution &amp; decontamination</span></a>
   </li>  
     </ul>
   </li>
@@ -295,7 +297,7 @@ Note
 <td>9:30</td>
 <td>10:15</td>
 <td>Introduction to spatial omics</td>
-<td>Joana Carlevaro-Fita</td>
+<td>David Francisco</td>
 <td>-</td>
 <td><a href="../assets/pdf/02_introduction_spatial_omics.pdf">link</a></td>
 <td></td>
@@ -348,7 +350,7 @@ Note
 <td>Deepak Tanwar, Julien Roux</td>
 <td>Visium HD binned, Xenium, Visium HD segmented</td>
 <td></td>
-<td><a href="../day1/day1-0_setup.html">Setup</a>, <a href="../day1/day1-1a_SpatialExperiment.html">Exercise 1A</a>, <a href="../day1/day1-1b_SpatialFeatureExperiment.html">Exercise 1B</a>, <a href="../day1/day1-1c_visium_HD_segmented.html">Exercise 1C</a></td>
+<td><a href="../day1/day1-0_setup.html">Setup</a>, <a href="../day1/day1-1a_SpatialExperiment.html">Exercise 1A</a>, <a href="../day1/day1-1b_SpatialFeatureExperiment.html">Exercise 1B</a>, <a href="../day1/day1-1c_visium_HD_segmented.html">Exercise 1C</a>, <a href="../day1/day1-1d_annotation.html">Exercise 1D</a></td>
 </tr>
 <tr class="even">
 <td>break</td>
@@ -394,7 +396,7 @@ Note
 <td>9:00</td>
 <td>9:15</td>
 <td>Recap from day 1</td>
-<td>Joana Carlevaro-Fita</td>
+<td>David Francisco</td>
 <td>-</td>
 <td><a href="../assets/pdf/recap_day1.pdf">link</a></td>
 <td></td>
@@ -434,7 +436,7 @@ Note
 <td>12:400</td>
 <td>12:30</td>
 <td>Lecture: feature selection, dimensionality reduction</td>
-<td>Joana Carlevaro-Fita</td>
+<td>David Francisco</td>
 <td>P2 CRC Visium HD</td>
 <td><a href="../assets/pdf/08_feature_selection_dim_red.pdf">link</a></td>
 <td></td>
@@ -454,7 +456,7 @@ Note
 <td>1:30</td>
 <td>2:30</td>
 <td>Exercise: feature selection, dimensionality reduction</td>
-<td>Joana Carlevaro-Fita, Julien Roux</td>
+<td>David Francisco, Julien Roux</td>
 <td>P2 CRC Visium HD</td>
 <td></td>
 <td><a href="../day2/day2-2_feature_dimred.html">Exercise 5</a></td>
@@ -464,7 +466,7 @@ Note
 <td>2:30</td>
 <td>3:00</td>
 <td>Lecture: clustering</td>
-<td>Joana Carlevaro-Fita</td>
+<td>David Francisco</td>
 <td>P2 CRC Visium HD</td>
 <td><a href="../assets/pdf/09_clustering.pdf">link</a></td>
 <td></td>
@@ -484,7 +486,7 @@ Note
 <td>3:30</td>
 <td>4:15</td>
 <td>Exercise: clustering and visualization</td>
-<td>Joana Carlevaro-Fita, Julien Roux</td>
+<td>David Francisco, Julien Roux</td>
 <td>P2 CRC Visium HD</td>
 <td></td>
 <td><a href="../day2/day2-3_clustering_find_markers.html">Exercise 6</a></td>
@@ -493,7 +495,7 @@ Note
 <td>block 5</td>
 <td>4:15</td>
 <td>5:15</td>
-<td>Exercise: annotation</td>
+<td>Exercise: deconvolution &amp; decontamination</td>
 <td>Ivan Berest, Julien Roux</td>
 <td>single-cell reference; dataset to be confirmed</td>
 <td></td>
@@ -523,7 +525,7 @@ Note
 <td>9:00</td>
 <td>9:15</td>
 <td>Recap from day 2</td>
-<td>Joana Carlevaro-Fita</td>
+<td>David Francisco</td>
 <td>-</td>
 <td></td>
 <td></td>
@@ -593,7 +595,7 @@ Note
 <td>4:45</td>
 <td>5:00</td>
 <td>Post-course information</td>
-<td>Deepak Tanwar</td>
+<td>David Francisco</td>
 <td>-</td>
 <td><a href="../assets/pdf/14_post_course.pdf">link</a></td>
 <td></td>
@@ -678,7 +680,7 @@ Note
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/sib-swiss\.github\.io\/intro-spatial-transcriptomics-training\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
