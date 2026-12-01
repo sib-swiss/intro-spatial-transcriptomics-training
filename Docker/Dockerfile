@@ -8,6 +8,9 @@ FROM rocker/rstudio:4.6.2
 # Install system dependencies required for R packages
 # Use faster mirror and --no-install-recommends to reduce size/time
 RUN sed -i 's|http://archive.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list && \
+    sed -i 's|http://security.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list && \
+    sed -i 's|http://archive.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list.d/*.list 2>/dev/null || true && \
+    sed -i 's|http://security.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list.d/*.list 2>/dev/null || true && \
     apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     git \
