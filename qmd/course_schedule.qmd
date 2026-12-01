@@ -10,7 +10,7 @@ title: "Course schedule"
 
 | block | start | end | topic | instructors | dataset | presentation | exercise |
 |----|----|----|----|----|----|----|----|
-| introduction | 9:00 | 9:30 | Introduction to the course | Deepak Tanwar | \- | [link](../assets/pdf/01_introduction.pdf) |  |
+| introduction | 9:00 | 9:30 | Introduction to the course | David Francisco | \- | [link](../assets/pdf/01_introduction.pdf) |  |
 | block 1 | 9:30 | 10:15 | Introduction to spatial omics | David Francisco | \- | [link](../assets/pdf/02_introduction_spatial_omics.pdf) |  |
 | break | 10:15 | 10:45 | Coffee break |  | \- |  |  |
 | block 2 | 10:45 | 11:45 | Segmentation | Ivan Berest | \- | [link](../assets/pdf/03_segmentation.pdf) |  |
