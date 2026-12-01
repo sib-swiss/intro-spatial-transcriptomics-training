@@ -16,7 +16,7 @@ title: "Course schedule"
 | block 2 | 10:45 | 11:45 | Segmentation | Ivan Berest | \- | [link](../assets/pdf/03_segmentation.pdf) |  |
 | block 3 | 11:45 | 12:30 | Lecture: pre-processing, and data structure | Deepak Tanwar | \- | [link](../assets/pdf/04_datastr.pdf) |  |
 | break | 12:30 | 13:30 | Lunch |  | \- |  |  |
-| block 3 | 1:30 | 3:00 | Exercise: setup and data structure | Deepak Tanwar, Julien Roux | Visium HD binned, Xenium, Visium HD segmented |  | [Setup](../day1/day1-0_setup.qmd), [Exercise 1A](../day1/day1-1a_SpatialExperiment.qmd), [Exercise 1B](../day1/day1-1b_SpatialFeatureExperiment.qmd), [Exercise 1C](../day1/day1-1c_visium_HD_segmented.qmd) |
+| block 3 | 1:30 | 3:00 | Exercise: setup and data structure | Deepak Tanwar, Julien Roux | Visium HD binned, Xenium, Visium HD segmented |  | [Setup](../day1/day1-0_setup.qmd), [Exercise 1A](../day1/day1-1a_SpatialExperiment.qmd), [Exercise 1B](../day1/day1-1b_SpatialFeatureExperiment.qmd), [Exercise 1C](../day1/day1-1c_visium_HD_segmented.qmd), [Exercise 1D](../day1/day1-1d_annotation.qmd) |
 | break | 3:00 | 3:30 | Coffee break |  | \- |  |  |
 | block 4 | 3:30 | 5:00 | Quality control (image-based) | Ivan Berest | Xenium | |  [Exercise 2B](../day1/day1-2b_img_qc.qmd) |
 
@@ -35,7 +35,7 @@ title: "Course schedule"
 | block 4 | 2:30 | 3:00 | Lecture: clustering | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/09_clustering.pdf) |  |
 | break | 3:00 | 3:30 | Coffee break |  | \- |  |  |
 | block 4 | 3:30 | 4:15 | Exercise: clustering and visualization | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 6](../day2/day2-3_clustering_find_markers.qmd) |
-| block 5 | 4:15 | 5:15 | Exercise: annotation | Ivan Berest, Julien Roux | single-cell reference; dataset to be confirmed |  | [Exercise 7](../day2/day2-4_annotation.qmd) |
+| block 5 | 4:15 | 5:15 | Exercise: deconvolution & decontamination | Ivan Berest, Julien Roux | single-cell reference; dataset to be confirmed |  | [Exercise 7](../day2/day2-4_annotation.qmd) |
 
 ## Day 3
 
