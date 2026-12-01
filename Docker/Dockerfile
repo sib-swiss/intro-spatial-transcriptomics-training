@@ -1,11 +1,6 @@
+# syntax=docker/dockerfile:1
 FROM rocker/rstudio:4.6.2
 
-# Script for to set up multiple users
-# COPY batch_user_creation.sh /rocker_scripts/experimental/batch_user_creation.sh
-
-# CMD [ "sh", "-c", "/rocker_scripts/experimental/batch_user_creation.sh && /init" ]
-
-# Install only system dependencies required by renv.lock packages
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     git \
@@ -13,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     libcurl4-openssl-dev \
     libssl-dev \
+    libuv1-dev \
     libxml2-dev \
     libglpk-dev \
     libproj-dev \
@@ -44,29 +40,27 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && R CMD javareconf \
     && rm -rf /var/lib/apt/lists/*
 
-COPY renv.lock ./
-
-ARG RENV_PATHS_CACHE=/tmp/renv-cache
-ARG NCPUS=8
-ENV RENV_INSTALL_THREADS=${NCPUS}
-ENV RENV_DOWNLOAD_FILE_METHOD=libcurl
-ENV RENV_CONFIG_PAK_ENABLED=FALSE
 ENV BIOCONDUCTOR_VERSION=3.24
-ENV RENV_PATHS_CACHE=${RENV_PATHS_CACHE}
 
+# Keep bootstrap packages cached when renv.lock changes.
+RUN Rscript -e 'options(repos = c(CRAN = "https://cloud.r-project.org")); \
+    install.packages(c("remotes", "BiocManager")); \
+    remotes::install_version("renv", version = "1.3.1", upgrade = "never"); \
+    BiocManager::install(version = Sys.getenv("BIOCONDUCTOR_VERSION"), ask = FALSE, update = FALSE)'
 
-RUN Rscript -e 'install.packages("remotes", repos="https://cloud.r-project.org")'
-RUN Rscript -e 'remotes::install_version("renv", version = "1.3.1", repos="https://cloud.r-project.org")'
-
-# Install BiocManager and set up Bioconductor repos
-RUN Rscript -e 'install.packages("BiocManager", repos="https://cloud.r-project.org")'
-RUN Rscript -e 'BiocManager::install(version = "3.24", ask = FALSE)'
-
-# install xgboost first (required by BayesSpace)
+# Preinstall xgboost for BayesSpace. The restore can still apply a locked version.
 RUN Rscript -e 'install.packages("xgboost", repos = c("https://dmlc.r-universe.dev", "https://cloud.r-project.org"))'
 
-# restore everything except renv and xgboost
-RUN --mount=type=cache,id=renv,target=/tmp/renv-cache \
+COPY renv.lock ./
+
+ARG NCPUS=4
+ARG RENV_PATHS_CACHE=/tmp/renv-cache
+RUN --mount=type=cache,id=renv,target=${RENV_PATHS_CACHE} \
+    RENV_PATHS_CACHE="${RENV_PATHS_CACHE}" \
+    RENV_CONFIG_CACHE_SYMLINKS=FALSE \
+    RENV_CONFIG_INSTALL_JOBS="${NCPUS}" \
+    RENV_DOWNLOAD_FILE_METHOD=libcurl \
+    RENV_CONFIG_PAK_ENABLED=FALSE \
     Rscript -e 'renv::restore(exclude = "renv")'
 
 EXPOSE 8787
