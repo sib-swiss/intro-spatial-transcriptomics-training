@@ -262,6 +262,8 @@ gc()
 .rs.restartR()
 ```
 
+**Next:** In [`Exercise 4B`](../day2/day2-1b_normalization_xenium.qmd), we will apply the same normalization steps to the Xenium dataset.
+
 ::: callout-important
 **Key Takeaways:**
 

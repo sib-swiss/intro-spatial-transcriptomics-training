@@ -525,6 +525,8 @@ sfe <- runUMAP(sfe, dimred = ___, name = ___)
 plotReducedDim(sfe, dimred = ___, colour_by = ___)
 ```
 
+**Next:** In [`Exercise 6`](../day2/day2-3_clustering_find_markers.qmd), we will perform clustering and find marker genes.
+
 ## Save data for later
 
 ```{r day2-2-feature-dimred-16}

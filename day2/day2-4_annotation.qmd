@@ -286,6 +286,8 @@ plotSpatialFeature(sfe_split, "PIGR", colGeometryName = "cellSeg", exprs_values 
 ```
 :::
 
+**Next:** On [Day 3](../day3/day3-1_spatial_stats.qmd), we will cover spatial statistics, multi-scale analysis, and differential spatial patterns.
+
 ## Saving the final `SpatialFeatureExperiment` object
 
 ```{r day2-4-annotation-7}
