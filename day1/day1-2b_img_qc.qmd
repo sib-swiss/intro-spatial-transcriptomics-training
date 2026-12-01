@@ -611,7 +611,7 @@ gc()
 .rs.restartR()
 ```
 
-**Next:** On [Day 2](../day2/day2-1a_normalization_visium_segmented.qmd), we will cover sequencing-based QC, normalization, dimensionality reduction, clustering, and deconvolution.
+**Next:** On [Day 2](../day1/day1-2a_spotsweeper_qc_segmented.qmd), we will cover sequencing-based QC, normalization, dimensionality reduction, clustering, and deconvolution.
 
 :::{.callout-important}
 **Key Takeaways:**
