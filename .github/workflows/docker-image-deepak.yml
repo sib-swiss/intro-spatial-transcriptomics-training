@@ -49,5 +49,5 @@ jobs:
           cache-from: type=gha,scope=renv
           cache-to: type=gha,mode=max,scope=renv
           build-args: |
-            NCPUS=4
+            NCPUS=16
             RENV_PATHS_CACHE=/tmp/renv-cache
