@@ -5,22 +5,12 @@ FROM rocker/rstudio:4.6.2
 
 # CMD [ "sh", "-c", "/rocker_scripts/experimental/batch_user_creation.sh && /init" ]
 
-# Install system dependencies required for R packages
-# Use faster mirror and --no-install-recommends to reduce size/time
-RUN sed -i 's|http://archive.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list && \
-    sed -i 's|http://security.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list && \
-    sed -i 's|http://archive.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list.d/*.list 2>/dev/null || true && \
-    sed -i 's|http://security.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list.d/*.list 2>/dev/null || true && \
-    apt-get update && apt-get install -y --no-install-recommends \
+# Install only system dependencies required by renv.lock packages
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     git \
-    openssh-client \
     curl \
     ca-certificates \
-    tar \
-    gzip \
-    libxt6 \
-    libgl1 \
     libcurl4-openssl-dev \
     libssl-dev \
     libxml2-dev \
@@ -39,7 +29,6 @@ RUN sed -i 's|http://archive.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/a
     libpng-dev \
     libjpeg-dev \
     libicu-dev \
-    libabsl-dev \
     libfftw3-dev \
     libfontconfig1-dev \
     libfreetype6-dev \
@@ -47,13 +36,11 @@ RUN sed -i 's|http://archive.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/a
     libbz2-dev \
     liblzma-dev \
     libpcre2-dev \
-    tree \
     cmake \
     gdal-bin \
     fonts-dejavu \
     fontconfig \
     default-jdk \
-    r-cran-rjava \
     && R CMD javareconf \
     && rm -rf /var/lib/apt/lists/*
 
