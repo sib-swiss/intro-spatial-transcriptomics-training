@@ -285,6 +285,8 @@ fs::dir_tree("results/day1/01.1c_sfe_visium")
 
 For the rest of the exercises, we will use this Visium HD segmented object, but feel free to replace by the binned object (`Exercise 1A`) or the Xenium object (`Exercise 1B`) to compare the results.
 
+**Next:** In [`Exercise 1D`](../day1/day1-1d_annotation.qmd), we will transfer cell-type labels from a matched scRNA-seq reference to the segmented cells using `SingleR`.
+
 Clear your environment:
 
 ```{r day1-1b-SFE-15}

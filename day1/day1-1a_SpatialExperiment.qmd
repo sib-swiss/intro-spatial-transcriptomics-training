@@ -26,6 +26,7 @@ By the end of this exercise, you will be able to:
 #| warning: false
 #| output: false
 
+library(HDF5Array)
 library(downlit)
 library(xml2)
 library(GenomeInfoDb)
@@ -481,6 +482,8 @@ rm(list = ls())
 gc()
 .rs.restartR()
 ```
+
+**Next:** In [`Exercise 1B`](../day1/day1-1b_SpatialFeatureExperiment.qmd), we will explore the matching Xenium dataset using `SpatialFeatureExperiment`.
 
 ::: callout-important
 **Key Takeaways:**
