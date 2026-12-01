@@ -8,15 +8,9 @@ execute:
   warning: false
 ---
 
-
-<!--
-##!!! CHANGED: this exercise is now taught on day 2 (block 1, see schedule). File name kept; moved to the "day 2" menu in _quarto.yml.
-##!!! It now starts from the annotated object of Exercise 1D.
--->
-
 ## Quality control at cell-level
 
-In this second exercise, we will focus on the critical step of quality control (QC) for sequencing-based spatial transcriptomics data. We will focus on the segmented Visium HD dataset used in `Exercise 1C`, so each observation is an individual cell with the selected region of interest. QC helps flag low-quality cells or technical artifacts before downstream analysis.
+In this exercise, we will focus on the critical step of quality control (QC) for sequencing-based spatial transcriptomics data. We will focus on the segmented Visium HD dataset used in `Exercise 1C` and `1D`, so each observation is an individual cell withing the selected region of interest. QC helps flag low-quality cells or technical artifacts before downstream analysis.
 
 ::: callout-note
 A similar QC can be done per bin or aggregated bin if a binned analysis of Visium HD is performed.
@@ -58,57 +52,33 @@ library(patchwork)
 
 ## Calculate QC metrics
 
-We will start by calculating QC metrics that are also commonly used in scRNA-seq data analysis: total UMI counts, number of detected genes, and percentage of UMIs originating from genes of the mitochondrial genome. Here these metrics are calculated per segmented cell and used to identify low-quality cells.
+We will start by calculating QC metrics that are commonly used in scRNA-seq data analysis to identify low-quality cells: total UMI counts, number of detected genes, and percentage of UMIs originating from genes of the mitochondrial genome. These metrics are calculated per segmented cell.
 
 We will start by loading our `SpatialFeatureExperiment` object, which was saved in the previous exercise, and prepare it for quality control analysis.  
 
 
 ```{r day1-2a-spotsweeper-qc-segmented-2}
 # Reload the SpatialFeatureExperiment object if not in the R session already
-##!!! CHANGED: load the annotated object from Exercise 1D (was results/day1/01.1c_sfe_visium/)
 sfe <- readObject("results/day1/01.1d_sfe_visium/")
-## Otherwise, quickly go through Exercises 1C and 1D to recreate the object
 
 # Identify mitochondrial genes (genes with symbol starting with "MT-")
-##!!! CHANGED: logical vector (required by scrapper::quickRnaQc.se(); also accepted by scuttle)
 is.mito <- grepl("^MT-", rownames(sfe))
 ```
 
-<!--- NOTE: HDF5-backed saving/loading via saveHDF5SummarizedExperiment() is reliable for assays, but it can leave sf geometries with invalid external pointers after reload (GEOS/s2), which then crash functions like localOutliers() with “external pointer is not valid”. 
-Need a solution or don't delete previous object 
---->
-
-<!--
-##!!! CHANGED (notes: "scuttle -> scrapper? See day3 practicals from Samuel"): QC metrics computed with scrapper::quickRnaQc.se()
-##!!! instead of scuttle::addPerCellQCMetrics(). Day 3 (Exercise 8) already uses scrapper.
-##!!! scrapper reports the mito proportion (0-1) in "subset.proportion.Mito", not a percentage. To keep the rest of the exercise
-##!!! unchanged, the scuttle-like columns subsets_Mito_percent and subsets_Mito_sum are derived from it.
-##!!! UNTESTED: written from scrapper 1.6.0 source (Bioc 3.23 release branch point).
-##!!! Previous version kept below (eval: false) for comparison.
--->
-
-Now, we will calculate per-cell QC metrics using the `scrapper` package. The function `quickRnaQc.se()` adds QC metrics, including the proportion of counts from mitochondrial genes, to the `colData` of the `SpatialFeatureExperiment` object. It also suggests filtering thresholds (based on the median absolute deviation, MAD), stored in the `keep` column, which we will not use directly here.
+We calculate per-cell QC metrics using the `scrapper` package. The function `quickRnaQc.se()` adds QC metrics, including the proportion of counts from mitochondrial genes, to the `colData` of the `SpatialFeatureExperiment` object. It also suggests filtering thresholds (based on the median absolute deviation, MAD), stored in the `keep` column.
 
 Run the following code to compute these metrics:
 
 ```{r day1-2a-spotsweeper-qc-segmented-3}
 sfe <- quickRnaQc.se(sfe, subsets = list(Mito = is.mito))
-
-##!!! NEW: scuttle-like column names used in the rest of the exercise (percentage instead of proportion)
-sfe$subsets_Mito_percent <- 100 * sfe$subset.proportion.Mito
-sfe$subsets_Mito_sum <- sfe$subset.proportion.Mito * sfe$sum
-```
-
-```{r day1-2a-spotsweeper-qc-segmented-3-old}
-#| eval: false
-##!!! PREVIOUS VERSION (scuttle)
-sfe <- addPerCellQCMetrics(sfe, subsets = list(Mito = is.mito))
 ```
 
 ::: callout-important
 ## Exercise 1
 
 Check which metadata has been added to `colData`. Do you recognize the different metrics?
+
+Have a look at the `metadata(sfe)$qc` slot. What does it contain?
 :::
 
 :::{.callout-tip collapse="true"}
@@ -121,23 +91,15 @@ colData(sfe)
 
 - The `sum` column contains the total number of unique molecular identifiers (UMIs) per cell
 - The `detected` column contains the number of unique genes detected per cell
-<!--
-##!!! CHANGED: scrapper column names
--->
-
-- The `subset.proportion.Mito` column contains the proportion of transcripts mapping to mitochondrial genes per cell (we derived from it the percentage `subsets_Mito_percent`)
+- The `subset.proportion.Mito` column contains the proportion of transcripts mapping to mitochondrial genes per cell 
 - The `keep` column indicates the cells passing the MAD-based thresholds suggested by `scrapper` (see `metadata(sfe)$qc$thresholds`)
 :::
-
-<!--
-##!!! NEW (notes: "Plot cell area vs. nUMIs"): relationship between cell size and library size.
-##!!! Cell area computed from the segmentation as in Exercise 1C.
--->
 
 The library size of a segmented cell depends on its size. Let's plot the relationship between the cell area and the number of UMIs:
 
 ```{r day1-2a-spotsweeper-qc-segmented-4b}
-sfe$area <- sf::st_area(colGeometries(sfe)[["cellSeg"]])
+# If not already in the colData
+# sfe$area <- sf::st_area(colGeometries(sfe)[["cellSeg"]])
 
 ggcells(sfe, aes(x = area, y = sum)) +
   geom_point() +
@@ -149,26 +111,45 @@ ggcells(sfe, aes(x = area, y = sum)) +
   labs(x = "Cell area (pixels^2)", y = "Number of UMIs")
 ```
 
-<!--
-##!!! NEW (annotation moved before QC): QC metrics per cell type
--->
-
 Since we annotated the cells in `Exercise 1D`, we can also check whether the QC metrics differ across cell types:
 
 ```{r day1-2a-spotsweeper-qc-segmented-4c}
+data("ditto_colors")
 ggcells(sfe, aes(x = SingleR_label, y = sum, fill = SingleR_label)) +
   geom_violin(scale = "width") +
   scale_y_log10() +
   labs(x = NULL, y = "Number of UMIs") +
+  scale_fill_manual(values = ditto_colors) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
 
-ggcells(sfe, aes(x = SingleR_label, y = subsets_Mito_percent, fill = SingleR_label)) +
+ggcells(sfe, aes(x = SingleR_label, y = subset.proportion.Mito * 100, fill = SingleR_label)) +
   geom_violin(scale = "width") +
   labs(x = NULL, y = "% mitochondrial reads") +
+  scale_fill_manual(values = ditto_colors) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
-```
 
-### Global outlier detection
+ggcells(sfe, aes(x = area, y = sum, colour=SingleR_label)) +
+  geom_point() +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_colour_manual(values = ditto_colors) +
+  facet_wrap(~ SingleR_label) +
+  geom_density_2d(colour="darkgrey") +
+  geom_smooth(method='lm', colour="black") +
+  labs(x = "Cell area (pixels^2)", y = "Number of UMIs")
+
+```
+ What do you notice?
+
+:::{.callout-tip collapse="true"}
+### Answer
+
+- There are systematic differences across cell types for each of thye QC metrics used for filtering of bad quality cells. So a UMI threshold appropriate for a given cell type (e.g., Tumor cells) might throw away bona fide cells from another cell type (e.g., T cells), and the other way round if a cutoff is put on the %MT.
+
+- There is a strong correlation between cell area and library size, but the relationship also depends on the cell type.
+:::
+
+## Global outlier detection
 
 In order to detect low-quality cells and filter them out, QC methods similar to those from scRNA-seq analysis can be applied. A simple approach is to apply a fixed upper or lower threshold to a metric across all cells and remove the cells that do not pass the filtering criteria.
 
@@ -176,44 +157,43 @@ To set up these thresholds and adapt them to this technology, we can look for in
 
 > Based on a discussion with the original author at 10x Genomics, in this dataset, 8 µm bins with a library size below 100 are removed. Since we expect a 4-fold increase in library size across all bins at 16 µm, we can set the filtering threshold to 400.
 
-This is not exactly transposable to the segmented cell output, but conveys the message that the UMI counts are low, much lower than what is observed with scRNA-seq data! We can also have a look and plot distributions of the values to decide which is the best cutoff:
+This is not exactly transposable to the segmented cell output, but conveys the message that overall the UMI counts are low, much lower than what is observed with scRNA-seq data! We can also have a look and plot distributions of the values to decide on a good cutoff (for now the curoffs are those suggested by `scrapper` QC:
 
 ```{r day1-2a-spotsweeper-qc-segmented-5}
 # Plot library size vs. detected genes
-p1 <- ggcells(sfe, aes(x=detected, y=sum)) + 
+p1 <- ggcells(sfe, aes(x=detected, y=sum, colour=SingleR_label)) + 
   geom_point() +
-  geom_density_2d() +
   scale_x_log10() +
   scale_y_log10() +
   geom_xsidehistogram() + 
   geom_ysidehistogram() + 
-  geom_vline(xintercept = 200, col="red", lty=2) +
-  geom_hline(yintercept = 300, col="red", lty=2) +
+  geom_vline(xintercept = metadata(sfe)$qc$thresholds$detected, col="red", lty=2) +
+  geom_hline(yintercept = metadata(sfe)$qc$thresholds$sum , col="red", lty=2) +
+  scale_colour_manual(values = ditto_colors) +
   labs(y="Number of UMIs", x="Number of detected genes") +
   ggtitle("Library size vs. detected")
 
 # Plot mito proportion vs. detected genes
-p2 <- ggcells(sfe, aes(x=detected, y=subsets_Mito_percent)) + 
-  geom_point() +
-  geom_density_2d() +
+p2 <- ggcells(sfe, aes(x=detected, y=subset.proportion.Mito * 100, colour=SingleR_label)) +   geom_point() +
   scale_x_log10() +
   geom_xsidehistogram() + 
   geom_ysidehistogram() + 
-  geom_vline(xintercept = 200, col="red", lty=2) +
-  geom_hline(yintercept = 10, col="red", lty=2) +
+  geom_vline(xintercept = metadata(sfe)$qc$thresholds$detected, col="red", lty=2) +
+  geom_hline(yintercept = metadata(sfe)$qc$thresholds$subset.proportion["Mito"] * 100, col="red", lty=2) +
+  scale_colour_manual(values = ditto_colors) +
   labs(y="% mitochondrial reads", x="Number of detected genes") +
   ggtitle("Mito proportion vs. genes detected")
 
 p1 + p2
 ```
 
-And further check how many cells would be removed with the given thresholds:
+And further check how many cells would be removed with such cutoffs:
 
 ```{r day1-2a-spotsweeper-qc-segmented-6}
 # Flag cells based on fixed thresholds
-sfe$qc_lib_size <- sfe$sum < 300
-sfe$qc_detected <- sfe$detected < 200
-sfe$qc_mito_prop <- sfe$subsets_Mito_percent > 10
+sfe$qc_lib_size <- sfe$sum < metadata(sfe)$qc$thresholds$sum
+sfe$qc_detected <- sfe$detected < metadata(sfe)$qc$thresholds$detected
+sfe$qc_mito_prop <- sfe$subset.proportion.Mito > metadata(sfe)$qc$thresholds$subset.proportion["Mito"]
 
 # Tabulate number of cells flagged by each
 qc <- grep("^qc", names(colData(sfe)))
@@ -221,10 +201,10 @@ sapply(colData(sfe)[qc], table)
 ```
 
 ::: callout-important
-## Exercise 2
-What do you think about this potential QC filtering?
+### Exercise 2
+What do you think about these cutoffs for QC filtering?
 
-Have a look at the metrics on the tissue section using the plotting functions used in the previous practical, or with the `plotObsQC()` function from the `ggspavis` package. Where are the cells that would be excluded with such global cutoffs? 
+Have a look at the metrics on the tissue section using the plotting functions used in the previous practical, notably the `plotSpatialFeature()` function. Where are the cells that would be excluded with such global cutoffs? 
 
 Try using more stringent cutoffs to see which cells would be excluded. What do you notice? What does it tell us retrospectively about the use of global cutoffs in the analysis of scRNA-seq data? 
 :::
@@ -234,9 +214,9 @@ Try using more stringent cutoffs to see which cells would be excluded. What do y
 
 ```{r day1-2a-spotsweeper-qc-segmented-7}
 ## Plot the metrics
-p1 <- plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "subsets_Mito_percent") +
+p1 <- plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "subset.proportion.Mito") +
   theme(plot.title=element_text(hjust=0.5)) +
-  scale_fill_gradientn(colors=pals::jet())
+  scale_fill_gradientn(colors=pals::jet(), limits=c(0, 0.2))
 p2 <- plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "sum") +
   theme(plot.title=element_text(hjust=0.5)) +
   scale_fill_gradientn(trans = "log", colors=pals::jet())
@@ -250,38 +230,20 @@ p2 <- plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "qc_mito_p
   theme(plot.title=element_text(hjust=0.5)) +
   scale_fill_manual(values = c("beige", "red"))
 p1 + p2
-
-##!!! REMOVED (notes: homogenize plotting with Voyager): the equivalent ggspavis::plotVisium() plots (flipped y-coordinates)
-
-## or with the ggspavis::plotObsQC() function
-p1 <- plotObsQC(sfe, 
-                plot_type="spot", annotate="qc_lib_size") + 
-  ggtitle("Library size (< 300 UMI)")
-p2 <- plotObsQC(sfe, 
-                plot_type="spot", annotate="qc_mito_prop") + 
-  ggtitle("Mito proportion (> 10%)")
-p1 + p2
-
 ```
 
-Stringent cutoffs lead to excluding cells in specific cellular structures, so quite likely excluding some specific cell types, which is not ideal. We have the opportunity to see that directly on the slide here, which is not the case when we analyze scRNA-seq data... There, a choice of a stringent cutoff can filter out entirely some cell types without us noticing!
+Looking carefully at the maps of the QC metrics we can identify areas of lower quality, likely corresponding to technical artifacts.
+
+However, we also flag cells in specific cellular structures, from specific cell types, which is not ideal.
 
 ```{r day1-2a-spotsweeper-qc-segmented-7b}
-##!!! NEW (annotation moved before QC): proportion of cells flagged per cell type
-prop.table(table(sfe$SingleR_label, sfe$qc_lib_size), margin = 1) |> round(2)
+prop.table(table(sfe$SingleR_label, sfe$qc_mito_prop), margin = 1) |> round(2)
+prop.table(table(sfe$SingleR_label, sfe$qc_mito_prop), margin = 2) |> round(2)
 ```
-
-<!--
-##!!! NEW (notes: "QC: tiles borders visible"): ask participants to look for straight lines in the QC maps.
-##!!! TODO: confirm on the rendered plots where the tile borders are visible in this ROI (a vertical line was noticed in the RCTD weights last time).
--->
-
-Look carefully at the maps of the QC metrics: do you see straight lines or rectangular patterns? These could correspond to the borders of the imaging tiles, a technical artifact.
-
 
 :::
 
-### Local Outlier Detection
+## Local Outlier Detection
 
 To avoid discarding whole layers of tissue, another approach to identify low-quality cells is to use local outlier detection methods that take into account the spatial context of each cell.
 
@@ -310,7 +272,7 @@ sfe <- localOutliers(sfe,
 # Identify local outliers based on the mitochondrial gene percentage.
 # cells with an unusually high mitochondrial percentage will be flagged.
 sfe <- localOutliers(sfe,
-  metric = "subsets_Mito_percent",
+  metric = "subset.proportion.Mito",
   direction = "higher",
   log = FALSE
 )
@@ -319,11 +281,11 @@ sfe <- localOutliers(sfe,
 # A cell is considered a local outlier if it is flagged by any of the above metrics.
 sfe$local_outliers <- as.logical(sfe$sum_outliers) |
   as.logical(sfe$detected_outliers) |
-  as.logical(sfe$subsets_Mito_percent_outliers)
+  as.logical(sfe$subset.proportion.Mito_outliers)
 ```
 
 ::: callout-important
-## Exercise 3
+### Exercise 3
 How many cells were identified as local outliers based on the combined criteria?
 
 As we have seen before, visualizing the QC metrics is crucial for understanding the quality of your spatial transcriptomics data and for deciding on appropriate filtering strategies, so look at their spatial localization using for example the `plotObsQC` function. What do you think?
@@ -336,30 +298,27 @@ As we have seen before, visualizing the QC metrics is crucial for understanding 
 # Count the number of cells flagged as local outliers.
 table(sfe$local_outliers)
 
-plotObsQC(sfe, 
-          plot_type="spot", annotate="local_outliers") + 
+plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "local_outliers") +
+  theme(plot.title=element_text(hjust=0.5)) +
+  scale_fill_manual(values = c("beige", "red")) +
   ggtitle("All local outliers")
 ```
 
-We can visualize the spatial distribution of the local outliers together with the QC metrics, for example plot the spatial distribution of local outliers for mitochondrial percentage.
+We can visualize the spatial distribution of the local outliers together with the QC metrics, with the `ggspavis::plotQCmetrics()` function, for example plot the spatial distribution of local outliers for mitochondrial percentage.
 ```{r day1-2a-spotsweeper-qc-segmented-10}
 plotQCmetrics(sfe,
-  metric = "subsets_Mito_percent", outliers = "subsets_Mito_percent_outliers",
+  metric = "subset.proportion.Mito", outliers = "subset.proportion.Mito_outliers",
   point_size = 1, stroke = 0.5
 ) +
   ggtitle("Local outliers for %MT")
 ```
 
-Overall we observe that very few outliers are detected. In regions where cells were spotted wiht global cutoffs, we notivce here that the cells that do not differ from their neighbourhood are not flagged anymore.
+Overall we observe that very few outliers are detected. In regions where cells were spotted with global cutoffs, we notice here that the cells do not differ from their neighbourhood, so they are not flagged anymore.
 :::
 
 ::: callout-important
-## Exercise 4
+### Exercise 4
 Plot the spatial distribution of local outliers for library size and number of detected genes. What do you observe?
-
-<!--
-##!!! NEW (participant feedback: less copy-pasting): fill-in-the-blanks skeleton
--->
 
 ```{r day1-2a-spotsweeper-qc-segmented-10b}
 #| eval: false
@@ -390,104 +349,39 @@ plotQCmetrics(sfe,
   ggtitle("Local outliers for number of detected genes")
 ```
 
-Very few cells seem to be flagged as outliers
+Very few cells are flagged as outliers.
 :::
 
 
 We can visualize the z-scores from the local outlier detection test and compare them to the global threshold used earlier. How do you interpret this?
 
 ```{r day1-2a-spotsweeper-qc-segmented-12}
-plotObsQC(sfe, plot_type = "violin", x_metric = "subsets_Mito_percent_z", annotate = "qc_mito_prop")
+plotObsQC(sfe, plot_type = "violin", x_metric = "subset.proportion.Mito_z", annotate = "qc_mito_prop")
 ```
 
 :::{.callout-tip collapse="true"}
 ### Answer
-We notice that some cells that were labeled as outliers based on a global cutoff are not outliers anymore relative to their local neighborhood, and conversely.
+We notice that some cells that were labeled as outliers based on a global cutoff (`sfe$qc_mito_prop`, in red in the plot) are not outliers anymore relative to their local neighborhood (score on the y-axis scale), and conversely.
 
 :::
 
-<!--
-##!!! NEW (notes: "QC spotSweeper: (Bonus?) define annotGeometry and filter cells differentially on 2 sides of the tissue
-##!!! (epithelial villi vs. fibroblast and tumor)").
-##!!! Two options shown: (a) regions from the cell-type annotation, (b) regions from a manually drawn polygon stored as annotGeometry.
-##!!! localOutliers() computes the neighborhoods separately for each value of the "samples" column, so a region column can be passed there.
-##!!! UNTESTED. TODO for option (b): define the polygon coordinates from the plots (placeholder values below are NOT meaningful).
--->
+## Apply QC filtering
 
-### Bonus: region-specific local outliers
-
-The tissue contains very different structures, for example the epithelial villi on one side and the fibroblasts and tumor on the other side. Cells at the interface between two structures are compared to neighbors from both structures, which can create false outliers. We can run the local outlier detection separately in each region.
-
-::: callout-important
-## Bonus exercise
-Define 2 regions in the tissue and run `localOutliers()` separately in each region (hint: check the `samples` argument). Compare the outliers to the ones detected on the whole tissue.
-:::
-
-:::{.callout-tip collapse="true"}
-### Answer
-
-Option 1: define the regions based on the cell-type annotation from `Exercise 1D`:
-
-```{r day1-2a-spotsweeper-qc-segmented-12b}
-#| eval: false
-## TODO: check the SingleR label names (Level1) before running
-sfe$region <- ifelse(sfe$SingleR_label %in% c("Epithelial"), "epithelium", "other")
-sfe$region[is.na(sfe$region)] <- "other"
-
-sfe <- localOutliers(sfe,
-  metric = "sum",
-  direction = "lower",
-  log = TRUE,
-  samples = "region"
-)
-##!!! NOTE: this overwrites the sum_outliers column computed above on the whole tissue. Save it first if you want to compare.
-```
-
-Option 2: draw a polygon and store it as an annotation geometry of the `SpatialFeatureExperiment` object:
-
-```{r day1-2a-spotsweeper-qc-segmented-12c}
-#| eval: false
-## TODO: placeholder coordinates, to be defined from the spatial plots
-poly <- sf::st_polygon(list(rbind(
-  c(49000, 7500), c(53000, 7500), c(53000, 16000), c(49000, 16000), c(49000, 7500)
-)))
-annotGeometry(sfe, "villi") <- sf::st_sf(geometry = sf::st_sfc(poly),
-                                         sample_id = sampleIDs(sfe)[1])
-
-## Which cells intersect the polygon?
-sfe$region <- ifelse(annotPred(sfe, colGeometryName = "cellSeg", annotGeometryName = "villi"),
-                     "villi", "other")
-plotSpatialFeature(sfe, features = "region", colGeometryName = "cellSeg",
-                   annotGeometryName = "villi")
-
-sfe <- localOutliers(sfe, metric = "sum", direction = "lower", log = TRUE, samples = "region")
-```
-:::
-
-## Compare and combine global and local outliers and apply filtering
-
-For the next steps we choose to:
-- adjust the global cutoffs to be less stringent
-- combine the (new) global and local outliers to perform the QC filtering
+For the next steps we choose to combine the global and local outliers to perform the QC filtering
 
 ```{r day1-2a-spotsweeper-qc-segmented-13}
-# adjust global filtering cutoff
-sfe$qc_lib_size <- sfe$sum < 120
-sfe$qc_detected <- sfe$detected < 100
-sfe$qc_mito_prop <- sfe$subsets_Mito_percent > 30
-
 # compare global and local outliers being flagged
 sfe$global_outliers <- sfe$qc_lib_size | sfe$qc_detected | sfe$qc_mito_prop
-p1 <- plotObsQC(sfe, plot_type="spot", annotate="global_outliers")
-p2 <- plotObsQC(sfe, plot_type="spot", annotate="local_outliers")
-gridExtra::grid.arrange(p1, p2, ncol=2)
+p1 <- plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "global_outliers") 
+p2 <- plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "local_outliers") 
+p1 + p2
 
 # combine local and global outliers to create a final discard flag
 sfe$discard <- sfe$global_outliers | sfe$local_outliers
 ```
 
 ::: callout-important
-## Exercise 5
+### Exercise 5
 Visualize the cells that will be discarded based on the combined criteria. How many cells will be removed?
 :::
 
@@ -504,32 +398,24 @@ plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "discard")
 
 ## Bonus: region-level technical artifacts
 
-<!--- JUNA: maybe we could skip the technical artifacts part, the result is not easy to interpret in this section -->
+<!--- TO DO: maybe we could skip the technical artifacts part, the result is not easy to interpret in this section -->
 
 Technical artifacts can arise during tissue preparation, for example tissue dissection can cause mechanical damage, leading to large areas with artificially low biological heterogeneity. These can be detected with the `findArtifacts` function of the `spotSweeper` package.
 
 ```{r day1-2a-spotsweeper-qc-segmented-15}
 # find artifacts using SpotSweeper
-sfe <- tryCatch(
-  findArtifacts(sfe,
-    mito_percent = "subsets_Mito_percent",
-    mito_sum = "subsets_Mito_sum",
+sfe$subset.sum.Mito <- sfe$subset.proportion.Mito * sfe$sum
+
+sfe <- findArtifacts(sfe,
+    mito_percent = "subset.proportion.Mito",
+    mito_sum = "subset.sum.Mito",
     n_order = 5,
     name = "artifact"
-  ),
-  error = function(e) {
-    message(
-      "findArtifacts() could not fit an artifact model for this subset: ",
-      conditionMessage(e)
-    )
-    sfe$artifact <- FALSE
-    sfe
-  }
-)
+  )
 ```
 
 ::: callout-important
-## Exercise 6
+### Exercise 6
 What is the `findArtifacts` function performing and what are the (potentially problematic) assumptions?
 
 Plot the spatial distribution of the `artifact` column identified by `SpotSweeper`. What do you observe?
@@ -541,9 +427,9 @@ Plot the spatial distribution of the `artifact` column identified by `SpotSweepe
 ```{r day1-2a-spotsweeper-qc-segmented-16}
 # Plot the spatial distribution of the detected artifacts.
 plotQCmetrics(sfe,
-    metric = "subsets_Mito_percent", 
+    metric = "subset.proportion.Mito", 
     outliers = "artifact", 
-    point_size = 1.1
+    point_size = 1
 ) +
     ggtitle("Detected Spatial Artifacts")
 ```
@@ -554,25 +440,12 @@ Here indeed the method separates two global-regions, one on the left with less v
 
 :::
 
-## Filtering 
-We decide to filter out the low-quality cells from the `SpatialFeatureExperiment` object based on the combined criteria of global thresholds and local outliers. Additionally, we will remove any features (genes) that have zero counts across all remaining cells.
-
-```{r day1-2a-spotsweeper-qc-segmented-17}
-# remove the cells considered of low quality based on both global and local metrics
-sfe <- sfe[, !sfe$discard]
-
-# remove features no count at all
-sfe <- sfe[rowSums(counts(sfe)) > 0, ]
-sfe
-``` 
-
-What is the size of the dataset after filtering?
-
 ## Save the object
 
-Save the filtered `SpatialFeatureExperiment` object for the next steps:
+Save the filtered `SpatialFeatureExperiment` object for the next steps, after filtering out the low-quality cells. Additionally, we will remove any features (genes) that have zero counts across all remaining cells.
+
 ```{r day1-2a-spotsweeper-qc-segmented-18}
-alabaster.sfe::saveObject(sfe, "results/day1/01.2_sfe_visium")
+alabaster.sfe::saveObject(sfe[rowSums(counts(sfe)) > 0, !sfe$discard], "results/day1/01.2_sfe_visium")
 ```
 
 Clear your environment:
