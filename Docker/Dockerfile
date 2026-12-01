@@ -6,7 +6,9 @@ FROM rocker/rstudio:4.6.2
 # CMD [ "sh", "-c", "/rocker_scripts/experimental/batch_user_creation.sh && /init" ]
 
 # Install system dependencies required for R packages
-RUN apt-get update && apt-get install -y \
+# Use faster mirror and --no-install-recommends to reduce size/time
+RUN sed -i 's|http://archive.ubuntu.com|http://mirrors.edge.kernel.org|g' /etc/apt/sources.list && \
+    apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     git \
     openssh-client \
@@ -38,9 +40,6 @@ RUN apt-get update && apt-get install -y \
     libfftw3-dev \
     libfontconfig1-dev \
     libfreetype6-dev \
-    libpng-dev \
-    libtiff5-dev \
-    libjpeg-dev \
     zlib1g-dev \
     libbz2-dev \
     liblzma-dev \
