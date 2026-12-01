@@ -61,7 +61,7 @@ RUN Rscript -e 'remotes::install_version("renv", version = "1.3.1", repos="https
 RUN Rscript -e 'install.packages("xgboost", repos = c("https://dmlc.r-universe.dev", "https://cloud.r-project.org"))'
 
 # restore everything except renv and xgboost
-RUN Rscript -e 'renv::restore(exclude = "renv")'
+RUN Rscript -e 'renv::restore(exclude = "renv", rebuild = c("EBImage", "RBioFormats", "SpatialFeatureExperiment", "Voyager", "alabaster.sfe", "spacexr"))'
 
 EXPOSE 8787
 
