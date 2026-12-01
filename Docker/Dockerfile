@@ -51,6 +51,7 @@ COPY renv.lock ./
 ENV RENV_INSTALL_THREADS=8
 ENV RENV_DOWNLOAD_FILE_METHOD=libcurl
 ENV RENV_CONFIG_PAK_ENABLED=FALSE
+ENV BIOCONDUCTOR_VERSION=3.24
 
 
 RUN Rscript -e 'install.packages("remotes", repos="https://cloud.r-project.org")'
