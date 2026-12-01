@@ -36,6 +36,15 @@ RUN apt-get update && apt-get install -y \
     libicu-dev \
     libabsl-dev \
     libfftw3-dev \
+    libfontconfig1-dev \
+    libfreetype6-dev \
+    libpng-dev \
+    libtiff5-dev \
+    libjpeg-dev \
+    zlib1g-dev \
+    libbz2-dev \
+    liblzma-dev \
+    libpcre2-dev \
     tree \
     cmake \
     gdal-bin \
@@ -56,6 +65,10 @@ ENV BIOCONDUCTOR_VERSION=3.24
 
 RUN Rscript -e 'install.packages("remotes", repos="https://cloud.r-project.org")'
 RUN Rscript -e 'remotes::install_version("renv", version = "1.3.1", repos="https://cloud.r-project.org")'
+
+# Install BiocManager and set up Bioconductor repos
+RUN Rscript -e 'install.packages("BiocManager", repos="https://cloud.r-project.org")'
+RUN Rscript -e 'BiocManager::install(version = "3.24", ask = FALSE)'
 
 # install xgboost first (required by BayesSpace)
 RUN Rscript -e 'install.packages("xgboost", repos = c("https://dmlc.r-universe.dev", "https://cloud.r-project.org"))'
