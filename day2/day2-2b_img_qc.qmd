@@ -83,20 +83,27 @@ theme_set(theme_clean)
 
 ## Load the Xenium object
 
-We start with the Xenium object saved at the end of Exercise 1B. It is a `SpatialFeatureExperiment` saved with `alabaster.sfe` package. 
+We start with the `SpatialFeatureExperiment` object saved at the end of Exercise 1B with the `alabaster.sfe` package. 
 
 ```{r day1-2b-img-qc-2}
-# Reload the SpatialFeatureExperiment object if not in the R session already
 sfe <- alabaster.base::readObject("results/day1/01.1b_sfe_xenium")
-## Otherwise, quickly go through Exercise day1-1b to recreate the object
+
+## Remove cells without any count
+sfe <- sfe[, colSums(counts(sfe)) != 0]
 sfe
 ```
 
+<!-- TO DO?
+- save the object after annotation (1D Bonus) and load it here? This would be nice to have the cell type info available
+- We could also remove the cells with no count at all alreadu in 1B
+-->
+
+
 ## Negative probes
 
-Xenium includes several categories of control features alongside the real gene targets. They are flagged in `rowData(sfe)$Type` and each allows us estimate a different noise source:
+The Xenium platform includes several categories of control features. They are flagged in `rowData(sfe)$Type` and each allows us to estimate a different source of noise:
 
-- **Negative Control Probe** — real probes targeting non-biological sequences. Their counts estimate the probe-level background, mainly non-specific hybridisation, with a smaller contribution from decoding error.
+- **Negative Control Probe** — real probes targeting non-biological sequences. Their counts estimate the probe-level background, mainly non-specific hybridization, with a smaller contribution from decoding error.
 - **Negative Control Codeword** — valid codewords deliberately left unassigned to any gene; no probe should ever produce them, so their counts measure decoding / optical error alone. These are used to calibrate the per-transcript quality scores.
 - **Unassigned Codeword** — leftover unused codeword space with no assigned probe. Counts should be negligible; reported for completeness rather than used as a primary QC metric.
 
@@ -147,9 +154,9 @@ We plot the histograms of the per-cell negative-control percentages. A healthy r
 #| fig-width: 6
 #| fig-height: 10
 cols_use <- names(colData(sfe))[str_detect(names(colData(sfe)), "subset.proportion")]
+
 plotColDataHistogram(sfe, cols_use, bins = 100) + 
-    scale_x_log10() +
-    annotation_logticks(sides = "b")
+    scale_x_log10() 
 ```
 
 Plotting the absolute per-cell sums for each category, informs on the raw magnitude of background counts; most cells should have only a handful of negative control counts.
@@ -157,29 +164,21 @@ Plotting the absolute per-cell sums for each category, informs on the raw magnit
 ```{r day1-2b-img-qc-10}
 cols_use <- names(colData(sfe))[str_detect(names(colData(sfe)), "probe|codeword_counts$")]
 
-plotColDataHistogram(sfe, cols_use, bins = 20, ncol = 2) +
-    scale_x_continuous(
-        breaks = function(x) {
-            br <- scales::breaks_extended(Q = c(1, 2, 5))(x)
-            br[br == floor(br)]
-        }
-    ) +
-    scale_y_log10() +
-    annotation_logticks(sides = "l")
+plotColDataHistogram(sfe, cols_use, ncol = 2) +
+  scale_x_continuous(breaks = c(0:5)) + 
+  scale_y_log10() 
 ```
 
 Mapping the background back to the slide is the real test: random optical/hybridisation noise should be spatially uniform. If suspicious cells cluster in a region or along a seam, this indicates a localized artifact (e.g., tissue fold, focus problem) rather than generic noise. Here we flag cells above 10% negative control probes counts.
 
 ```{r day1-2b-img-qc-11}
 sfe$more_neg <- sfe$subset.proportion.any_neg > 0.1
-plotSpatialFeature(sfe, "subset.proportion.any_neg", colGeometryName = "cellSeg",
-                   show_axes = TRUE) +
-  geom_sf(data = SpatialFeatureExperiment::centroids(sfe)[sfe$more_neg,],
-          size = 0.5, color = "darkred") +
-  scale_fill_distiller(palette = "Blues", direction = 1, limits = c(0, 0.1)) +
-  theme(legend.position = "bottom")
-```
 
+plotQCmetrics(sfe,
+  metric = "subset.proportion.any_neg", outliers = "more_neg",
+  point_size = 1, stroke = 0.5) +
+  scale_fill_distiller(palette = "Blues", direction = 1, limits = c(0, 0.1)) 
+```
 
 ::: callout-important
 ### Exercise 1
@@ -188,12 +187,12 @@ Change this cutoff to a more stringent one. What do you conclude about the quali
 
 ```{r day1-2b-img-qc-11b}
 #| eval: false
-sfe$more_neg <- sfe$subset.proportion.any_neg > ___
-plotSpatialFeature(sfe, ___, colGeometryName = "cellSeg", show_axes = TRUE) +
-  geom_sf(data = SpatialFeatureExperiment::centroids(sfe)[sfe$more_neg,],
-          size = 0.5, color = "darkred") +
-  scale_fill_distiller(palette = "Blues", direction = 1, limits = c(0, ____)) +
-  theme(legend.position = "bottom")
+sfe$more_neg <- sfe$subset.proportion.any_neg > ____
+
+plotQCmetrics(sfe,
+  metric = "subset.proportion.any_neg", outliers = "more_neg",
+  point_size = 1,` stroke = 0.5) +
+  scale_fill_distiller(palette = "Blues", direction = 1, limits = c(0, ____))
 ```
 
 :::
@@ -203,15 +202,11 @@ plotSpatialFeature(sfe, ___, colGeometryName = "cellSeg", show_axes = TRUE) +
 
 ```{r day1-2b-img-qc-12}
 sfe$more_neg <- sfe$subset.proportion.any_neg > 0.03
-plotSpatialFeature(sfe, "subset.proportion.any_neg", colGeometryName = "cellSeg",
-                   show_axes = TRUE) +
-  geom_sf(data = SpatialFeatureExperiment::centroids(sfe)[sfe$more_neg,],
-          size = 0.5, color = "darkred") +
-  scale_fill_distiller(palette = "Blues", direction = 1, limits = c(0, 0.03)) +
-  theme(legend.position = "bottom")
+plotQCmetrics(sfe,
+  metric = "subset.proportion.any_neg", outliers = "more_neg",
+  point_size = 1, stroke = 0.5) +
+  scale_fill_distiller(palette = "Blues", direction = 1, limits = c(0, 0.03))
 ```
-
-<!-- Replace by sum of negative control probes as before: add it manually to SFE?) -->
 
 :::
 
@@ -222,9 +217,6 @@ We can also go below the cell level and look at where the negative transcripts p
 #| fig-height: 6
 #| cache: false
 
-library(ggplot2)
-library(arrow)
-
 neg_features <- as.character(rownames(sfe)[is_any_neg])
 
 tx <- arrow::read_parquet(
@@ -234,7 +226,7 @@ tx <- arrow::read_parquet(
 tx_neg <- tx[tx$feature_name %in% neg_features, ]
 
 # plot only cached small object
-ggplot(tx_neg, aes(x_location, -y_location)) +
+ggplot(tx_neg, aes(x_location, y_location)) +
   geom_bin2d(binwidth = 30) +
   scale_fill_distiller(palette = "Blues", direction = 1) +
   labs(x = NULL, y = NULL)
@@ -247,14 +239,6 @@ The negative-control signal is low across the entire tissue (most bins are pale,
 The denser bins are not random: they coincide with morphologically crowded regions, see for example the folded edge along the left margin, or the structure in the lower-right. Cells with higher transcript complexity could also lead to more non-specific binding and misdecoding since more amplified product leads to more non-specific binding and misdecoding.
 
 Crucially, there are no straight lines, regular grids, or isolated bright squares in empty space, so there is no sign of field-of-view stitching seams or discrete optical artifacts.
-
-<!--
-##!!! NEW (notes: "tiles borders visible"): link with Exercise 2A, where participants look for tile borders in the Visium HD QC maps.
--->
-
-Compare with the Visium HD QC maps of `Exercise 2A`: did you notice straight lines there?
-
-<!-- Put this as bonus? --> 
 
 ::: callout-important
 ### Exercise 2
@@ -271,8 +255,8 @@ In a similar way, plot the counts of transcripts assigned to negative controls f
 #| fig-height: 6
 tx |> 
   filter(feature_name %in% rownames(sfe)[is_any_neg]) |> 
-  filter(cell_id %in% rownames(colData(sfe))) %>%
-  ggplot(aes(x_location, -y_location)) +
+  filter(cell_id %in% rownames(colData(sfe))) |>
+  ggplot(aes(x_location, y_location)) +
   geom_bin2d(binwidth = 10) +
   scale_fill_distiller(palette = "Blues", direction = 1) +
   labs(x = NULL, y = NULL)
@@ -282,7 +266,7 @@ tx |>
 
 ## Cell quality
 
-Now we turn to the cells themselves. Note that the QC metrics add in the `colData` (`*_sum`, `*_percent`) by `scuttle` included the control feature, so we recompute them after excluding every control feature.
+Now we turn to the cells themselves. Note that the QC metrics add in the `colData` by `scrapper` included the control feature, so we recompute them after excluding every control feature.
 
 Because the panel size can differ across Xenium runs, we also calculate the **panel-normalised** versions (`*_normed`), which make these metrics comparable across datasets.
 
@@ -309,14 +293,14 @@ Mapping counts and genes in space reveals whether low-signal cells are concentra
 p1 <- plotSpatialFeature(sfe, "nCounts", colGeometryName = "cellSeg")
 p2 <- plotSpatialFeature(sfe, "nGenes", colGeometryName = "cellSeg")
 
-p1 | p2 
+p1 / p2 
 ```
 
 The metrics `nCounts` vs `nGenes` should be tightly, monotonically related. Cells off this trend — many counts but few genes — can indicate a dominant transcript or a contamination/segmentation issue.
 
 ```{r day1-2b-img-qc-18}
 plotColData(sfe, x="nCounts", y="nGenes", bins = 70) +
-    scale_fill_distiller(palette = "Blues", direction = 1)
+  scale_fill_distiller(palette = "Blues", direction = 1)
 ```
 
 
@@ -337,7 +321,6 @@ The cell-level metrics inherit whatever decoding quality the transcripts had. Us
 tx |>
   ggplot(aes(qv)) +
   geom_histogram(bins = 100) +
-  scale_y_log10() + 
   geom_vline(xintercept = 20, color = "red", linetype = 2) +
   labs(x = "Transcript quality value (qv)", y = "count")
 
@@ -372,10 +355,10 @@ Spatial maps of cell and nucleus area highlight whether size anomalies are local
 #| fig-width: 10
 #| fig-height: 6
 
-p1 <- plotSpatialFeature(sfe, "cell_area", colGeometryName = "cellSeg", show_axes = TRUE)
-p2 <- plotSpatialFeature(sfe, "nucleus_area", colGeometryName = "nucSeg",show_axes = TRUE)
+p1 <- plotSpatialFeature(sfe, "cell_area", colGeometryName = "cellSeg")
+p2 <- plotSpatialFeature(sfe, "nucleus_area", colGeometryName = "nucSeg")
 
-p1 | p2 
+p1 + p2 
 ```
 
 It is always worth zooming in on the raw geometry to check the quality of segmentation visually. Here we overlay cell and nucleus boundaries within a smaller bounding box.
@@ -418,21 +401,16 @@ ggplot(df) +
 Some of these metrics could be better plotted on a log scale:
 ```{r day1-2b-img-qc-25}
 plotColDataHistogram(sfe, c("nCounts", "cell_area")) +
-    scale_x_log10() +
-    annotation_logticks(sides = "b")
+    scale_x_log10()
 ```
 
 Some segmented cells have **no detected nucleus**. Depending on the tissue these can be genuine (anucleate fragments, sectioning artifacts) or spurious. We flag them and check how they relate to cell area.
 
 ```{r day1-2b-img-qc-26}
 sfe$has_nuclei <- !is.na(sfe$nucleus_area)
-plotColData(sfe, y = "has_nuclei", x = "cell_area", 
-            point_fun = function(...) list())
-plotSpatialFeature(sfe, "has_nuclei", colGeometryName = "cellSeg",
-                   show_axes = TRUE) +
-    # To highlight the cells that don't have nuclei
-    geom_sf(data = SpatialFeatureExperiment::centroids(sfe)[!sfe$has_nuclei,], 
-            color = "orange", size = 0.3)
+plotColData(sfe, y = "has_nuclei", x = "cell_area")
+# highlight the cells that don't have a nucleus
+plotSpatialFeature(sfe, "has_nuclei", colGeometryName = "cellSeg") 
 ```
 
 ```{r day1-2b-img-qc-27}
@@ -442,11 +420,10 @@ roi_zoomed <- c(
   ymin = 4400, 
   ymax = 4600)
 plotGeometry(sfe, colGeometryName = c("cellSeg", "nucSeg"), fill = FALSE, 
-             dark = TRUE, image_id = NULL, show_axes = TRUE,bbox = roi_zoomed)
+             dark = TRUE, image_id = NULL, bbox = roi_zoomed)
 ```
 
-<!-- What do you conclude about this? Ask the students or tell them directly? -->
-
+<!-- TO DO: What do you conclude about this? Ask the students or tell them directly? -->
 
 ::: callout-important
 ### Exercise 4
@@ -458,7 +435,7 @@ In the `nCounts`vs. `cell_area` pairwise plot, counts and cell area were overall
 :::{.callout-tip collapse="true"}
 ### Answer
 
-Counts-per-area summarises the relationship in a single value. 
+Counts-per-area summarizes the relationship in a single value. 
 
 ```{r day1-2b-img-qc-28}
 df <- colData(sfe) |> as.data.frame()
@@ -469,17 +446,16 @@ ggplot(df, aes(cell_area, nCounts)) +
   geom_bin2d(bins = 80) +
   scale_fill_distiller(palette = "Blues", direction = 1) +
   scale_x_log10() + scale_y_log10() +
-  annotation_logticks() +
   labs(x = "cell area", y = "nCounts")
 
-ggplot(df,aes(x = counts_per_area)) + geom_density()
+ggplot(df,aes(x = counts_per_area)) + 
+  geom_density()
 
 # Flag the dense upper tail 
 sfe$dense_outlier <- df$counts_per_area > 3.5
 table(sfe$dense_outlier)
 
-plotSpatialFeature(sfe, "dense_outlier", colGeometryName = "cellSeg",
-                   show_axes = TRUE)
+plotSpatialFeature(sfe, "dense_outlier", colGeometryName = "cellSeg")
 ```
 
 Spatial clustering of these outliers suggests a segmentation artifact rather than genuinely dense cell types.
@@ -490,37 +466,28 @@ Spatial clustering of these outliers suggests a segmentation artifact rather tha
 Cells located far from their neighbours are typically debris, edge fragments, or detections outside the main tissue. We use a *k*-nearest-neighbour graph on the centroids and look at the maximum and minimum neighbour distances per cell.
 
 ```{r day1-2b-img-qc-29}
-g <- findKNN(spatialCoords(sfe)[,1:2], k = 5, BNPARAM = AnnoyParam())
+g <- findKNN(spatialCoords(sfe)[, 1:2], k = 5, BNPARAM = AnnoyParam())
 
 max_dist <- rowMaxs(g$distance)
 data.frame(max_dist = max_dist) |> 
     ggplot(aes(max_dist)) +
     geom_histogram(bins = 100) +
-    scale_y_continuous(transform = "log1p") +
-    scale_x_continuous(breaks = breaks_pretty()) +
-    annotation_logticks(sides = "l")
-
+    scale_y_continuous(transform = "log1p") 
 
 min_dist <- rowMins(g$distance)
 data.frame(min_dist = min_dist) |> 
     ggplot(aes(min_dist)) +
     geom_histogram(bins = 100) +
-    scale_y_continuous(transform = "log1p") +
-    scale_x_continuous(breaks = breaks_pretty()) +
-    annotation_logticks(sides = "l")
+    scale_y_continuous(transform = "log1p") 
 ```
 
 Cells with neighbours too far away (`max_dist > 50`) or that are oddly isolated (`min_dist > 30`) are excluded from the `main_tissue` set. The thresholds are dataset-specific, set using the histograms plotted above.
 
 ```{r day1-2b-img-qc-30}
 sfe$main_tissue <- !(max_dist > 50 | min_dist > 30)
-plotSpatialFeature(sfe, "main_tissue", colGeometryName = "cellSeg",
-                   show_axes = TRUE) +
-    # To highlight the outliers
-    geom_sf(data = SpatialFeatureExperiment::centroids(sfe)[!sfe$main_tissue,], 
-            color = "orange", size = 0.3)
+# highlight the outliers
+plotSpatialFeature(sfe, "main_tissue", colGeometryName = "cellSeg") 
 ```
-
 
 ## Genes
 
@@ -531,8 +498,7 @@ rowData(sfe)$means <- rowMeans(counts(sfe))
 rowData(sfe)$vars <- rowVars(counts(sfe))
 rowData(sfe)$is_neg <- rowData(sfe)$Type != "Gene Expression"
 plotRowData(sfe, x = "means", y = "is_neg") +
-    scale_y_log10() +
-    annotation_logticks(sides = "b")
+    scale_y_log10() 
 ```
 
 Under pure technical (Poisson) noise, variance should equal the mean. Negative controls should follow that trend, while real genes carrying biological signal are usually overdispersed, and the `y=x` line.
@@ -541,7 +507,6 @@ Under pure technical (Poisson) noise, variance should equal the mean. Negative c
 plotRowData(sfe, x="means", y="vars", color_by = "is_neg") +
     geom_abline(slope = 1, intercept = 0, color = "red") +
     scale_x_log10() + scale_y_log10() +
-    annotation_logticks() +
     coord_equal() +
     labs(color = "Negative control")
 ```
@@ -583,7 +548,7 @@ sfe.f <- sfe[, qc_keep]
 sfe.f
 ```
 
-<!-- No filtering of genes? -->
+<!-- TO DO: No filtering of genes? -->
 
 ## Save the object
 
