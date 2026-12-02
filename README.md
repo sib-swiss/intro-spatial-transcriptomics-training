@@ -76,3 +76,4 @@ For a reproducible environment, you can use the provided Docker setup. A pre-bui
    docker run --rm -p 8787:8787 -v $PWD:/home/rstudio sibswiss/training-intro-spatial-transcriptomics-rstudio:latest
    ```
    This will start an RStudio server on http://localhost:8787. The `-v $PWD:/home/rstudio` command mounts the current directory into the container, so you can edit the files locally and see the changes reflected in the container.
+# trigger
