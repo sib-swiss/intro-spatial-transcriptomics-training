@@ -138,11 +138,14 @@ is_any_neg <- is_blank | is_neg | is_neg2
 table(is_any_neg)
 ```
 
-`addPerCellQCMetrics()` (from `scuttle`) computes, for every cell, the total counts and the percentage of counts falling into each subset we hand it. The `_percent` columns are the key background metric. 
+`addPerCellQCMetrics()` (from `scuttle`) computes, for every cell, the total counts and the percentage of counts falling into each subset we hand it. The `_percent` columns are the key background metric.
 
 ```{r day1-2b-img-qc-8}
 ##!!! TODO (notes: scuttle -> scrapper): could use scrapper::quickRnaQc.se() as in Exercise 2A; kept scuttle here because
 ##!!! the downstream code uses the scuttle column names (subsets_*_percent, subsets_*_sum) for 4 subsets.
+# Convert DelayedMatrix (ReloadedArraySeed) to dgCMatrix for scuttle compatibility
+assay(sfe, "counts") <- as(assay(sfe, "counts"), "dgCMatrix")
+
 # run scuttle() automatic QC function
 sfe <- addPerCellQCMetrics(sfe, subsets = list(unassigned = is_blank,
                                                negProbe = is_neg,
@@ -227,6 +230,10 @@ We can also go below the cell level and look at where the negative transcripts p
 ```{r day1-2b-img-qc-13}
 #| fig-width: 8
 #| fig-height: 6
+#| cache: false
+
+library(ggplot2)
+library(arrow)
 
 neg_features <- as.character(rownames(sfe)[is_any_neg])
 
@@ -603,6 +610,8 @@ rm(list = ls())
 gc()
 .rs.restartR()
 ```
+
+**Next:** On [Day 2](../day1/day1-2a_spotsweeper_qc_segmented.qmd), we will cover sequencing-based QC, normalization, dimensionality reduction, clustering, and deconvolution.
 
 :::{.callout-important}
 **Key Takeaways:**

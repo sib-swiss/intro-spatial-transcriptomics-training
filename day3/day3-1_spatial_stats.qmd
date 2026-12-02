@@ -697,6 +697,8 @@ You should see some change, but the non-tumor genes are still picked up. This fu
 :::
 :::
 
+**Next:** In [`Exercise 9`](../day3/day3-2_differential_spatial_pattern.qmd), we will cover SVG and DSP for spatial data.
+
 ```{r day3-1-spatial-stats-42}
 #| eval: false
 #| code-fold: true

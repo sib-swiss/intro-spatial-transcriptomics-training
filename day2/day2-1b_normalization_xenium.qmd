@@ -71,6 +71,9 @@ table(cell_totals == 0)
 
 sfe <- sfe[, cell_totals > 0]
 
+# Convert DelayedMatrix (ReloadedArraySeed) to dgCMatrix for scrapper compatibility
+assay(sfe, "counts") <- as(assay(sfe, "counts"), "dgCMatrix")
+
 ##!!! CHANGED: scrapper
 sfe <- normalizeRnaCounts.se(sfe)
 
@@ -210,6 +213,8 @@ rm(list = ls())
 gc()
 .rs.restartR()
 ```
+
+**Next:** In [`Exercise 5`](../day2/day2-2_feature_dimred.qmd), we will perform feature selection and dimensionality reduction on the normalized Visium HD data.
 
 ::: callout-important
 **Key Takeaways:**

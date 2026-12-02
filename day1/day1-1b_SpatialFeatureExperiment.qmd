@@ -334,6 +334,8 @@ gc()
 .rs.restartR()
 ```
 
+**Next:** In [`Exercise 1C`](../day1/day1-1c_visium_HD_segmented.qmd), we will work with the Visium HD segmented data for the same sample.
+
 ::: callout-important
 **Key Takeaways:**
 

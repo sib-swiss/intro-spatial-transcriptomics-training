@@ -1,0 +1,294 @@
+---
+##!!! CHANGED: title (was "Exercise 7: Annotation"). SingleR annotation moved to day 1 (day1/day1-1d_annotation.qmd)
+title: "Exercise 7: Deconvolution and decontamination"
+format: html
+editor: source
+editor_options:
+  chunk_output_type: console
+execute:
+  warning: false
+---
+
+<!--
+##!!! CHANGED (notes: "Move annotation earlier (before QC!)"):
+##!!!   - former Exercises 1 to 4 (FLEX reference, SingleR) and Exercise 5 (Xenium bonus) moved to day1/day1-1d_annotation.qmd
+##!!!   - comparison of SingleR labels with Leiden clusters moved to Exercise 6 (day2-3)
+##!!!   - UMAP colored by SingleR labels moved to Exercise 5 (day2-2)
+##!!!   - this file keeps the RCTD part (former Exercise 6), now with the Bioconductor version of spacexr (notes: "Run the RCTD chunk (Bioc version)")
+##!!!   - NEW: SPLIT bonus (notes: "Try SPLIT: add as bonus exercise + project?")
+##!!! Schedule: day 2, block 5 (exercise with single-cell reference)
+-->
+
+```{r day2-4-annotation-1}
+#| message: false
+#| warning: false
+#| output: false
+
+library(scater)
+library(SpatialExperiment)
+library(SpatialFeatureExperiment)
+library(Voyager)
+library(SingleR)
+library(tidyverse)
+library(stringr)
+library(patchwork)
+library(viridis)
+library(RColorBrewer)
+library(pheatmap)
+library(HDF5Array)
+library(alabaster.sfe)
+##!!! NEW: Bioconductor version of spacexr
+library(spacexr)
+```
+
+## Learning objectives
+
+<!--
+##!!! NEW: learning objectives
+-->
+
+By the end of this exercise, you will be able to:
+
+- Explain why segmented cells can contain transcripts from neighboring cells.
+- Run the RCTD deconvolution method to estimate the cell-type composition of each segmented cell.
+- Identify likely "doublets" and compare the RCTD results to the `SingleR` annotation.
+
+## Dataset loading
+
+We will start by loading the segmented Visium HD dataset stored in the `SpatialFeatureExperiment` object generated in the previous exercise. It contains the `SingleR` annotation (`Exercise 1D`), and the non-spatially-aware and spatially-aware clusters (`Exercise 6`).
+
+```{r day2-4-annotation-2}
+# Reload the SpatialFeatureExperiment object if not in the R session already
+sfe <- readObject("results/day2/02.3_sfe/")
+sfe
+
+##!!! NEW: reload the FLEX reference saved in Exercise 1D
+ref.sce <- loadHDF5SummarizedExperiment(dir = "results/day1", prefix = "01.1d_ref_")
+ref.sce
+```
+
+## Deconvolution with RCTD
+
+:::{.callout-important}
+
+## Exercise 1: RCTD
+
+<!--
+##!!! CHANGED: renumbered (was "Exercise 6: RCTD (Bonus)"), now the main exercise of this file
+-->
+
+We ignored the fact that segmented data suffer from segmentation error, that multiple cells can overlap on the slide, and that spatial data in general suffers from local diffusion of transcripts. All these result in contamination of each cell's transcriptome with transcripts from other cells (the "bleeding" effect seen in `Exercise 5`).
+
+It is possible to use deconvolution methods to "decontaminate" the cells. For example the RCTD method from the `spacexr` package ([Cable _et al._ 2022](https://www.nature.com/articles/s41587-021-00830-w)) can be used in flag these cases and provide a principled estimate of the most likely composition. Try to run this method on our dataset, you can refer to [this section of the OSTA book](https://bioconductor.org/books/release/OSTA/pages/seq-deconvolution.html#rctd) and to the [Bioconductor vignette of spacexr](https://bioconductor.org/packages/release/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html) for guidance.
+
+How do you interpret the results?
+
+:::
+
+:::{.callout-tip collapse="true"}
+### Answer
+
+<!--
+##!!! CHANGED: Bioconductor spacexr API (createRctd() / runRctd() on SummarizedExperiment / SpatialExperiment objects)
+##!!! instead of the GitHub API (Reference() / SpatialRNA() / create.RCTD() / run.RCTD()). Previous code kept below (eval: false).
+##!!! Based on the Bioconductor vignette (https://bioc.r-universe.dev/spacexr/doc/rctd-tutorial.html):
+##!!!   - reference: SummarizedExperiment with a "counts" assay and a cell type column (default "cell_type", set with cell_type_col)
+##!!!   - results: SpatialExperiment with assays "weights", "weights_unconfident", "weights_full" (cell types x cells)
+##!!!     and colData columns spot_class, first_type, second_type (doublet mode)
+##!!! UNTESTED. Sparse in-memory matrices are used for safety; check whether DelayedArray inputs are accepted.
+-->
+
+```{r day2-4-annotation-6}
+#| eval: false
+sort(table(ref.sce$Level2))
+## A minimum number of cells per cell type is required in the reference, so we'll go for Level1 here
+##!!! TODO: check the minimum number of cells per cell type required by the Bioconductor version
+
+## Reference
+reference_se <- SummarizedExperiment(
+  assays = list(counts = as(counts(ref.sce), "dgCMatrix")),
+  colData = DataFrame(cell_type = factor(ref.sce$Level1), row.names = colnames(ref.sce))
+)
+
+## Spatial data
+spatial_spe <- SpatialExperiment(
+  assays = list(counts = as(counts(sfe), "dgCMatrix")),
+  spatialCoords = spatialCoords(sfe)
+)
+
+## Preprocess
+rctd_data <- createRctd(spatial_spe, reference_se)
+
+## Run RCTD
+## We use here the "doublet" mode to fit at most two cell types per segmented cell, probably this is a reasonable assumption for a high-resolution technology such as Visium HD.
+results_spe <- runRctd(rctd_data, rctd_mode = "doublet", max_cores = 4)
+results_spe
+
+## Inspect results
+assay(results_spe, "weights")[, 1:6]
+table(results_spe$spot_class)
+
+## Weights for each cell type
+plotAllWeights(results_spe, r = 20, lwd = 0, title = "RCTD doublet mode")
+##!!! TODO: adjust the point radius r to the coordinate units (full-resolution pixels)
+
+## Transfer results to the sfe object (some cells may be filtered by RCTD, e.g. low UMI counts)
+sfe$RCTD.doublet <- NA
+sfe$RCTD.doublet[match(colnames(results_spe), colnames(sfe))] <- as.character(results_spe$spot_class)
+plotSpatialFeature(sfe,
+                   colGeometryName = "cellSeg",
+                   features = "RCTD.doublet")
+
+## Extract major cell type
+sfe$RCTD.first <- NA
+sfe$RCTD.first[match(colnames(results_spe), colnames(sfe))] <- as.character(results_spe$first_type)
+plotSpatialFeature(sfe,
+                   colGeometryName = "cellSeg",
+                   features = "RCTD.first")
+
+##!!! NEW: comparison with the SingleR annotation of Exercise 1D
+table(SingleR = sfe$SingleR_label, RCTD = sfe$RCTD.first, useNA = "ifany")
+
+## Plotting the weights for each cell type
+w <- t(as.matrix(assay(results_spe, "weights")))
+lapply(colnames(w), \(k) {
+    sfe$foo <- NA
+    sfe$foo[match(rownames(w), colnames(sfe))] <- w[, k]
+    plt <- plotSpatialFeature(sfe, features = "foo", colGeometryName = "cellSeg") +
+      scale_fill_gradientn(colors=pals::jet())
+    plt + ggtitle(k)
+}) |>
+  wrap_plots(nrow=3)
+```
+
+```{r day2-4-annotation-6-old}
+#| eval: false
+##!!! PREVIOUS VERSION (GitHub spacexr), kept for reference
+## Install latest version from Github
+BiocManager::install("dmcable/spacexr")
+library(spacexr)
+sort(table(ref.sce$Level2))
+## We need a minimum of 25 cells for each cell type in the reference, so we'll go for Level1 here
+reference <- Reference(counts(ref.sce),
+                       cell_types=setNames(factor(ref.sce$Level1), nm = colnames(ref.sce)),
+                       nUMI=colSums(counts(ref.sce)))
+## Create SpatialRNA object
+to_annotate <- SpatialRNA(coords=data.frame(spatialCoords(sfe)),
+                          counts=counts(sfe),
+                          nUMI=colSums(counts(sfe)))
+rctd_data <- create.RCTD(to_annotate, reference)
+
+## Run RCTD
+res <- run.RCTD(rctd_data, doublet_mode="doublet")
+
+## Inspect results
+results <- res@results
+# normalize the cell type proportions to sum to 1.
+norm_weights <- normalize_weights(results$weights)
+cell_type_names <- res@cell_type_info$info[[2]] #list of cell type names
+
+# Plots the confident weights for each cell type as in full_mode (saved as
+# 'results/cell_type_weights.pdf')
+plot_weights(cell_type_names, to_annotate, "./results/", norm_weights)
+
+## Likely "doublets"
+sfe$RCTD.doublet <- NA
+colData(sfe)[row.names(results$results_df), ]$RCTD.doublet <- as.character(results$results_df$spot_class)
+plotSpatialFeature(sfe,
+                   colGeometryName = "cellSeg",
+                   features = "RCTD.doublet")
+
+## Extract major cell type
+sfe$RCTD.first <- NA
+colData(sfe)[row.names(results$results_df), ]$RCTD.first <- as.character(results$results_df$first_type)
+plotSpatialFeature(sfe,
+                   colGeometryName = "cellSeg",
+                   features = "RCTD.first")
+
+## Plotting the normalized weights for each cell type
+lapply(colnames(norm_weights), \(k) {
+    colData(sfe)$foo <- NA
+    colData(sfe)[row.names(norm_weights), ]$foo <- norm_weights[, k]
+    plt <- plotSpatialFeature(sfe, features = "foo") +
+      scale_color_gradientn(colors=pals::jet())
+    plt + ggtitle(k) + guides(fill="none")
+}) |>
+  wrap_plots(nrow=3)
+```
+
+<!--
+Weird vertical line, esp. visible for epithelial, fibroblast... Is this a tile boundary?
+##!!! NOTE: linked to the new question on tile borders in Exercise 2A
+-->
+
+<!--
+##!!! TODO (notes): "also try other packages such as Cell2location" (Python, would need reticulate/basilisk or a separate Python setup)
+##!!! and "Is this faster? https://github.com/JEFworks-Lab/STdeconvolve" (reference-free deconvolution). Not implemented.
+-->
+
+:::
+
+## Bonus: decontamination with SPLIT
+
+<!--
+##!!! NEW (notes: "Try SPLIT: add as bonus exercise + project?").
+##!!! SPLIT (Bilous et al., Nature Methods 2026, https://doi.org/10.1038/s41592-026-03089-8; https://github.com/bdsc-tds/SPLIT)
+##!!! purifies the counts of each cell using deconvolution results. Since v0.2.0 it accepts any deconvolution result:
+##!!! cells x cell-types weights, genes x cell-types reference, and a primary cell type per cell.
+##!!! Not on Bioconductor: install from GitHub (remotes::install_github("bdsc-tds/SPLIT")) on the course VM.
+##!!! UNTESTED. The SPLIT tutorials use the GitHub spacexr RCTD object (SPLIT::convert_rctd_result_to_purify_input()).
+##!!! The reference built below (mean normalized expression per cell type) is an assumption: check which scale SPLIT expects
+##!!! (see the VisiumHD tutorial: https://github.com/bdsc-tds/SPLIT/blob/main/vignettes/Run_RCTD_and_SPLIT_on_VisiumHD.Rmd).
+##!!! Could also become a project for the "challenging tasks in subgroups" suggested in the participant feedback.
+-->
+
+:::{.callout-important}
+## Bonus exercise
+
+The [SPLIT](https://github.com/bdsc-tds/SPLIT) method uses the deconvolution results to remove the transcripts likely coming from neighboring cells. Run SPLIT on the RCTD results and compare the expression of a few marker genes (e.g., `PIGR`) before and after purification.
+:::
+
+:::{.callout-tip collapse="true"}
+### Answer
+
+```{r day2-4-annotation-7b}
+#| eval: false
+library(SPLIT)
+
+## Genes x cell types reference: mean expression profile of each cell type (proportions of counts)
+## (sparse computation to avoid a dense genes x cells matrix)
+ref_counts <- as(counts(ref.sce), "dgCMatrix")
+ref_norm <- ref_counts %*% Matrix::Diagonal(x = 1 / Matrix::colSums(ref_counts))
+reference_mat <- sapply(split(seq_len(ncol(ref.sce)), ref.sce$Level1),
+                        \(i) Matrix::rowMeans(ref_norm[, i, drop = FALSE]))
+rownames(reference_mat) <- rownames(ref.sce)
+
+## Inputs from the RCTD results
+cells <- colnames(results_spe)
+genes <- intersect(rownames(sfe), rownames(reference_mat))
+weights <- t(as.matrix(assay(results_spe, "weights")))          # cells x cell types
+primary <- setNames(as.character(results_spe$first_type), cells)
+
+res_split <- SPLIT::purify(
+  counts                = as(counts(sfe)[genes, cells], "dgCMatrix"),
+  reference             = reference_mat[genes, ],
+  primary_cell_type     = primary,
+  deconvolution_weights = weights,
+  DO_output_sce         = TRUE
+)
+res_split
+
+## Compare raw and purified counts of PIGR
+sfe_split <- sfe[genes, cells]
+assay(sfe_split, "purified_counts") <- assay(res_split, "purified_counts")[, cells]
+plotSpatialFeature(sfe_split, "PIGR", colGeometryName = "cellSeg", exprs_values = "counts") + ggtitle("Raw") +
+  plotSpatialFeature(sfe_split, "PIGR", colGeometryName = "cellSeg", exprs_values = "purified_counts") + ggtitle("SPLIT")
+```
+:::
+
+## Saving the final `SpatialFeatureExperiment` object
+
+```{r day2-4-annotation-7}
+alabaster.sfe::saveObject(sfe, "results/day2/02.4_sfe")
+```
+

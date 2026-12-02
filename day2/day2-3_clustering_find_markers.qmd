@@ -350,6 +350,8 @@ sapply(c("Banksy_lam0", "Banksy_lam0.2", "Banksy_lam0.8"), \(x)
 ```
 :::
 
+**Next:** In [`Exercise 7`](../day2/day2-4_annotation.qmd), we will perform deconvolution with RCTD and decontamination with SPLIT.
+
 ## Save the object
 
 Save the `SpatialFeatureExperiment` object for the next steps:
