@@ -59,7 +59,7 @@ library(fs)
 
 We will work on a human colorectal cancer study by [Oliveira _et al_](https://www.nature.com/articles/s41588-025-02193-3). The dataset contains normal adjacent tissue (NAT) and colorectal carcinoma (CRC) from 5 patients. We will focus on data from a patient called "P2", available from the [10X website](https://www.10xgenomics.com/datasets/visium-hd-cytassist-gene-expression-libraries-of-human-crc). 
 
-For this sample, the study provides Visium HD data at 2, 8, and 16 um resolution and the per-cell output after cell segmentation. Matching Xenium data generated from serial sections of the same sample is also available and can be used for cross-platform comparisons.
+For this sample, the study provides Visium HD data at 2, 8, and 16 um resolution and the per-cell output after cell segmentation. 
 
 In this exercise we will work with **Visium HD** data and focus on the "binned output" available as an output of the Space Ranger pipeline (version 3.0). The full output is very large, so for practical reasons we use a region of interest, selected to include an interesting part of the tissue, because it contains gland-like epithelial structures together with stromal or lower-density areas:
 
@@ -86,8 +86,7 @@ roi_visium
 ```
 
 
-*Note*: In `Exercise 1B` we focus on the matching Xenium dataset from a serial section of the same P2CRC sample, subsetted to an approximately matching region of interest.
-
+*Note*: In `Exercise 1B` we focus on the matching Xenium dataset from a serial section of the same P2CRC sample, subsetted to an approximately matching region of interest. This will allow us to make comparisons across platforms.
 
 Download P2 Visium HD data:
 
@@ -235,7 +234,7 @@ Questions:
 
 -   What kind of data is stored in each slot?
 -   How many bins and genes are retained in the subsetted `spe` object?
--   Are the bins within the tissue area? Why? (see the tissue detection algorithm description: https://www.10xgenomics.com/support/software/space-ranger/3.0/algorithms-overview/image-processing#tissue-detection)
+-   Are the bins within the tissue area? Why? (see the [tissue detection algorithm description]( https://www.10xgenomics.com/support/software/space-ranger/3.0/algorithms-overview/image-processing#tissue-detection))
 -   Bonus: what class is used to store the UMI count matrix? What is special about it?
 :::
 
@@ -340,7 +339,7 @@ plotVisium(spe,
 )
 ```
 
-Produce the same plot without the H&E background (fill-in the blanks `___` in the skeleton).
+Produce the same plot without the H&E background (**fill-in the blanks `___` in the skeleton before opening the answer**).
 
 ```{r day1-1a-SpatialExperiment-18b}
 #| eval: false
@@ -377,7 +376,7 @@ plotVisium(spe,
 
 Check the usage of `plotVisium` with `?plotVisium`. Create a plot that zooms into the selected region and colors the bins according to column `array_row`.
 
-In which slot is `array_row` stored, and what does it represent? Fill-in the blanks `___` in the skeleton before opening the answer.
+In which slot is `array_row` stored, and what does it represent? **Fill-in the blanks `___` in the skeleton before opening the answer**.
 
 ```{r day1-1a-SpatialExperiment-19a}
 #| eval: false
@@ -423,9 +422,14 @@ As we've seen above all spots are detected to be `in_tissue`, although it's clea
 
 ```{r day1-1a-SpatialExperiment-20}
 table(colData(spe)$in_tissue) 
+```
 
-## let's assume that the spots not overlapping the tissue will not collect many UMI counts
+
+We can safely assume that the spots not overlapping the tissue will not collect many UMI counts, so we can flag these spots by looking at the most extreme spots in terms of UMI counts. 
+
+```{r day1-1a-SpatialExperiment-20b}
 quantile(colSums(counts(spe)), prob=c(0.01, 0.02, 0.05))
+# 2% of the spots show less than 50 counts, let's flag these
 spe$overlap_tissue <- colSums(counts(spe)) > 50
 table(spe$overlap_tissue)
 
@@ -443,7 +447,7 @@ plotVisium(
 )
 ```
 
-Thresholding on the library size thus seems to flag a few "empty" bins not overlapping cells. Let's keep that in mind for the Exercise 2 where we perform QC filtering.
+Thresholding on the library size seems to appropriately flag "empty" spots not overlapping cells. Let's keep in mind that this might not be the only reason for having low UMI counts (see Exercise 2 where we perform QC filtering).
 :::
 
 ## Save the object
