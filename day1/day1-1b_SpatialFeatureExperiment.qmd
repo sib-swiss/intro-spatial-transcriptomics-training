@@ -58,7 +58,7 @@ roi_xenium <- c(
 roi_xenium
 ```
 
-We import the Xenium output with `flip = "none"` so the exercise uses the native Xenium coordinate orientation. We will see below that this differs from the coordinate system used by the Visium HD platform, which can be accounted for at the import stage, or later for when visualizing the data, which is what we chose to do for this practical. We import the compact Xenium output into a `SpatialFeatureExperiment` object:
+We import the Xenium output with `flip = "none"` so the exercise uses the native Xenium coordinate orientation. We will see below that this differs from the coordinate system used by the Visium HD platform. We import the compact Xenium output into a `SpatialFeatureExperiment` object:
 
 ```{r day1-1b-SFE-4}
 # Import data into a SpatialFeatureExperiment object
@@ -176,9 +176,13 @@ The geometries are stored using "Simple Features" objects, which allow to encode
 
 :::
 
+<!--
+## TO DO? Add an introduction to the `sf` package?
+-->
+
 ## Visualizing Xenium cells
 
-We can start with a simple scatterplot of the cells in the selected region of interest:
+We can start with a simple scatterplot of the region of interest:
 
 ```{r day1-1b-SFE-10}
 xy <- as.data.frame(spatialCoords(sfe))
@@ -195,7 +199,9 @@ ggplot(xy, aes(x = x, y = y)) +
 ## Exercise 4
 
 Compare this point-based visualization with the Visium HD plot from `Exercise 1A`.
+
 - What do you notice regarding the coordinates ?
+
 - What does one point represent in each dataset?
 :::
 
@@ -212,10 +218,12 @@ ggplot(xy, aes(x = -y, y = -x)) +
   labs(x = "x", y = "y")
 ```
 
-In the Visium HD exercise, each point or square represents a 16 um spatial bin. In the Xenium exercise, each point represents a segmented cell centroid. This is one of the key conceptual differences between binned sequencing-based spatial data and image-based cell-resolved spatial data.
+In the Visium HD exercise, each point or square represented a 16 um spatial bin, and all bins were arranged in a regular grid. 
+
+Here, each point represents the centroid of a segmented cell.
 :::
 
-We can visualize the expression of a marker gene (if it's in the Xenium panel). For example, `PIGR` shows a clear spatial pattern in this region. We renamed the rows to gene symbols after import, which is why we can refer to this marker as `"PIGR"` rather than by its Ensembl ID. At this stage we plot the number of molecules since log-normalized counts will be introduced later in the course. 
+We can visualize the expression of a marker gene (if it's in the Xenium panel). For example, `PIGR` shows a clear spatial pattern in this region. We renamed the rows to gene symbols after import, which is why we can refer to this marker as `"PIGR"` rather than by its Ensembl ID. At this stage we plot the number of molecules since normalization will be introduced later in the course. 
 
 The `plotSpatialFeature()` function from the `Voyager` package is a quite convenient analog to the `plotVisium()` function seen early:
 
@@ -240,9 +248,9 @@ The Xenium signal is measured over segmented cells, while the Visium HD binned s
 
 Here is some code to plot the log of the molecule counts of the same gene across platforms in a comparable way:
 ```{r day1-1b-SFE-12}
-xy <- data.frame(spatialCoords(sfe), colData(sfe), PIGR=counts(sfe)["PIGR",] + 1)
+xy <- data.frame(spatialCoords(sfe), colData(sfe), PIGR = counts(sfe)["PIGR",] + 1)
 names(xy)[1:2] <- c("x", "y")
-p_xen <- ggplot(xy, aes(x = -y, y = x, color=PIGR)) +
+p_xen <- ggplot(xy, aes(x = -y, y = -x, color=PIGR)) +
   geom_point(size = 0.2) +
   coord_fixed() +
   scale_color_gradient(trans = "log", low = "white", high = "red") +
@@ -250,7 +258,7 @@ p_xen <- ggplot(xy, aes(x = -y, y = x, color=PIGR)) +
 
 ## load the object from Exercise 1A
 spe <- alabaster.base::readObject("results/day1/01.1a_spe")
-xy <- data.frame(spatialCoords(spe), colData(spe), PIGR=counts(spe)["PIGR",] + 1)
+xy <- data.frame(spatialCoords(spe), colData(spe), PIGR = counts(spe)["PIGR",] + 1)
 names(xy)[1:2] <- c("x", "y")
 p_vis <- ggplot(xy, aes(x = x, y = -y, color=PIGR)) +
   geom_point(size = 1, shape=15) +
@@ -258,20 +266,20 @@ p_vis <- ggplot(xy, aes(x = x, y = -y, color=PIGR)) +
   scale_color_gradient(trans = "log", low = "white", high = "red") +
   theme_bw() 
 
-p_xen + p_vis
+p_xen / p_vis
 ```
 :::
 
 ::: callout-important
 ## Exercise 6
 
-Use the `plotSpatialFeature()` function to visualize the cell segmentation mask, colored by cell area, and the nuclei segmentation mask, colored by nucleus area
+Use the `plotSpatialFeature()` function to visualize the cell segmentation mask, colored by cell area, and the nuclei segmentation mask, colored by nucleus area (**fill-in the blanks `___` in the skeleton before opening the answer**).
 
 ```{r day1-1b-SFE-13a}
 #| eval: false
 plotSpatialFeature(sfe, 
-                   colGeometryName=____, 
-                   features=____)
+                   colGeometryName = ____, 
+                   features = ____)
 ```
 
 :::
@@ -281,12 +289,12 @@ plotSpatialFeature(sfe,
 
 ```{r day1-1b-SFE-13b}
 plotSpatialFeature(sfe, 
-                   colGeometryName="cellSeg", 
-                   features="cell_area") 
+                   colGeometryName = "cellSeg", 
+                   features = "cell_area") 
 
 plotSpatialFeature(sfe, 
-                   colGeometryName="nucSeg", 
-                   features="nucleus_area") 
+                   colGeometryName = "nucSeg", 
+                   features = "nucleus_area") 
 ```
 :::
 
@@ -302,28 +310,35 @@ alabaster.sfe::saveObject(sfe, "results/day1/01.1b_sfe_xenium")
 fs::dir_tree("results/day1/01.1b_sfe_xenium")
 
 # The saved object can be re-imported with:
-
-sfe <- alabaster.base::readObject("results/day1/01.1b_sfe_xenium")
+# sfe <- alabaster.base::readObject("results/day1/01.1b_sfe_xenium")
 ```
 
 ## Bonus exercise
 
-For `python` afficionadios, you can read-in easily the objects saved with `alabaster` using the matching `dolomite` packages. See https://artifactdb.github.io/dolomite-sfe/ for the `SpatialFeatureExperiment` objects
+The [Artifact DB](https://github.com/ArtifactDB) project aims to develop packages for language-agnostic on-disk
+serialization of various data structures. For `python` aficionados, you can try to read-in the object saved in R with `alabaster` using the matching python `dolomite` package. In this case this is the [`dolomite-sfe` package](https://artifactdb.github.io/dolomite-sfe/) for `SpatialFeatureExperiment` objects.
 
 ::: {.callout-tip collapse="true"}
 ## Answer
+```{bash}
+#| eval: false
+# Create environment with dependencies
+conda create -n sfe -c conda-forge python=3.12 numpy scipy pyarrow geopandas libpysal rasterio pip
+conda activate sfe
+# Install dolomite-sfe, as well as dolomite-base, dolomite-spatial, spatialfeatureexperiment, aicsimageio
+pip install dolomite-sfe 
+python
+```
 
 ```{python}
 #| eval: false
 import dolomite_base as dl
+import dolomite_sfe
 sfe = dl.read_object("results/day1/01.1b_sfe_xenium")
 print(sfe)
 ```
 :::
 
-<!-- 
-TO DO: test this!
---> 
 
 Clear your environment:
 
