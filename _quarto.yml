@@ -33,9 +33,9 @@ website:
           - href: "day1/day1-1c_visium_HD_segmented.qmd"
           - href: "day1/day1-1d_annotation.qmd"
           - href: "day1/day1-2a_spotsweeper_qc_segmented.qmd"
-          - href: "day1/day1-2b_img_qc.qmd"
       - text: "day 2"
         menu:
+          - href: "day2/day2-2b_img_qc.qmd"
           - href: "day2/day2-1a_normalization_visium_segmented.qmd"
           - href: "day2/day2-1b_normalization_xenium.qmd"
           - href: "day2/day2-2_feature_dimred.qmd"

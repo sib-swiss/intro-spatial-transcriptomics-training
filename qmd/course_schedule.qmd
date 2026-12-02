@@ -18,7 +18,7 @@ title: "Course schedule"
 | break | 12:30 | 13:30 | Lunch |  | \- |  |  |
 | block 3 | 1:30 | 3:00 | Exercise: setup and data structure | Deepak Tanwar, Julien Roux | Visium HD binned, Xenium, Visium HD segmented |  | [Setup](../day1/day1-0_setup.qmd), [Exercise 1A](../day1/day1-1a_SpatialExperiment.qmd), [Exercise 1B](../day1/day1-1b_SpatialFeatureExperiment.qmd), [Exercise 1C](../day1/day1-1c_visium_HD_segmented.qmd), [Exercise 1D](../day1/day1-1d_annotation.qmd) |
 | break | 3:00 | 3:30 | Coffee break |  | \- |  |  |
-| block 4 | 3:30 | 5:00 | Quality control (image-based) | Ivan Berest | Xenium | |  [Exercise 2B](../day1/day1-2b_img_qc.qmd) |
+| block 4 | 3:30 | 5:00 | Quality control (sequencing-based) | Deepak Tanwar, Julien Roux | Visium HD | [link](../assets/pdf/05_qc_seq.pdf) | [Exercise 2A](../day1/day1-2a_spotsweeper_qc_segmented.qmd) |
 
 
 ## Day 2
@@ -26,7 +26,7 @@ title: "Course schedule"
 | block | start | end | topic | instructors | dataset | presentation | exercise |
 |----|----|----|----|----|----|----|----|
 | recap | 9:00 | 9:15 | Recap from day 1 | David Francisco | \- | [link](../assets/pdf/recap_day1.pdf) |  |
-| block 1 | 9:15 | 10:30 | Quality control (sequencing-based) | Deepak Tanwar, Julien Roux | Visium HD | [link](../assets/pdf/05_qc_seq.pdf) | [Exercise 2A](../day1/day1-2a_spotsweeper_qc_segmented.qmd) |
+| block 1 | 9:15 | 10:30 | Quality control (image-based) | Ivan Berest | Xenium | |  [Exercise 2B](../day2/day2-2b_img_qc.qmd) |
 | break | 10:30 | 11:00 | Coffee break |  | \- |  |  |
 | block 2 | 11:00 | 12:00 | Normalization and scaling | Deepak Tanwar, Julien Roux | P2 CRC Visium HD and Xenium | [link](../assets/pdf/07_norm_scale.pdf) | [Exercise 4A](../day2/day2-1a_normalization_visium_segmented.qmd), [Exercise 4B](../day2/day2-1b_normalization_xenium.qmd) |
 | block 3 | 12:400 | 12:30 | Lecture: feature selection, dimensionality reduction | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/08_feature_selection_dim_red.pdf) |  |
