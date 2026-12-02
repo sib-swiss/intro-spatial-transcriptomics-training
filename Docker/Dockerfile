@@ -51,6 +51,9 @@ RUN Rscript -e 'options(repos = c(CRAN = "https://cloud.r-project.org")); \
 # Preinstall xgboost for BayesSpace. The restore can still apply a locked version.
 RUN Rscript -e 'install.packages("xgboost", repos = c("https://dmlc.r-universe.dev", "https://cloud.r-project.org"))'
 
+# Preinstall cpp11 >= 0.6.0 for R 4.6.2 arm64 compatibility (fixes ATTRIB macro)
+RUN Rscript -e 'install.packages("cpp11", repos = "https://cloud.r-project.org")'
+
 COPY renv.lock ./
 
 ARG NCPUS=4
