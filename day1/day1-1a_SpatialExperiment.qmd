@@ -144,7 +144,7 @@ if (file.exists(local_paths)) {
 }
 ```
 
-We will first import the 16 um binned Visium HD output into a `SpatialExperiment` object:
+We will first import the 16 um binned Visium HD output into a `SpatialExperiment` object using the `TENxVisiumHD()` function from the `VisiumIO` package:
 
 ```{r day1-1a-SpatialExperiment-6}
 # Import data into a SpatialExperiment object

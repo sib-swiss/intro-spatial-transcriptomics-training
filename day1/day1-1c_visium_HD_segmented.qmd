@@ -42,9 +42,9 @@ library(fs)
 library(sf)
 ```
 
-Finally, we will work with the **Visium HD segmented output**. This data corresponds to the same sample and region of interest as the binned data from `Exercise 1A`, but instead of being binned, it contains the output of cell segmentation. 
+Finally, we introduce here the **Visium HD segmented output**. This data corresponds to the same sample and region of interest as the binned data from `Exercise 1A`, but instead of being binned, it contains the output of cell segmentation. 
 
-Since `Space Ranger` version 4, the output of cell segmentation is available as an optional output of the pipeline, and it contains the coordinates of the segmented cells and their boundaries. See the relevant QC report here: https://www.10xgenomics.com/datasets/visium-hd-cytassist-gene-expression-libraries-of-human-crc-v4
+Since `Space Ranger` version 4, the output of cell segmentation is available as an optional output of the pipeline, and it contains the coordinates of the segmented cells and their boundaries. See the relevant [QC report](https://www.10xgenomics.com/datasets/visium-hd-cytassist-gene-expression-libraries-of-human-crc-v4).
 
 
 <!-- NOTE: be careful, this is a different sample! https://www.10xgenomics.com/datasets/visium-hd-cytassist-11mm-human-colon-cancer-HE
@@ -52,7 +52,9 @@ Since `Space Ranger` version 4, the output of cell segmentation is available as 
 
 ## Data download
 
-This should have already been done in the `Data for the course` section of the first practical `day1-1a_SpatialExperiment.qmd`. The data files were downloaded from https://www.10xgenomics.com/datasets/visium-hd-cytassist-gene-expression-libraries-of-human-crc-v4 ("Output and supplementary files"), and to make the data package lighter only the required ones were kept.
+All relevant files should have already been downloaded in the first practical `day1-1a_SpatialExperiment.qmd`, see the `data/` folder. 
+
+The data files were downloaded from [the 10X website](https://www.10xgenomics.com/datasets/visium-hd-cytassist-gene-expression-libraries-of-human-crc-v4) (tab "Output and supplementary files"), and to make the data package lighter, we only kept relevant files in the package.
 
 
 <!-- 
@@ -78,19 +80,19 @@ TO DO: `nucleus_segmentations.geojson` added by Deepak? It is required below
 One limitation is that a bin can overlap more than one cell, so the assignment of the transcripts captured would be ambiguous. Of course this approach relies also on the quality of the segmentation mask.
 :::
 
-## Import into a SpatialFeatureExperiment object and subset
+## Import into a `SpatialFeatureExperiment` object and subset
 
 ```{r day1-1c-visium_HD_segmented-3}
-# Define the region of interest
+# The same region of interest as Exercise 1A
 roi_visium <- c(
   xmin = 49000,
   xmax = 58000,
   ymin = 7500,
   ymax = 16000
 )
-roi_visium
 ```
 
+The `readVisiumHD()` function from the `SpatialFeatureExperiment` package now includes a argument `use_cellseg`.
 ```{r day1-1c-visium_HD_segmented-4}
 sfe_seg <- readVisiumHD(
   data_dir = "data/",
@@ -158,11 +160,11 @@ p_vis <- plotVisium(spe,
                     point_shape = 22,
                     image = FALSE,
                     y_reverse = FALSE) + # So that both plots are comparable
-  scale_fill_manual(values=c("white", "black"))
+  scale_fill_manual(values = c("white", "black"))
                       
 p_vis_seg <- plotGeometry(sfe_seg, colGeometryName = "centroids")
 
-p_vis + p_vis_seg
+p_vis / p_vis_seg
 ```
 
 ::: callout-important
@@ -170,7 +172,7 @@ p_vis + p_vis_seg
 
 - What do you notice? 
 - Try also plotting the nucleus and cell segmentation masks using `plotGeometry()`. 
-- Try the `Voyager::plotSpatialFeature()` function to plot information of different features on top of the geometries, for example cell area. TIP: it can be calculated with the function `st_area()` from the `sf` package.
+- Try the `Voyager::plotSpatialFeature()` function to plot information of different features on top of the geometries, for example cell area (**TIP**: it can be calculated with the function `st_area()` from the `sf` package).
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -188,12 +190,12 @@ plotGeometry(sfe_seg, colGeometryName = "cellSeg")
 ```{r day1-1c-visium_HD_segmented-8c}
 sfe_seg$area <- st_area(colGeometries(sfe_seg)[["cellSeg"]])
 plotSpatialFeature(sfe_seg,
-                   colGeometryName="cellSeg",
-                   features="area")
+                   colGeometryName = "cellSeg",
+                   features = "area")
 sfe_seg$nucleus_area <- st_area(colGeometries(sfe_seg)[["nucSeg"]])
 plotSpatialFeature(sfe_seg,
-                   colGeometryName="nucSeg",
-                   features="nucleus_area")
+                   colGeometryName = "nucSeg",
+                   features = "nucleus_area")
 ```
 :::
   
@@ -201,13 +203,24 @@ plotSpatialFeature(sfe_seg,
 ::: callout-important
 ## Exercise 3
 
-Compare the expression of `PIGR` gene in the two objects, using the function `plotVisium()` for the binned data (as previously done in exercise 1A) and `plotSpatialFeature()` for the segmented data (as previously done in Exercise 1B). What do you observe?
+Compare the expression of `PIGR` gene in the two objects, using the function `plotVisium()` for the binned data (as previously done in exercise 1A) and `plotSpatialFeature()` for the segmented data (as previously done in Exercise 1B). **Fill-in the blanks `___` in the skeleton before opening the answer**.
+
+What do you observe?
 
 ```{r day1-1c-visium_HD_segmented-8d}
 #| eval: false
-p_vis <- plotVisium(spe, annotate = ___, assay = ___, zoom = TRUE, image = FALSE, point_shape = 22, y_reverse = FALSE)
-p_vis_seg <- plotSpatialFeature(sfe_seg, features = ___, colGeometryName = ___, exprs_values = ___)
-p_vis + p_vis_seg
+p_vis <- plotVisium(spe, 
+                    annotate = ___, 
+                    assay = ___, 
+                    zoom = TRUE, 
+                    image = FALSE, 
+                    point_shape = 22, 
+                    y_reverse = FALSE)
+p_vis_seg <- plotSpatialFeature(sfe_seg, 
+                                features = ___, 
+                                colGeometryName = ___, 
+                                exprs_values = ___)
+p_vis / p_vis_seg
 ```
 :::
 
@@ -216,7 +229,7 @@ p_vis + p_vis_seg
 ## Answer
 ```{r day1-1c-visium_HD_segmented-9}
 #| warning: false
-p_vis <- plotVisium(spe[, spe$overlap_tissue], # plot only non-empty bins
+p_vis <- plotVisium(spe[, spe$overlap_tissue], # even better, we plot only non-empty bins
                     annotate = "PIGR",
                     assay = "counts",
                     zoom = TRUE,
@@ -232,7 +245,7 @@ p_vis_seg <- plotSpatialFeature(sfe_seg,
                                 exprs_values = "counts") + 
    scale_fill_viridis_c(option = "plasma") # this is to have a comparable color scheme across functions
 
-p_vis + p_vis_seg
+p_vis / p_vis_seg
 ```
 
 Overall there is a very good match between the 2 objects, but the segmented data allows us to have a much more detailed view of the tissue, as we are not limited to the resolution of the bins.
@@ -241,7 +254,8 @@ Overall there is a very good match between the 2 objects, but the segmented data
 
 ::: callout-important
 ## BONUS: Exercise 4
-- Plot the cell segmentation mask of very small region of interest on the slide, for example:
+
+Plot the cell segmentation mask of very small region of interest on the slide, for example:
 ```{r day1-1c-visium_HD_segmented-13}
 roi_zoomed <- c(
   xmin = 54500,
@@ -251,7 +265,7 @@ roi_zoomed <- c(
 )
 ```
 - What do you observe?
-- Try to overlay both cell and nucleus boundaries on the same plot (TIP: `plotGeometry()` can do that)
+- Try to overlay both cell and nucleus boundaries on the same plot (**TIP**: `plotGeometry()` can do that)
 :::
 
 ::: {.callout-tip collapse="true"}

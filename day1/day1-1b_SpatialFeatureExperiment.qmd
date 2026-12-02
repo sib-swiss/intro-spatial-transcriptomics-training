@@ -58,7 +58,7 @@ roi_xenium <- c(
 roi_xenium
 ```
 
-We import the Xenium output with `flip = "none"` so the exercise uses the native Xenium coordinate orientation. We will see below that this differs from the coordinate system used by the Visium HD platform. We import the compact Xenium output into a `SpatialFeatureExperiment` object:
+We import the Xenium output with `flip = "none"` so the exercise uses the native Xenium coordinate orientation. We will see below that this differs from the coordinate system used by the Visium HD platform. We import the Xenium output into a `SpatialFeatureExperiment` object with the `readXenium()` function:
 
 ```{r day1-1b-SFE-4}
 # Import data into a SpatialFeatureExperiment object
