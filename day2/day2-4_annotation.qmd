@@ -35,9 +35,8 @@ library(patchwork)
 library(viridis)
 library(RColorBrewer)
 library(pheatmap)
-library(HDF5Array)
 library(alabaster.sfe)
-##!!! NEW: Bioconductor version of spacexr
+library(alabaster.se)
 library(spacexr)
 ```
 
@@ -62,8 +61,8 @@ We will start by loading the segmented Visium HD dataset stored in the `SpatialF
 sfe <- readObject("results/day2/02.3_sfe/")
 sfe
 
-##!!! NEW: reload the FLEX reference saved in Exercise 1D
-ref.sce <- loadHDF5SummarizedExperiment(dir = "results/day1", prefix = "01.1d_ref_")
+# Reload the FLEX reference saved in Exercise 1D
+ref.sce <- readObject("results/day1/01.1d_ref")
 ref.sce
 ```
 

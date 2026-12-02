@@ -35,7 +35,6 @@ By the end of this exercise, you will be able to:
 library(SpatialExperiment)
 library(SpatialFeatureExperiment)
 library(Voyager)
-library(HDF5Array)
 library(alabaster.sfe)
 
 library(SpotSweeper)
