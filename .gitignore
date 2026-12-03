@@ -14,7 +14,7 @@
 
 # Quarto
 _site/
-_freeze/
+# _freeze/  # Will be committed after local builds for GitHub Actions to use
 .quarto/
 *_files/
 *cache/

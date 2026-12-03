@@ -3,12 +3,9 @@ name: Render and publish
 on:
     workflow_dispatch:
     push:
-      # trigger on .qmd, .yml, and renv.lock changes
+      # Only trigger on explicit dispatch or freeze file changes (which are committed after local builds)
       paths:
-        - '**.qmd'
-        - '**.yml'
-        - 'renv.lock'
-        - 'Docker/renv.lock'
+        - '_freeze/**'
       branches:
         - main
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
