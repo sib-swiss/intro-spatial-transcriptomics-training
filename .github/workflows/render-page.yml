@@ -26,23 +26,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Restore cache
-        uses: actions/cache@v4
-        with:
-          path: _freeze/
-          key: quarto-freeze-${{ hashFiles('renv.lock', 'Docker/renv.lock') }}
-          restore-keys: |
-            quarto-freeze-
-
       - name: Build site
         run: |
           quarto render
-      
-      - name: Save cache
-        uses: actions/cache@v4
-        with:
-          path: _freeze/
-          key: quarto-freeze-${{ hashFiles('renv.lock', 'Docker/renv.lock') }}
       
       - name: Setup Pages
         uses: actions/configure-pages@v5
