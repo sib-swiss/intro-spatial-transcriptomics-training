@@ -46,7 +46,7 @@ By the end of this exercise you should be able to:
 library(Voyager)
 library(SpatialFeatureExperiment)
 library(scater) 
-library(scuttle)
+library(scrapper)
 library(sf)
 library(arrow)
 library(ggplot2)
