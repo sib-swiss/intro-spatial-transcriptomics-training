@@ -3,10 +3,12 @@ name: Render and publish
 on:
     workflow_dispatch:
     push:
-      # only for .qmd file and .yml files
+      # trigger on .qmd, .yml, and renv.lock changes
       paths:
         - '**.qmd'
         - '**.yml'
+        - 'renv.lock'
+        - 'Docker/renv.lock'
       branches:
         - main
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
