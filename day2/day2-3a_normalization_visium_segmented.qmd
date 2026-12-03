@@ -182,6 +182,7 @@ It is still to be clarified whether a spatial smoothing is beneficial for normal
 
 <!-- TO DO: Check runtime on the course VM. Is it realistic to run this during the course? 
 ```{r}
+#| eval: false
 # parallelise normalisation across 4 workers
 HumanDLPFC = SpaNorm(HumanDLPFC, BPPARAM = MulticoreParam(workers = 4))
 ```
