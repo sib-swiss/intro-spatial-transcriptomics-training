@@ -4,8 +4,21 @@ project:
   render:
     - "index.qmd"
     - "qmd/*.qmd"
-    - "day*/*.qmd"
-    - "!CONTRIBUTING.md"
+    - day1/day1-0_setup.qmd
+    - day1/day1-1a_SpatialExperiment.qmd
+    - day1/day1-1b_SpatialFeatureExperiment.qmd
+    - day1/day1-1c_visium_HD_segmented.qmd
+    - day1/day1-1d_annotation.qmd
+    - day1/day1-2a_spotsweeper_qc_segmented.qmd
+    - day2/day2-2b_img_qc.qmd
+    - day2/day2-3a_normalization_visium_segmented.qmd
+    - day2/day2-3b_normalization_xenium.qmd
+    - day2/day2-4_feature_dimred.qmd
+    - day2/day2-5_clustering_find_markers.qmd
+    - day2/day2-6_annotation.qmd 
+    - day3/day3-1_spatial_stats.qmd
+    - day3/day3-2_differential_spatial_pattern.qmd
+- "!CONTRIBUTING.md"
     - "!LICENSE.md"
     - "!scripts/prepare_2026_course_data.qmd"
 

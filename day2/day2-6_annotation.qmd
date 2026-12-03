@@ -8,16 +8,6 @@ execute:
   warning: false
 ---
 
-<!--
-##!!! CHANGED (notes: "Move annotation earlier (before QC!)"):
-##!!!   - former Exercises 1 to 4 (FLEX reference, SingleR) and Exercise 5 (Xenium bonus) moved to day1/day1-1d_annotation.qmd
-##!!!   - comparison of SingleR labels with Leiden clusters moved to Exercise 6 (day2-3)
-##!!!   - UMAP colored by SingleR labels moved to Exercise 5 (day2-2)
-##!!!   - this file keeps the RCTD part (former Exercise 6), now with the Bioconductor version of spacexr (notes: "Run the RCTD chunk (Bioc version)")
-##!!!   - NEW: SPLIT bonus (notes: "Try SPLIT: add as bonus exercise + project?")
-##!!! Schedule: day 2, block 5 (exercise with single-cell reference)
--->
-
 ```{r day2-4-annotation-1}
 #| message: false
 #| warning: false
@@ -41,10 +31,6 @@ library(spacexr)
 
 ## Learning objectives
 
-<!--
-##!!! NEW: learning objectives
--->
-
 By the end of this exercise, you will be able to:
 
 - Explain why segmented cells can contain transcripts from neighboring cells.
@@ -57,7 +43,7 @@ We will start by loading the segmented Visium HD dataset stored in the `SpatialF
 
 ```{r day2-4-annotation-2}
 # Reload the SpatialFeatureExperiment object if not in the R session already
-sfe <- readObject("results/day2/02.3_sfe/")
+sfe <- readObject("results/day2/02.5_sfe/")
 sfe
 
 # Reload the FLEX reference saved in Exercise 1D
@@ -67,17 +53,17 @@ ref.sce
 
 ## Deconvolution with RCTD
 
+
+
+We've discussed already at the PCA step that spatial transcriptomics data suffer from a "bleeding" effect. There are segmentation errors, multiple cells can overlap on the slide, and in general transcripts can diffuse locally. All these result in contamination of each cell's transcriptome with transcripts from other cells.
+
+It is possible to use deconvolution methods to "decontaminate" the cells. For example the RCTD method from the `spacexr` package ([Cable _et al._ 2022](https://www.nature.com/articles/s41587-021-00830-w)) can be used in flag these cases and provide a principled estimate of the most likely composition. 
+
 :::{.callout-important}
 
-## Exercise 1: RCTD
+### Exercise 1
 
-<!--
-##!!! CHANGED: renumbered (was "Exercise 6: RCTD (Bonus)"), now the main exercise of this file
--->
-
-We ignored the fact that segmented data suffer from segmentation error, that multiple cells can overlap on the slide, and that spatial data in general suffers from local diffusion of transcripts. All these result in contamination of each cell's transcriptome with transcripts from other cells (the "bleeding" effect seen in `Exercise 5`).
-
-It is possible to use deconvolution methods to "decontaminate" the cells. For example the RCTD method from the `spacexr` package ([Cable _et al._ 2022](https://www.nature.com/articles/s41587-021-00830-w)) can be used in flag these cases and provide a principled estimate of the most likely composition. Try to run this method on our dataset, you can refer to [this section of the OSTA book](https://bioconductor.org/books/release/OSTA/pages/seq-deconvolution.html#rctd) and to the [Bioconductor vignette of spacexr](https://bioconductor.org/packages/release/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html) for guidance.
+Try to run the RCTD method on our dataset. You can refer to [this section of the OSTA book](https://bioconductor.org/books/release/OSTA/pages/seq-deconvolution.html#rctd) and to the [Bioconductor vignette of spacexr](https://bioconductor.org/packages/release/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html) for guidance.
 
 How do you interpret the results?
 
@@ -95,6 +81,9 @@ How do you interpret the results?
 ##!!!     and colData columns spot_class, first_type, second_type (doublet mode)
 ##!!! UNTESTED. Sparse in-memory matrices are used for safety; check whether DelayedArray inputs are accepted.
 -->
+
+
+
 
 ```{r day2-4-annotation-6}
 #| eval: false
@@ -115,7 +104,7 @@ spatial_spe <- SpatialExperiment(
 )
 
 ## Preprocess
-rctd_data <- createRctd(spatial_spe, reference_se)
+rctd_data <- create.RCTD(spatial_spe, reference_se)
 
 ## Run RCTD
 ## We use here the "doublet" mode to fit at most two cell types per segmented cell, probably this is a reasonable assumption for a high-resolution technology such as Visium HD.
@@ -227,6 +216,9 @@ Weird vertical line, esp. visible for epithelial, fibroblast... Is this a tile b
 :::
 
 ## Bonus: decontamination with SPLIT
+<!--
+##!!!   - NEW: SPLIT bonus (notes: "Try SPLIT: add as bonus exercise + project?")
+-->
 
 <!--
 ##!!! NEW (notes: "Try SPLIT: add as bonus exercise + project?").
