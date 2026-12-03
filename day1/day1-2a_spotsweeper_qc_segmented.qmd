@@ -198,12 +198,13 @@ p1 <- ggcells(sfe, aes(x=detected, y=sum, colour=SingleR_label)) +
   ggtitle("Library size vs. detected")
 
 # Plot mito proportion vs. detected genes
+mito_thr <- as.numeric(metadata(sfe)$qc$thresholds$subset.proportion[["Mito"]])
 p2 <- ggcells(sfe, aes(x=detected, y=subset.proportion.Mito * 100, colour=SingleR_label)) +   geom_point() +
   scale_x_log10() +
   geom_xsidehistogram() + 
   geom_ysidehistogram() + 
   geom_vline(xintercept = metadata(sfe)$qc$thresholds$detected, col="red", lty=2) +
-  geom_hline(yintercept = metadata(sfe)$qc$thresholds$subset.proportion["Mito"] * 100, col="red", lty=2) +
+  geom_hline(yintercept = mito_thr * 100, col="red", lty=2) +
   scale_colour_manual(values = ditto_colors) +
   labs(y="% mitochondrial reads", x="Number of detected genes") +
   ggtitle("Mito proportion vs. genes detected")
@@ -217,7 +218,7 @@ And further check how many cells would be removed with such thresholds:
 # Flag cells based on fixed thresholds
 sfe$qc_lib_size <- sfe$sum < metadata(sfe)$qc$thresholds$sum
 sfe$qc_detected <- sfe$detected < metadata(sfe)$qc$thresholds$detected
-sfe$qc_mito_prop <- sfe$subset.proportion.Mito > metadata(sfe)$qc$thresholds$subset.proportion["Mito"]
+sfe$qc_mito_prop <- sfe$subset.proportion.Mito > mito_thr
 
 # Tabulate number of cells flagged by each
 qc <- grep("^qc", names(colData(sfe)))
@@ -428,7 +429,7 @@ For the next steps we choose to combine the global and local outliers to perform
 # Compare global and local outliers being flagged
 sfe$qc_lib_size <- sfe$sum < metadata(sfe)$qc$thresholds$sum
 sfe$qc_detected <- sfe$detected < metadata(sfe)$qc$thresholds$detected
-sfe$qc_mito_prop <- sfe$subset.proportion.Mito > metadata(sfe)$qc$thresholds$subset.proportion["Mito"]
+sfe$qc_mito_prop <- sfe$subset.proportion.Mito > mito_thr
 sfe$global_outliers <- sfe$qc_lib_size | sfe$qc_detected | sfe$qc_mito_prop
 
 p1 <- plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "global_outliers") 

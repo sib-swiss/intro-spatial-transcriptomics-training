@@ -12,10 +12,6 @@ execute:
 knitr::opts_chunk$set(cache.lazy = FALSE)
 ```
 
-<!--
-##!!! Notes on "Plot cell area vs. nUMIs" and "tiles borders visible" are already covered here (Exercise 4, transcript maps).
--->
-
 ## QC imaging ST data
 
 Imaging-based spatial transcriptomics platforms require specific quality control steps because of the specific technology they use. Three sources of error are specific to imaging-based ST and shape the QC strategy:

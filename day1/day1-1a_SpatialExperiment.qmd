@@ -456,6 +456,7 @@ We save the filtered `SpatialExperiment` object. Remember that the count matrix 
 - A possibility is to use the `HDF5Array::saveHDF5SummarizedExperiment` function to save the assay matrices as `.h5` files along with the `SpatialExperiment` object as an `.rds` file.
 <!--
 ```{r day1-1a-SpatialExperiment-21-old}
+#| eval: false
 dir.create("results/day1", showWarnings = FALSE, recursive = TRUE)
 saveHDF5SummarizedExperiment(spe,
   dir = "results/day1", prefix = "01.1a_spe_", replace = TRUE,
