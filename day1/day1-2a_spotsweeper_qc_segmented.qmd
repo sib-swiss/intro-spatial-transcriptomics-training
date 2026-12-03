@@ -138,7 +138,7 @@ ggcells(sfe, aes(x = SingleR_label, y = subset.proportion.Mito * 100, fill = Sin
 - Try to reproduce the above plot, split by cell-type (**fill-in the blanks `___` in the skeleton before opening the answer**)
 
 ```{r day1-2a-spotsweeper-qc-segmented-4d}
-#|eval: false
+#| eval: false
 ggcells(sfe, aes(x = area, y = sum, colour=___)) +
   geom_point() +
   geom_density_2d(colour="darkgrey") +

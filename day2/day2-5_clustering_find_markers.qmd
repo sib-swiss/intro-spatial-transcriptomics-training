@@ -184,7 +184,7 @@ plotSpatialFeature(sfe, features = ks, ncol=1)
 
 If BayesSpace was run on the spe object
 ```{r day2-3-clustering-find-markers-6}
-#|eval: false
+#| eval: false
 
 data("ditto_colors")
 plotVisium(spe,

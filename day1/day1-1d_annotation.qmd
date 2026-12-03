@@ -225,7 +225,7 @@ table(sfe$SingleR_label)
 
 Visualize the predictions on the tissue slide:
 ```{r day1-1d-annotation-3b}
-#|eval: false
+#| eval: false
 
 plotSpatialFeature(sfe,
                    colGeometryName = "cellSeg",
