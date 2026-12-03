@@ -713,7 +713,7 @@ plotDimLoadings(sfe)
 </div>
 <div class="callout-body-container callout-body">
 <p>Based on the scree plot, how many principal components would you consider for downstream analysis? Why?</p>
-<p>Bonus: You can also have look at the <code>PCAtools::findElbowPoint()</code> or <code><a href="https://rdrr.io/pkg/scran/man/denoisePCA.html">scran::denoisePCANumber()</a></code> functions to help you make this choice.</p>
+<p>Bonus: You can also have look at the <code><a href="https://rdrr.io/pkg/PCAtools/man/findElbowPoint.html">PCAtools::findElbowPoint()</a></code> or <code><a href="https://rdrr.io/pkg/scran/man/denoisePCA.html">scran::denoisePCANumber()</a></code> functions to help you make this choice.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -731,7 +731,7 @@ plotDimLoadings(sfe)
 <p>We can select the first 20 PCs for downstream analysis, as they seem to capture a significant proportion of the variance in the data before the the explained variance starts to level off.</p>
 <p>A more objective criterion is to find the elbow point, or to test which PCs start to be explained only by random Poisson noise:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">PCAtools</span><span class="fu">::</span><span class="fu">findElbowPoint</span><span class="op">(</span><span class="fu">metadata</span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">PCA</span><span class="op">$</span><span class="va">variance.explained</span> <span class="op">/</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">PCA</span><span class="op">$</span><span class="va">total.variance</span> <span class="op">*</span> <span class="fl">100</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">PCAtools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/PCAtools/man/findElbowPoint.html">findElbowPoint</a></span><span class="op">(</span><span class="fu">metadata</span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">PCA</span><span class="op">$</span><span class="va">variance.explained</span> <span class="op">/</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">PCA</span><span class="op">$</span><span class="va">total.variance</span> <span class="op">*</span> <span class="fl">100</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 6</code></pre>
 </div>
