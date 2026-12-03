@@ -51,29 +51,21 @@ sfe
 
 ## Log-normalization
 
-<!--
-##!!! CHANGED (notes: scuttle -> scrapper): scrapper::normalizeRnaCounts.se() instead of scuttle::logNormCounts().
-##!!! Default: library-size factors (column sums), centered; log-transformed with pseudo-count 1. Size factors stored in colData(sfe)$sizeFactor.
-##!!! UNTESTED: written from scrapper 1.6.0 source. Previous version kept below (eval: false).
--->
-
-The object contains raw counts. We use the `scrapper::normalizeRnaCounts.se()` function to compute library size factors and add a `logcounts` assay.
+The object contains raw counts. We use the `scrapper::normalizeRnaCounts.se()` function to compute library size factors and add a `logcounts` assay to the object.
 
 ```{r day2-1a-normalization-visium-segmented-3}
 assayNames(sfe)
 sfe <- normalizeRnaCounts.se(sfe)
-```
 
-```{r day2-1a-normalization-visium-segmented-3-old}
-#| eval: false
-##!!! PREVIOUS VERSION (scuttle)
-sfe <- logNormCounts(sfe)
+sizeFactors(sfe) |> summary()
 ```
 
 ::: callout-important
 ## Exercise 1
 
-What assay was added to the Visium HD object? What do the size factors represent?
+Which assay was added to the Visium HD object? 
+
+What are the size factors and what do they reflect?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -84,21 +76,14 @@ assayNames(sfe)
 summary(sizeFactors(sfe))
 ```
 
-The `logcounts` assay contains log-normalized expression values. The size factors adjust for differences in total count depth between cells.
+The `logcounts` assay contains log-normalized expression values.
 
-::: callout-note
-Other more advanced normalization methods exist for scRNA-seq data, which aim at adjusting for compositional biases across cells, for example `scuttle::computePooledFactors()`, or at stabilizing the variance of such low-counts data, for example `Seurat:SCTranform()`
-:::
-:::
+The size factors are scaling factors used to divide the raw counts of a particular cell to obtain normalized expression values. This allows to compare cells without the influence of differences in library size (induced by differences in RNA content). 
 
-We can inspect whether size factors have a spatial pattern. 
+We can inspect the size factors on the slide:
 
 ```{r day2-1a-normalization-visium-segmented-5}
-##!!! CHANGED: sizeFactor column already added to colData by normalizeRnaCounts.se()
-plotSpatialFeature(
-    sfe,
-    colGeometryName = "cellSeg", features = "sizeFactor"
-)
+plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "sizeFactor")
 ```
 
 ::: callout-important
@@ -106,39 +91,33 @@ plotSpatialFeature(
 
 Do size factors show a spatial pattern across the tissue region? What biological or technical effects could explain this?
 
-<!--
-##!!! NEW (annotation moved before QC): size factors per cell type
--->
-
-Compare the size factors across the cell types annotated in `Exercise 1D`. What is the consequence of library-size normalization for the comparison of cell types?
+Compare the size factors across the cell types annotated in `Exercise 1D`. What does it imply for the comparison of cell types?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Answer
 
-<!--
-##!!! NEW answer. Wording based on the notes ("scran/scTransform: cell type differences are normalised for, which could be
-##!!! detrimental to domain identification; not doing so gives a lot of weight to the most highly expressed genes")
--->
-
 ```{r day2-1a-normalization-visium-segmented-5b}
+data("ditto_colors")
 ggcells(sfe, aes(x = SingleR_label, y = sizeFactor, fill = SingleR_label)) +
-  geom_violin(scale = "width") +
+  geom_violin(scale = "width", draw_quantiles = c(0.25, 0.5, 0.75)) +
   scale_y_log10() +
+  scale_fill_manual(values = ditto_colors) +
   labs(x = NULL) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "none")
-
-## Size factors are proportional to the library size, which correlates with the cell area
-plot(sfe$area, sfe$sizeFactor, log = "xy", pch = 16, col = rgb(0, 0, 0, 0.05),
-     xlab = "Cell area", ylab = "Size factor")
 ```
 
-Size factors differ across cell types. Library-size normalization removes these differences, which may partly be biological (cell size, RNA content). Not normalizing would give more weight to the cells and genes with the highest counts.
+The distribution of size factors differs across cell types, reflecting differences in transcriptome composition and complexity. This might be an issue for the comparison of markers expression across clusters/cell-types.
+
+::: callout-note
+Other more advanced normalization methods exist for scRNA-seq data, which aim at adjusting for compositional biases across cells, for example `scuttle::computePooledFactors()`, or at stabilizing the variance of low-counts data, for example `Seurat:SCTranform()`
+:::
+
 :::
 
 ## Scaling selected features
 
-Normalization adjusts for differences in total counts between observations. Scaling is a different step: it centers and rescales features so that they can be compared on a common scale. This is often useful for multivariate methods such as PCA, clustering, or heatmaps, to avoid giving more weight to more highly expressed genes.
+Normalization adjusts for differences in total counts between observations. Scaling is a different step: it centers and rescales features so that they can be compared on a common scale. This is often useful for multivariate methods such as PCA, clustering, or heatmaps, to avoid giving more weight to highly expressed genes.
 
 Here we demonstrate scaling on a small set of marker genes.
 
@@ -146,9 +125,7 @@ Here we demonstrate scaling on a small set of marker genes.
 marker_genes <- c("PIGR", "CEACAM5", "MUC17", "OLFM4")
 marker_genes <- intersect(marker_genes, rownames(sfe))
 marker_genes
-```
 
-```{r day2-1a-normalization-visium-segmented-7}
 scale_rows <- function(x) {
   t(base::scale(t(x)))
 }
@@ -156,6 +133,8 @@ scale_rows <- function(x) {
 visium_scaled <- scale_rows(as.matrix(logcounts(sfe)[marker_genes, ]))
 visium_scaled[, 1:5]
 ```
+
+<!-- TO DO: Is this really useful? Why not compare heatmaps of selected, with the argument asking to scale by row or not? -->
 
 ::: callout-important
 ## Exercise 3
@@ -166,7 +145,7 @@ What does a positive scaled value mean for a gene in one cell? Why should scalin
 ::: {.callout-tip collapse="true"}
 ## Answer
 
-A positive scaled value means that the cell has expression above the average for that gene, relative to the variation of that gene across the dataset. Scaling should be applied after normalization because raw counts are strongly affected by sequencing depth.
+A positive scaled value means that the cell has expression above the average for that gene, relative to the variation of that gene across the dataset. Scaling should be applied after normalization because raw counts are not normally distributed and also reflect the effect of sequencing depth and cell area.
 :::
 
 ## Optional: spatially-aware normalization
@@ -174,9 +153,9 @@ A positive scaled value means that the cell has expression above the average for
 ::: callout-note
 ## Optional discussion
 
-In spatial transcriptomics, in addition to sequencing depth, total counts can vary because of tissue density, local capture efficiency, or morphological structures. Many of these factors are partially confounded with biology, for example with the differences observed across cell types. 
+In spatial transcriptomics, in addition to sequencing depth, total counts can vary because of tissue density, local capture efficiency, or morphological structures. Many of these factors are (at least partially) confounded with biology, for example with the differences observed across cell types. 
 
-Spatially-aware normalization methods try to account for spatial structure while avoiding the removal of true spatial biological signal. This is an active area of method development, cf. the [OSTA book discussion](https://lmweber.org/OSTA/pages/ind-normalization.html) about these issues. Packages such as `SpaNorm` can be explored as optional extensions, but their basic assumption might not apply to all tissues (e.g., the cell type composition is relatively homogenous in brain so spatial smoothing might be advantageous, but it is not in our colon sample, so is smoothing a good idea?) 
+Spatially-aware normalization methods would aim at accounting for spatial structure while avoiding the removal of true spatial biological signal. This is an active area of method development, cf. the [OSTA book discussion](https://lmweber.org/OSTA/pages/ind-normalization.html) about these issues. Packages such as `SpaNorm` can be explored as optional extensions. But their basic assumption is that cell type composition is relatively homogenous across the slide (they use a brain section). Does this apply to all tissues? IS it a good idea for our colon sample?
 
 For this course, we keep the required workflow simple and use `logNormCounts()`. When interpreting the downstream results, remember that spatial structure in size factors or total counts may itself be informative.
 :::
@@ -184,25 +163,28 @@ For this course, we keep the required workflow simple and use `logNormCounts()`.
 ::: callout-important
 ## Exercise 4
 
-Look back at the spatial plot of Visium HD size factors. Would you expect a spatially-aware normalization method to remove all of that pattern? Why or why not?
+Go back to the plot of size factors on the slide. Would you expect a spatially-aware normalization method to be helful? Why or why not?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Answer
 
-Not necessarily. Some spatial pattern in size factors may reflect technical effects, but some may reflect real tissue structure, local cell density, or biological differences. A spatially-aware method should avoid removing meaningful spatial biology while reducing unwanted technical variation.
+Not necessarily. We do not observe large region-wide trend to normalize for, but rather differences in size factors associated with tissue structure and the distribution of cell types. Visualizing size factors on a log scales, we identify areas of lower signal, maybe indicating lower transcript capture rate, or tissue damage: 
+
+```{r day2-1a-normalization-visium-segmented-6b}
+plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "sizeFactor") + 
+  scale_fill_distiller(palette = "Blues", direction = 1, trans = "log")
+```
+
+It is still to be clarified whether a spatial smoothing is beneficial for normalization of whether it introduces artifacts
+.
 :::
 
-<!--
-##!!! NEW (notes: "try SpaNorm? how does it perform? Show results on very complex villi structures" + "Issues with SpaNorm").
-##!!! Bonus: run SpaNorm and compare with library-size normalization and no normalization.
-##!!! SpaNorm() overwrites the "logcounts" assay, so it is run on a copy of the object.
-##!!! UNTESTED: written from the SpaNorm vignette (GitHub version 1.7.17). Check arguments and runtime on the course VM (Bioc 3.23).
-##!!! Discussion points below are from the notes (instructors' assessment), phrased as questions. Verify each before presenting:
-##!!!   - "none" (no normalization) performs as well in the benchmark? claims not matching figures? benchmark not reproducible?
-##!!!   - SpaNorm starts from spatial smoothing, so domains are expected to be more coherent: is a comparison against non-smoothing methods fair?
-##!!!   - "weird discretization of counts" in the normalized output (logPAC): check on the plots below
-##!!!   - should this problem rather be handled at the QC step?
+<!-- TO DO: Check runtime on the course VM. Is it realistic to run this during the course? 
+```{r}
+# parallelise normalisation across 4 workers
+HumanDLPFC = SpaNorm(HumanDLPFC, BPPARAM = MulticoreParam(workers = 4))
+```
 -->
 
 ### Bonus: running SpaNorm
@@ -211,7 +193,7 @@ Not necessarily. Some spatial pattern in size factors may reflect technical effe
 ## Bonus exercise
 Run `SpaNorm` on the Visium HD object (see the [package vignette](https://bioconductor.org/packages/SpaNorm)) and compare the normalized expression of `PIGR` with the library-size normalized values and with non-normalized values (`log1p` of the counts). Focus on the complex villi structures.
 
-- What does the `logcounts` assay contain after running `SpaNorm` with the default `adj.method`?
+- What does the `logcounts` assay contain after running `SpaNorm`?
 - Does the spatial pattern of `PIGR` change? Do you see a discretization of the normalized values?
 - Read the benchmark in the `SpaNorm` paper critically: which methods are compared, and is the comparison fair for a method based on spatial smoothing?
 :::
@@ -238,10 +220,10 @@ p3 <- plotSpatialFeature(sfe, "PIGR", colGeometryName = "cellSeg", exprs_values 
 p1 + p2 + p3
 
 ## Distribution of the normalized values for one gene
-hist(as.numeric(assay(sfe, "logcounts_spanorm")["PIGR", ]), breaks = 200, main = "SpaNorm, PIGR")
+hist(as.numeric(assay(sfe, "logcounts_spanorm")["PIGR", ]), breaks = 20, main = "SpaNorm, PIGR")
 ```
 
-By default, `SpaNorm` stores percentile-adjusted counts (logPAC) in the `logcounts` assay.
+By default, `SpaNorm` stores the log-transformed percentile-adjusted counts (logPAC) in the `logcounts` assay.
 :::
 
 ## Save normalized object
@@ -250,7 +232,7 @@ We save the normalized Visium HD object for downstream exercises.
 
 ```{r day2-1a-normalization-visium-segmented-8}
 dir.create("results/day2", showWarnings = FALSE, recursive = TRUE)
-alabaster.sfe::saveObject(sfe, "results/day2/02.1_sfe")
+alabaster.sfe::saveObject(sfe, "results/day2/02.3_sfe")
 ```
 
 Clear your environment:
@@ -262,14 +244,10 @@ gc()
 .rs.restartR()
 ```
 
-**Next:** In [`Exercise 4B`](../day2/day2-1b_normalization_xenium.qmd), we will apply the same normalization steps to the Xenium dataset.
+**Next:** In [`Exercise 3B`](../day2/day2-3b_normalization_xenium.qmd), we will apply the same normalization steps to the Xenium dataset.
 
 ::: callout-important
 **Key Takeaways:**
-
-<!--
-##!!! CHANGED: first bullet (scrapper)
--->
 
 - `normalizeRnaCounts.se()` (or `logNormCounts()`) adds a `logcounts` assay and stores size factors.
 - Scaling centers and rescales genes after normalization.

@@ -515,6 +515,8 @@ gc()
 .rs.restartR()
 ```
 
+**Next:** In [Day 2](../day2/day2-2b_img_qc.qmd), we will cover the parallel imaging-based QC on the Xenium slide. We will also perform normalization, dimensionality reduction, clustering, and deconvolution on the Visum HD.
+
 :::{.callout-important}
 **Key Takeaways:**
 

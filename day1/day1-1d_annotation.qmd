@@ -355,6 +355,8 @@ gc()
 .rs.restartR()
 ```
 
+**Next:** In [Exercise 2A](../day1/day1-2a_spotsweeper_qc_segmented.qmd), we will cover sequencing-based QC, normalization, dimensionality reduction, clustering, and deconvolution.
+
 ::: callout-important
 **Key Takeaways:**
 
