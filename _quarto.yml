@@ -81,6 +81,6 @@ format:
 
 
 execute:
-  freeze: auto 
+  freeze: false
   cache: true
   tidy: true
