@@ -17,8 +17,7 @@ library(Banksy)
 library(igraph)
 library(ggspavis)
 library(BayesSpace)
-library(nnSVG)
-library(HDF5Array) # For loading object
+library(hoodscanR)
 library(patchwork)
 library(SpatialExperiment)
 library(SpatialFeatureExperiment)
@@ -32,7 +31,6 @@ library(viridis)
 library(RColorBrewer)
 library(pheatmap)
 library(alabaster.sfe)
-
 ```
 
 
@@ -47,13 +45,15 @@ By the end of this exercise, you will be able to:
 -  Perform spatially-aware clustering using Bayesian modeling (BayesSpace) and graph-based methods (Banksy + Leiden).
 -  Visualize and compare clustering results from different methods on tissue slides.
 
+<!-- TO DO: drop BayesSpace? -->
+
 ## Clustering
 
 We will start by loading the normalized Visium HD dataset stored in the `SpatialFeatureExperiment` object generated in the previous exercise. It contains information on the HVGs and dimensionationality reduction computed with Banksy and PCA.
 
 ```{r day2-3-clustering-find-markers-2}
 # Reload the SpatialFeatureExperiment object if not in the R session already
-sfe <- readObject("results/day2/02.2_sfe/")
+sfe <- readObject("results/day2/02.4_sfe/")
 sfe
 ```
 
@@ -78,31 +78,33 @@ table(sfe$Leiden)
 
 Clustering methods can also incorporate spatial information to identify spatial domains or regions in the tissue. 
 
-#### Probabilistic: BayesSpace
+#### Graph-based: Banksy
 
-<!--
-##!!! TODO (notes: "BayesSpace: check updates to see if works on segmented/imaging-based? Drop otherwise?").
-##!!! Not checked: the status of https://github.com/edward130603/BayesSpace/issues/136 and the BayesSpace NEWS for Bioc 3.23.
-##!!! If still not supported: drop the BayesSpace bonus and keep the hoodscanR bonus added below.
--->
+We have computed spatially-aware principal components using Banksy already in the previous practical. We will now used these to perform SNN graph-based Leiden clustering, in order to obtain spatially-aware clusters.
+When building the SNN graph, we will use the same parameters we have used before for the non-spatially aware graph.
+
+```{r day2-3-clustering-find-markers-5}
+# perform SNN graph-based clustering on 'Banksy' PCs using
+g <- buildSNNGraph(sfe, use.dimred="PCA_banksy", type="jaccard", k=20)
+# cluster using Leiden community detection algorithm
+k <- cluster_leiden(g, objective_function="modularity", resolution=0.2) 
+sfe$Banksy <- factor(k$membership)
+table(sfe$Banksy)
+```
+
+#### Bonus: Probabilistic with BayesSpace
 
 The `BayesSpace` package performs spatially-aware clustering using a Bayesian modeling approach. Unfortunately it is not possible yet to use it on segmented data, see for example: https://github.com/edward130603/BayesSpace/issues/136
 
-#### Exercise 1: Bonus 
 
 Go back to our binned data stored in a `SpatialExperiment` object to run `BayesSpace`. We need to quickly go through all the steps of normalization, HVG selection and dimensionality reduction.
 
 ```{r day2-3-clustering-find-markers-4}
-spe <- loadHDF5SummarizedExperiment(dir="results/day1/", prefix="01.1a_spe_")
-spe <- logNormCounts(spe)
-
-dec <- modelGeneVarByPoisson(spe)
-dec <- dec[order(dec$bio, decreasing = T), ]
-hvg <- getTopHVGs(dec, n = 1000) 
-rowData(spe)$hvg <- rowData(spe)$Symbol %in% hvg
-
-## non-spatial PCA
-spe <- runPCA(spe, ncomponents = 10, subset_row = rowData(spe)$hvg)
+#| eval: false
+spe <- alabaster.base::readObject("results/day1/01.1a_spe")
+spe <- normalizeRnaCounts.se(spe)
+spe <- chooseRnaHvgs.se(spe, top = 1000)
+spe <- runPca.se(sfe, features = rowData(spe)$hvg, number = 20)  
 
 # Banksy PCA (for comparison)
 k <- 20   # consider first order neighbors
@@ -121,7 +123,6 @@ tmp <- runBanksyPCA(tmp,
                     npcs=10)
 reducedDim(spe, "PCA_banksy") <- reducedDim(tmp, "PCA_M0_lam0.8") 
 
-
 # Prepare data for 'BayesSpace'
 # skipping PCA (already computed)
 spe <- spatialPreprocess(spe, skip.PCA=TRUE)
@@ -132,39 +133,17 @@ spe <- spatialCluster(spe, q=8, d=10, nrep=1e3, burn.in=100)
 spe$BayesSpace <- factor(spe$spatial.cluster)
 table(spe$BayesSpace)
 ```
-
-#### Graph-based: Banksy
-
-We have computed spatially-aware principal components using Banksy already in the previous practical. We will now used these to perform SNN graph-based Leiden clustering, in order to obtain spatially-aware clusters.
-When building the SNN graph, we will use the same parameters we have used before for the non-spatially aware graph.
-
-```{r day2-3-clustering-find-markers-5}
-# perform SNN graph-based clustering on 'Banksy' PCs using
-g <- buildSNNGraph(sfe, use.dimred="PCA_banksy", type="jaccard", k=20)
-# cluster using Leiden community detection algorithm
-k <- cluster_leiden(g, objective_function="modularity", resolution=0.2)
-sfe$Banksy <- factor(k$membership)
-table(sfe$Banksy)
-```
-
-#### Exercise 2: Bonus
-Perform a similar graph-based clustering on Banksy PCs in the binned `spe` object
-
-<!--
-##!!! NEW (notes: "Other method: hoodscanR", as alternative to BayesSpace for segmented data). Possible since the annotation is now done earlier.
-##!!! hoodscanR clusters cells by the cell-type composition of their neighborhood (k-means), see
-##!!! https://www.bioconductor.org/packages/release/bioc/vignettes/hoodscanR/inst/doc/Quick_start.html
-##!!! UNTESTED. readHoodData() converts the counts assay into a dense data.frame, so it is run on an object with a few genes only
-##!!! (the expression is not used by hoodscanR). Results are then transferred back to sfe.
+<!-- TO DO: fix error 
+Error: subscript contains invalid names
+spe$array_row and spe$array_col missing?
 -->
 
-#### Neighborhood-based: hoodscanR (Bonus)
+#### Bonus: Neighborhood-based with hoodscanR
 
-Since the cells were annotated in `Exercise 1D`, we can define spatial domains based on the cell-type composition of the neighborhood of each cell, with the `hoodscanR` package.
+Since the cells were annotated in `Exercise 1D`, we can define spatial domains based on the cell-type composition of the neighborhood of each cell, with the [`hoodscanR` package](https://bioconductor.org/packages/release/bioc/html/hoodscanR.html).
 
 ```{r day2-3-clustering-find-markers-5b}
 #| eval: false
-library(hoodscanR)
 
 ## Small object: the expression values are not used, only the coordinates and annotation
 hood_spe <- sfe[1:10, !is.na(sfe$SingleR_label)]
@@ -189,9 +168,9 @@ sfe$hood_perplexity <- NA
 sfe$hood_perplexity[match(colnames(hood_spe), colnames(sfe))] <- hood_spe$perplexity
 
 plotSpatialFeature(sfe, features = c("hoodscanR", "hood_perplexity"), colGeometryName = "cellSeg")
-plotProbDist(hood_spe, pm_cols = colnames(hoods), by_cluster = TRUE, plot_all = TRUE,
-             show_clusters = as.character(seq(8)))
 ```
+
+This is very artistic, but weird!
 
 ## Comparison of results from the different clustering methods
 
@@ -200,10 +179,13 @@ Let's visualize the clustering results from the different methods on the tissue 
 ```{r day2-3-clustering-find-markers-6}
 ## 2 methods to compare for the sfe object
 ks <- c("Leiden", "Banksy") 
-plotSpatialFeature(sfe, features = ks)
+plotSpatialFeature(sfe, features = ks, ncol=1)
+```
 
-## If BayesSpace was run on the spe object
-# Colorblind friendly palette
+If BayesSpace was run on the spe object
+```{r day2-3-clustering-find-markers-6}
+#|eval: false
+
 data("ditto_colors")
 plotVisium(spe,
            annotate = "BayesSpace",
@@ -224,43 +206,36 @@ lapply(names(sort(table(sfe$Banksy), decreasing = TRUE)), \(k) {
     plt <- plotSpatialFeature(sfe, features = "foo")
     plt + ggtitle(k) + guides(fill="none")
 }) |>
-  wrap_plots(nrow=2) &
+  wrap_plots(ncol=2) &
   scale_color_manual(values=c("white", "red")) &
   theme(plot.title=element_text(hjust=0.5), legend.position="none")
 ```
 
+<!-- TO DO: simplify this chunk? Can't plotSpatialFeature handle this better-->
 
 :::{.callout-important}
-### Exercise 3
-Visualise the clusters obtained with the 3 methods, and compare their spatial distribution. What do you observe?
+### Exercise 
+What do you observe when comparing the spatial distribution of clusters obtained with the different methods?
 
 What is the interpretation of a domain compared to a cluster?
-
-<!--
-##!!! MOVED from the former Exercise 7 (annotation), since the annotation is now done before clustering
--->
 
 How do the clusters and domains match the cell types annotated in `Exercise 1D`?
 
 :::
 
-<!--
-TO DO: answer this
--->
 
 ::: {.callout-tip collapse="true"}
 ### Answer
 
-<!--
-##!!! MOVED from the former Exercise 7: comparison Leiden clusters vs. SingleR labels.
-##!!! Unchanged code (margin = 1: proportion of each label within each cluster).
--->
+The clusters match more or less on-to-one with the annotated cell types, of course given that the resolution parameters is set up to give a sufficient number of clusters. They group transcriptionally similar cells, which is what we usually expect from cells of a cell-type (although different cell states could be obserbed within a cell-type)
+
+The Banksy clusters define spatially contiguous region made of a mixture of cell types. These can be interpreted as domains, homogeneous in their composition of specific cell-types
 
 ```{r day2-3-clustering-find-markers-7b}
 plotSpatialFeature(sfe,
                    colGeometryName = "cellSeg",
                    features = "SingleR_label") +
-  plotSpatialFeature(sfe,
+plotSpatialFeature(sfe,
                    colGeometryName = "cellSeg",
                    features = "Leiden")
 
@@ -279,11 +254,6 @@ pheatmap(
   main = "Leiden clusters vs. SingleR labels"
 )
 ```
-
-<!--
-##!!! NEW (notes: formal comparison of Leiden clusters vs. Banksy domains). Code from the notes; the annotation_colors argument
-##!!! (referring to SingleR_label) was removed since it does not apply to this table.
--->
 
 ```{r day2-3-clustering-find-markers-7c}
 tab_prop <- prop.table(table(sfe$Leiden, sfe$Banksy), margin = 2)
@@ -312,25 +282,15 @@ pheatmap(
 )
 ```
 
-<!--
-##!!! TODO: write the interpretation (cluster = group of transcriptionally similar cells, close to a cell type;
-##!!! domain = spatially contiguous region with a mixture of cell types). Check against the rendered heatmaps.
--->
-:::
-
-<!--
-##!!! NEW (notes: "Compare different lambda more formally"; "lambda ... => but this didn't seem to be the case when looking at the plots!
-##!!! because too few clusters?"). Bonus: cluster the Banksy PCs computed with several lambda values (Exercise 5 bonus) at a higher resolution.
-##!!! UNTESTED; requires the reductions PCA_banksy_lam0 / lam0.2 / lam0.8 from the Exercise 5 bonus.
--->
-
 ::: callout-important
 ### Bonus exercise
-If you computed Banksy PCs for several values of `lambda` in Exercise 5, cluster each of them with the same parameters (try also a higher `resolution`). Compare the clusters with the SingleR labels. Do small `lambda` values give clusters closer to cell types, and large values clusters closer to domains?
+If you computed Banksy PCs for several values of `lambda` in Exercise 5, cluster each of them with the same parameters (try also a higher `resolution`). Compare the clusters with the SingleR labels. What do you observe?
 :::
 
 ::: {.callout-tip collapse="true"}
 ### Answer
+
+Small `lambda` values give clusters closer to cell types, and large values clusters closer to domains
 
 ```{r day2-3-clustering-find-markers-7d}
 #| eval: false
@@ -350,24 +310,14 @@ sapply(c("Banksy_lam0", "Banksy_lam0.2", "Banksy_lam0.8"), \(x)
 ```
 :::
 
-**Next:** In [`Exercise 7`](../day2/day2-4_annotation.qmd), we will perform deconvolution with RCTD and decontamination with SPLIT.
+**Next:** In [`Exercise 6`](../day2/day2-4_annotation.qmd), we will perform deconvolution with RCTD and decontamination with SPLIT.
 
 ## Save the object
 
 Save the `SpatialFeatureExperiment` object for the next steps:
 
 ```{r day2-3-clustering-find-markers-8}
-alabaster.sfe::saveObject(sfe, "results/day2/02.3_sfe")
-```
-
-Potentially save the `SpatialExperiment` object used in bonus exercises
-
-```{r day2-3-clustering-find-markers-9}
-saveHDF5SummarizedExperiment(spe,
-  dir = "results/day2", prefix = "02.3_spe_", replace = TRUE,
-  chunkdim = NULL, level = NULL, as.sparse = NA,
-  verbose = NA
-)
+alabaster.sfe::saveObject(sfe, "results/day2/02.5_sfe")
 ```
 
 Clear your environment:
