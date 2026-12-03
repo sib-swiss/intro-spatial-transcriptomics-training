@@ -18,7 +18,7 @@ project:
     - day2/day2-6_annotation.qmd 
     - day3/day3-1_spatial_stats.qmd
     - day3/day3-2_differential_spatial_pattern.qmd
-- "!CONTRIBUTING.md"
+    - "!CONTRIBUTING.md"
     - "!LICENSE.md"
     - "!scripts/prepare_2026_course_data.qmd"
 

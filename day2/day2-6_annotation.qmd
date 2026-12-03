@@ -53,8 +53,6 @@ ref.sce
 
 ## Deconvolution with RCTD
 
-
-
 We've discussed already at the PCA step that spatial transcriptomics data suffer from a "bleeding" effect. There are segmentation errors, multiple cells can overlap on the slide, and in general transcripts can diffuse locally. All these result in contamination of each cell's transcriptome with transcripts from other cells.
 
 It is possible to use deconvolution methods to "decontaminate" the cells. For example the RCTD method from the `spacexr` package ([Cable _et al._ 2022](https://www.nature.com/articles/s41587-021-00830-w)) can be used in flag these cases and provide a principled estimate of the most likely composition. 
@@ -87,10 +85,11 @@ How do you interpret the results?
 
 ```{r day2-4-annotation-6}
 #| eval: false
+sort(table(ref.sce$Level1))
 sort(table(ref.sce$Level2))
 ## A minimum number of cells per cell type is required in the reference, so we'll go for Level1 here
-##!!! TODO: check the minimum number of cells per cell type required by the Bioconductor version
 
+# A bit of reformating is needed:
 ## Reference
 reference_se <- SummarizedExperiment(
   assays = list(counts = as(counts(ref.sce), "dgCMatrix")),
@@ -104,11 +103,11 @@ spatial_spe <- SpatialExperiment(
 )
 
 ## Preprocess
-rctd_data <- create.RCTD(spatial_spe, reference_se)
+rctd_data <- createRctd(spatial_spe, reference_se)
 
 ## Run RCTD
 ## We use here the "doublet" mode to fit at most two cell types per segmented cell, probably this is a reasonable assumption for a high-resolution technology such as Visium HD.
-results_spe <- runRctd(rctd_data, rctd_mode = "doublet", max_cores = 4)
+results_spe <- runRctd(rctd_data, rctd_mode = "doublet", max_cores = 1)
 results_spe
 
 ## Inspect results
@@ -147,6 +146,20 @@ lapply(colnames(w), \(k) {
 }) |>
   wrap_plots(nrow=3)
 ```
+
+
+<!-- NOTE: I had to remove some chached files
+```{r}
+#| eval: false
+
+library(BiocFileCache)
+bfc <- BiocFileCache(ask = FALSE)   # default cache; spacexr may use another one (unverified)
+hits <- bfcquery(bfc, "Q", field = "rname")
+hits                                 # check these are the spacexr Q matrices before removing
+bfcremove(bfc, hits$rid)
+```
+
+--> 
 
 ```{r day2-4-annotation-6-old}
 #| eval: false
