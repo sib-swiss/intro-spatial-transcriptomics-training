@@ -465,6 +465,8 @@ Spatial clustering of these outliers suggests a segmentation artifact rather tha
 
 Cells located far from their neighbours are typically debris, edge fragments, or detections outside the main tissue. We use a *k*-nearest-neighbour graph on the centroids and look at the maximum and minimum neighbour distances per cell.
 
+<!-- TO DO: set seed? -->
+
 ```{r day1-2b-img-qc-29}
 g <- findKNN(spatialCoords(sfe)[, 1:2], k = 5, BNPARAM = AnnoyParam())
 
@@ -519,7 +521,7 @@ All QC metrics computed above will now be used to filter the final object. We de
 Reporting the cells passing each criterion *individually* and then *jointly* shows where most of the filtering happens.
 
 ```{r day1-2b-img-qc-33}
-qc_keep <- sfe$subsets_any_neg_percent < 5 &  # low background
+qc_keep <- sfe$subset.proportion.any_neg < 5 &# low background
            sfe$nCounts >= 10 &                # enough real signal
            sfe$nGenes  >= 5  &                # enough detected genes
            sfe$has_nuclei &                   # nucleus was segmented
@@ -555,7 +557,8 @@ sfe.f
 Save the filtered `SpatialFeatureExperiment` object for the next steps. Run this after applying your filters so that the object on disk matches the QC decisions you made:
 
 ```{r day1-2b-img-qc-34}
-alabaster.sfe::saveObject(sfe.f, "results/day1/01.2b_sfe_xenium")
+dir.create("results/day2", showWarnings = FALSE, recursive = TRUE)
+alabaster.sfe::saveObject(sfe.f, "results/day2/02.2b_sfe_xenium")
 ```
 
 Clear your environment:

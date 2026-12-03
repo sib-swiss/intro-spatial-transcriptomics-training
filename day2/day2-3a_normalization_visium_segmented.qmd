@@ -231,7 +231,6 @@ By default, `SpaNorm` stores the log-transformed percentile-adjusted counts (log
 We save the normalized Visium HD object for downstream exercises.
 
 ```{r day2-1a-normalization-visium-segmented-8}
-dir.create("results/day2", showWarnings = FALSE, recursive = TRUE)
 alabaster.sfe::saveObject(sfe, "results/day2/02.3_sfe")
 ```
 
