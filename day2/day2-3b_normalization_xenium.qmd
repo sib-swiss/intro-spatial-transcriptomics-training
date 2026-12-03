@@ -1,5 +1,5 @@
 ---
-title: "Exercise 4B: Xenium Normalization"
+title: "Exercise 3B: Xenium Normalization"
 format: html
 editor: source
 editor_options:
@@ -54,7 +54,7 @@ sfe
 
 ## Log-normalization
 
-The Xenium object only includes raw counts so far. Some segmented cells may have zero counts for this targeted panel in the selected region, and these cells cannot receive positive size factors. We double-checked that these were indeed removed in the previous exercise.
+The Xenium object only includes raw counts so far. Some segmented cells may have zero counts for this targeted panel in the selected region, and these cells cannot receive positive size factors. We double-checked that these were indeed removed in the previous exercise 2B.
 
 We use the `scrapper::normalizeRnaCounts.se()` function to compute library size factors and add a `logcounts` assay.
 
@@ -73,47 +73,38 @@ summary(sizeFactors(sfe))
 ```
 
 ::: callout-important
-## Exercise 1
+### Exercise 1
 
-How many zero-count cells were removed before normalization? Why can zero-count cells be a problem for size-factor normalization?
+Why would zero-count cells be a problem for size-factor normalization?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
-```{r day2-1b-normalization-xenium-4}
-table(cell_totals == 0)
-```
-
-Cells with zero total counts would have zero size factors, but size factors must be positive for log-normalization.
+Cells with zero total counts would have zero size factors, resulting in division by 0 during the log-normalization step.
 :::
 
 ::: callout-important
-## Exercise 2
+### Exercise 2
 
-How is normalization of Xenium data conceptually different from normalization of Visium HD data?
+How does normalization of Xenium data differs from normalization of Visium HD data?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
-Visium HD binned data are fixed spatial areas. Differences in total counts can reflect tissue density, local capture efficiency, and biology within each cell.
+In both Visium HD or Xenium segmented cells, differences in total counts can reflect cell size and transcriptome composition, in addition to technical factyors such as segmentation, local detection efficiency, etc
 
-In Visium HD or Xenium segmented cells, differences in total counts can reflect cell size, segmentation, local detection efficiency
+Specific to the Xenium is the targeted panel design, which might be biased to target specific sets of genes. Indeed the panels are often create to study specific cell-types (e.g., immune cells), which breaks some assumptions of the normalization methods. See this [interesting paper](https://link.springer.com/article/10.1186/s13059-024-03303-w) about the issue of normalizing gene panels that overrepresent genes  expressed in specific tissue regions or cell types. 
 
-Specific to the Xenium is the targeted panel design. Because Xenium measures a selected panel of genes, normalized values are useful but should not be interpreted exactly like whole-transcriptome logcounts. Indeed the panels are often create to study specific cell-types in the tissue section, which breaks some assumpitons of the normalization methods. See this interesting paper about this issue: https://link.springer.com/article/10.1186/s13059-024-03303-w
+Because of these issues, normalized values should be taken with care! 
+
 :::
-
-<!--
-##!!! NEW (notes: "Biased panel: of course norm by cell area (correlated with lib size, but diffs across cell types!) performs better because unrelated to panel").
-##!!! Bonus comparing library-size and cell-area size factors. UNTESTED.
-##!!! TODO: check what the cited paper concludes on area-based normalization before adding a written answer.
--->
 
 ::: callout-important
 ## Bonus exercise
 
-With a targeted panel, the library size of a cell depends on which genes were included in the panel. An alternative is to use the cell area as size factor, which does not depend on the panel. Normalize the data using the cell area (argument `size.factors` of `normalizeRnaCounts.se()`) and compare with the library-size normalization. How correlated are the two size factors? Do they differ across cell types?
+With a targeted panel, the library size of a cell depends on which genes were included in the panel. An alternative is to use the cell area as size factor, which does not depend on the panel. Normalize the data using the cell area (argument `size.factors` of `normalizeRnaCounts.se()`) and compare with the library-size normalization. How correlated are the two size factors? 
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -124,39 +115,35 @@ With a targeted panel, the library size of a cell depends on which genes were in
 sfe <- normalizeRnaCounts.se(sfe, size.factors = sfe$cell_area,
                              output.name = "logcounts_area", factor.name = "sizeFactor_area")
 
-plot(sfe$sizeFactor, sfe$sizeFactor_area, log = "xy", pch = 16, col = rgb(0, 0, 0, 0.05),
-     xlab = "Library-size factor", ylab = "Cell-area factor")
-cor(log(sfe$sizeFactor), log(sfe$sizeFactor_area))
+ggcells(sfe, aes(x=sizeFactor, y=sizeFactor_area)) +
+  geom_point(alpha=0.5) +
+  scale_x_log10() + scale_y_log10() +
+  geom_smooth() 
 
-p1 <- plotSpatialFeature(sfe, "PIGR", exprs_values = "logcounts") + ggtitle("Library size")
-p2 <- plotSpatialFeature(sfe, "PIGR", exprs_values = "logcounts_area") + ggtitle("Cell area")
-p1 + p2
+cor(sfe$sizeFactor, sfe$sizeFactor_area, method="spearman")
+
 ```
-
-<!--
-##!!! TODO: Xenium cell types are only available if the Xenium bonus of Exercise 1D was run and saved; otherwise drop the cell-type question.
--->
 :::
 
-We can compare raw and log-normalized spatial patterns for a marker present in the Xenium panel.
+We can compare the raw and log-normalized spatial patterns for a marker present in the Xenium panel.
 
 ```{r day2-1b-normalization-xenium-5}
-p_counts <- plotSpatialFeature(sfe, "PIGR", exprs_values = "counts") +
-  ggtitle("PIGR counts")
-
-p_logcounts <- plotSpatialFeature(sfe, "PIGR", exprs_values = "logcounts") +
-  ggtitle("PIGR logcounts")
-
-p_counts + p_logcounts
+p1 <- plotSpatialFeature(sfe, "PIGR", colGeometryName = "cellSeg", exprs_values = "counts") + ggtitle("Raw counts")
+p1b <- plotSpatialFeature(sfe, "PIGR", colGeometryName = "cellSeg", exprs_values = "counts") + ggtitle("Raw counts (log)") +
+  scale_fill_distiller(palette = "Blues", direction = 1, trans = "log1p")
+p2 <- plotSpatialFeature(sfe, "PIGR", colGeometryName = "cellSeg", exprs_values = "logcounts") + ggtitle("Library size")
+p1 + p1b + p2
 ```
 
 ::: callout-important
-## Exercise 3
+### Exercise 3
 
-How does the `PIGR` pattern change after log-normalization? Does normalization remove all spatial structure?
+How does the `PIGR` pattern change after log-transformation and after log-normalization? Does normalization remove all spatial structure?
 :::
 
+<!-- I removed this as it is redundant with 3A
 ## Scaling selected features
+
 
 Scaling centers and rescales features so that they can be compared on a common scale. This is useful for visualization and multivariate methods, but here the features are from a targeted panel.
 
@@ -164,9 +151,7 @@ Scaling centers and rescales features so that they can be compared on a common s
 marker_genes <- c("PIGR", "CEACAM5", "MUC17", "OLFM4")
 marker_genes <- intersect(marker_genes, rownames(sfe))
 marker_genes
-```
 
-```{r day2-1b-normalization-xenium-7}
 scale_rows <- function(x) {
   t(base::scale(t(x)))
 }
@@ -176,16 +161,17 @@ xenium_scaled[, 1:5]
 ```
 
 ::: callout-important
-## Exercise 4
+### Exercise 4
 
 What does a positive scaled value mean for a gene in one cell? Why should scaling be interpreted in the context of the targeted Xenium panel?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 A positive scaled value means that the cell has expression above the average for that gene, relative to the variation of that gene across the selected cells. Because Xenium measures a targeted panel, scaling compares genes and cells within that panel rather than across a full transcriptome.
 :::
+-->
 
 ## Save normalized object
 
@@ -193,7 +179,7 @@ We save the normalized Xenium object for later optional comparisons.
 
 ```{r day2-1b-normalization-xenium-8}
 dir.create("results/day2", showWarnings = FALSE, recursive = TRUE)
-alabaster.sfe::saveObject(sfe, "results/day2/02.1b_sfe_xenium")
+alabaster.sfe::saveObject(sfe, "results/day2/02.3b_sfe_xenium")
 ```
 
 Clear your environment:
@@ -205,12 +191,11 @@ gc()
 .rs.restartR()
 ```
 
-**Next:** In [`Exercise 5`](../day2/day2-2_feature_dimred.qmd), we will perform feature selection and dimensionality reduction on the normalized Visium HD data.
+**Next:** In [`Exercise 4`](../day2/day2-4_feature_dimred.qmd), we will perform feature selection and dimensionality reduction on the normalized Visium HD data. But feel free to apply to to this Xenium dataset!
 
 ::: callout-important
 **Key Takeaways:**
 
-- Xenium normalization should be performed separately from Visium HD normalization.
 - Zero-count cells must be handled before size-factor normalization.
 - Xenium normalized values are useful, but should be interpreted in the context of segmented cells and a targeted panel.
 :::

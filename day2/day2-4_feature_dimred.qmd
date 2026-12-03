@@ -27,7 +27,6 @@ By the end of this exercise, you will be able to:
 #| warning: false
 #| output: false
 
-library(SpatialExperiment)
 library(SpatialFeatureExperiment)
 library(Voyager)
 library(scran) 
@@ -63,90 +62,93 @@ Feel free to use the normalized Xenium dataset, and compare your results to the 
 
 ### Highly Variable Genes (HVGs)
 
-Similar to scRNA-seq analysis, feature selection is a crucial step to focus on genes that are most likely to show significant biological variation across cells, and thus increase the signal to noise ratio. We typically aim at focusing on "Highly Variable Genes" (HVGs) as these are more likely to distinguish different cell types or spatial domains.
+Similar to scRNA-seq analysis, feature selection is a crucial step to focus on genes that are most likely to show significant biological variation across cells, and thus increase the signal to noise ratio. We typically aim at focusing on "Highly Variable Genes" (HVGs) as these are more likely to distinguish different cell types or spatial domains. 
 
-In order to identify HVGs, we will first model the gene variance using a Poisson-noise model with `scran::modelGeneVarByPoisson()`
-
-::: callout-note
-this function will soon be deprecated in favor of the faster `scrapper::chooseRnaHvgs.se()`
-:::
-
-<!--
-##!!! TODO (notes: scuttle -> scrapper): decide whether to switch to scrapper here too, for consistency with Exercises 2A and 4A. UNTESTED:
-##!!!   sfe <- chooseRnaHvgs.se(sfe, top = 1000)   # adds rowData columns means, variances, fitted, residuals, hvg
-##!!!   sfe <- runPca.se(sfe, features = rowData(sfe)$hvg, number = 10)   # PCA stored as reducedDim "PCA"
-##!!! Kept scran::modelGeneVarByPoisson() since the Poisson-noise model is discussed in Exercise 1. The "Not verified" statement about
-##!!! deprecation in the callout above should be checked.
--->
-
+In order to identify them, we will first model the gene variance in relation to the mean expression of the genes.
 
 ```{r day2-2-feature-dimred-3}
-# Model gene variance to identify highly variable genes.
 # This function fits a mean-variance trend to the log-normalized counts.
-dec <- modelGeneVarByPoisson(sfe)
-## Sort by biological variance
-dec <- dec[order(dec$bio, decreasing = T), ]
+sfe <- chooseRnaHvgs.se(sfe, top = 1000)
 
-# Visualize the mean-variance relationship and the fitted trend.
-# This plot helps to understand how gene variability changes with expression level.
-plot(dec$mean, dec$total,
-  xlab = "Mean expression (log-counts)",
-  ylab = "Total variance (log-counts)",
-  main = "Mean-Variance Trend"
-)
-curve(metadata(dec)$trend(x), add = TRUE, col = "dodgerblue", lwd = 2)
+ggfeatures(sfe, aes(x = means, y = variances, colour = hvg)) +
+   geom_point(size = 0.5) +
+   geom_line(aes(y = fitted), colour = "dodgerblue") +
+   scale_colour_manual(values = c(`FALSE` = "black", `TRUE` = "red")) +
+   labs(x = "Mean of log-expression", y = "Variance of log-expression") 
 ```
+
+<!-- reduce the number of HVGs? Given low expression lebvels overall this doesn;t make so much sense...--->
 
 ::: callout-important
 #### Exercise 1
+
+Which slots were added to the object? What do they represent?
+
 How do you interpret this plot, compared to similar ones generated from scRNA-seq datasets?
 :::
 
-Once we have modeled the gene variance, we can proceed to select the top HVGs. 
-For demonstration purposes, we will visualize the expression patterns of the top 6 HVGs on the tissue slide. We exclude the mitochondrial genes, since those genes tend to be highly variable but do not provide much information about cell types or spatial domains.
+::: {.callout-tip collapse="true"}
+#### Answer
+We are looking at properties of genes so the relevant slots are visible in the `rowData(sfe)`
+
+The previous plot clarify the `means`, `variances` and `fitted` colums. The `residuals` column is the difference between the `variances` and `fitted`, indicating the variance left after subtracting what is mostly technical (Poisson noise). The gened wiht the highest values are flagged in the `hvg` column`
+
+Overall we see low average expression of the genes, and high levels of noise, explained by Poisson noise (random sampling a few molecules per gene and cell)
+
+:::
+
+For demonstration purposes, we will visualize the expression patterns of the top HVGs on the tissue slide. 
 
 ```{r day2-2-feature-dimred-4}
-# Top 6 HVGs
-top_HVG <- row.names(dec)[1:6]
+# Top 10 HVGs
+top_HVG <- row.names(sfe)[rowData(sfe)$residuals >= sort(rowData(sfe)$residuals, decreasing = TRUE)[10]]
 top_HVG
 
 # Create a plot to visualize the logcounts expression for each gene in top_HVG
-plotSpatialFeature(sfe, features = top_HVG)
+plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = top_HVG, ncol=2)
 
-##!!! NEW (annotation moved before QC): expression of the top HVGs per cell type
 plotExpression(sfe, features = top_HVG, x = "SingleR_label", colour_by = "SingleR_label") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
 ::: callout-important
 #### Exercise 2
-How would you define the spatial expression patterns of these genes? Look a bit for some information on these genes (e.g., on the Uniprot website) to get a hint at which cell types and domains they could highlight.
+How would you describe the spatial expression patterns of these genes?
+
+Look a bit for some information on these genes (e.g., on the Uniprot website) to get a hint at which cell types and domains they could highlight. Do you notice something weird?
+
+What are the genes starting with `DEPRECATED_`? 
+
+:::
+
+::: {.callout-tip collapse="true"}
+#### Answer
+
+Overall, these genes show very spatially-defined patterns, so they could be called spatially variable too (See below)
+
+We observe a lot of B-cell receptor genes (IG genes, JCHAIN) expressed in the lamina propria. We can observe some leaky expression of these genes on the neighbouring epithelial cells.
+
+PIGR is a marker of epithelial cells.
+
+COL1A1 is expressed in a totally different domain, in fibroblasts and at the periphery of tumor cells.
+
+The "DEPRECATED" genes might be flagged by 10X in the probeset because they were found to be off-target or unspecific. The 10X website is not so explicit about these: https://www.10xgenomics.com/support/spatial-gene-expression-hd/documentation/steps/probe-sets/visium-human-transcriptome-probe-set-v2-1
+
 :::
 
 For downstream analysis, we use the defined larger group of HVG, see the list in the `rowData` slot:
 
-```{r day2-2-feature-dimred-5}
-# Select the top 1000 highly variable genes.
-hvg <- getTopHVGs(dec, n = 1000) 
-
-# Store HVG information in rowData
-rowData(sfe)$hvg <- rowData(sfe)$Symbol %in% hvg
-
-# Display the range of biological variation for the selected HVGs
-dec[rownames(sfe)[rowData(sfe)$hvg], ]$bio |> summary()
-```
-
 ### Spatially Variable Genes (SVGs)
 
-Here, the idea is to get an intuition about the difference between HVGs and SVGs. For this, we first select randomly 6 other HVGs from the list, and plot their expression:
+Here, the idea is to get an intuition about the difference between HVGs and SVGs. For this, we first select randomly 10 other HVGs from the list, and plot their expression:
 
 ```{r day2-2-feature-dimred-6}
-# Select randomly 6 HVGs
+# Select randomly HVGs
 set.seed(123)
-random_HVG <- sample(row.names(sfe)[rowData(sfe)$hvg], size = 6)
+random_HVG <- sample(row.names(sfe)[rowData(sfe)$hvg], size = 10)
 
 # Create a plot for each gene in random_HVG
-plotSpatialFeature(sfe, features = random_HVG) 
+plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = random_HVG, ncol=2) 
 ```
 
 ::: callout-important
@@ -154,26 +156,29 @@ plotSpatialFeature(sfe, features = random_HVG)
 How would you define the spatial expression patterns of these genes in comparison to the `top_HVG` list? Which ones would you qualify as SVGs?
 :::
 
+::: {.callout-tip collapse="true"}
+#### Answer
+Some of the HVGs show clear spatial patterns, but not all. Some are sinply variable across cells, but this is uniform across the slide.
+
+####
+
 #### Bonus: SVG detection with nnSVG
 
 `nnSVG` detects SVGs by modeling spatial gene expression using Gaussian processes, capturing smooth gradients or spatial trends. 
 
 ::: callout-note
-`nnSVG` is quite slow to run, so we will launch it only on the top HVGs. While it is running, take a look at the [nnSVG paper](https://www.nature.com/articles/s41467-023-39748-z) and the [package vignette](https://bioconductor.org/packages/devel/bioc/vignettes/nnSVG/inst/doc/nnSVG.html) to better understand how the method works, including its handling of covariates and multiple samples.
+`nnSVG` is quite slow to run, so we will launch it only on the 10 HVGs sampled above. While it is running, take a look at the [nnSVG paper](https://www.nature.com/articles/s41467-023-39748-z) and the [package vignette](https://bioconductor.org/packages/devel/bioc/vignettes/nnSVG/inst/doc/nnSVG.html) to better understand how the method works, including its handling of covariates and multiple samples.
 :::
 
 We will launch it on a small subset of the HVGs 
 ```{r day2-2-svg-feature-set-signatures-4}
-set.seed(123)
-random_HVG <- sample(row.names(sfe)[rowData(sfe)$hvg], size = 20)
-
 sub <- sfe[random_HVG, ]
 set.seed(123)
 sub <- nnSVG(sub) 
 ```
 
 <!-- 
-This took 4 minutes to run on my laptop 
+This takes a few minutes to run on my laptop 
 -->
 
 ::: callout-important
@@ -181,7 +186,8 @@ This took 4 minutes to run on my laptop
 Inspect the nnSVG output stored in `rowData(sub)`. 
 
 - What do the result columns represent? 
-- Select the top SVGs detected by `nnSVG`, what do you notice? Are all HVGs also SVGs?
+
+- Look at the results from `nnSVG` for each tested HVG, what do you notice? Are all HVGs also SVGs?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -190,26 +196,22 @@ Inspect the nnSVG output stored in `rowData(sub)`.
 # Select top SVGs
 res_nnSVG <- rowData(sub) 
 res_nnSVG <- res_nnSVG[order(res_nnSVG$pval), ]
-head(res_nnSVG)
-top_nnSVG <- res_nnSVG$Symbol[seq_len(6)]
+res_nnSVG
 ```
 
 The main output is in `rowData` of the `SpatialExperiment` object, which includes: the likelihood ratio statistic (`LR_stat`), the gene’s rank based on this statistic (`rank`), raw p-values from a chi-squared test with 2 degrees of freedom (`pval`), p-values adjusted for multiple testing (`padj`), and the estimated effect size (`prop_sv`), defined as the proportion of spatial variance relative to total variance.
 
+Although for some genes the spatial patterns look pretty uniform, all of them are significant after testing. Maybe the eye is not always a good judge?
+
 ```{r day2-2-svg-feature-set-signatures-5b}
-##!!! NEW (annotation moved before QC): are the top SVGs cell-type markers?
-plotExpression(sfe, features = top_nnSVG, x = "SingleR_label", colour_by = "SingleR_label") +
+plotExpression(sfe, features = res_nnSVG$Symbol, x = "SingleR_label", colour_by = "SingleR_label") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 :::
 
-<!--
-##!!! NEW (notes: "SVGs: alternative to nnSVG?"): Moran's I with Voyager, much faster, can be run on all HVGs.
-##!!! UNTESTED. Requires a spatial neighborhood graph (k nearest neighbors on the cell centroids).
-##!!! Other options to consider (not implemented): SPARK-X, and see the OSTA book chapter on SVGs (https://bioconductor.org/books/release/OSTA/).
--->
-
 #### Bonus: SVG detection with Moran's I
+
+(This will be developped more in day 3)
 
 A faster, simpler alternative is to compute the Moran's I spatial autocorrelation statistic for each gene, as implemented in the `Voyager` package. It requires a spatial neighborhood graph.
 
@@ -232,6 +234,9 @@ plot(rowData(sfe)[rownames(sub), moran_col[1]], rowData(sub)$LR_stat,
      xlab = "Moran's I", ylab = "nnSVG LR statistic")
 ```
 
+<!-- TO DO: this is too long? Run on a subset of HVGs? -->
+<!-- STOPPED HERE -->
+
 ## Dimensionality Reduction (DR)
 Thereafter we make use of the highly variable genes (HVGs) to perform dimensionality reduction and clustering.
 
@@ -244,6 +249,10 @@ We can perform dimensionality reduction using Principal Component Analysis (PCA)
 ```{r day2-2-feature-dimred-7}
 # Run PCA on the log-normalized counts of the HVGs
 sfe <- runPCA(sfe, ncomponents = 30, subset_row = rowData(sfe)$hvg)
+
+## TO DO: replace wiht ##!!!   sfe <- runPca.se(sfe, features = rowData(sfe)$hvg, number = 10)   # PCA stored as reducedDim "PCA"
+
+
 
 # Visualize the explained variance by each principal component.
 # This helps in determining how many PCs capture most of the variance.
