@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<meta charset="utf-8">
-<meta name="generator" content="quarto-1.8.27">
+<meta charset="UTF-8">
+<meta name="generator" content="quarto-1.10.19">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>Exercise 1D: Cell-type annotation – Spatial Transcriptomics</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -64,15 +69,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../assets/SIB_logo.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-416d0afab5eaf77b6e3abee7d4113ad9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-1981c2c22ee14895ba5a110b61766fab.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
@@ -157,10 +161,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="../day1/day1-2a_spotsweeper_qc_segmented.html">
  <span class="dropdown-text">Exercise 2A: Visium HD QC</span></a>
   </li>  
-        <li>
-    <a class="dropdown-item" href="../day1/day1-2b_img_qc.html">
- <span class="dropdown-text">Exercise 2B: Xenium QC</span></a>
-  </li>  
     </ul>
 </li>
   <li class="nav-item dropdown ">
@@ -169,23 +169,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-day-2">
 <li>
-    <a class="dropdown-item" href="../day2/day2-1a_normalization_visium_segmented.html">
- <span class="dropdown-text">Exercise 4A: Visium HD Normalization</span></a>
+    <a class="dropdown-item" href="../day2/day2-2b_img_qc.html">
+ <span class="dropdown-text">Exercise 2B: Xenium QC</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../day2/day2-1b_normalization_xenium.html">
- <span class="dropdown-text">Exercise 4B: Xenium Normalization</span></a>
+    <a class="dropdown-item" href="../day2/day2-3a_normalization_visium_segmented.html">
+ <span class="dropdown-text">Exercise 3A: Visium HD Normalization</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../day2/day2-2_feature_dimred.html">
- <span class="dropdown-text">Exercise 5: Feature Selection and Dimensionality Reduction</span></a>
+    <a class="dropdown-item" href="../day2/day2-3b_normalization_xenium.html">
+ <span class="dropdown-text">Exercise 3B: Xenium Normalization</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../day2/day2-3_clustering_find_markers.html">
- <span class="dropdown-text">Exercise 6: Clustering and Domains</span></a>
+    <a class="dropdown-item" href="../day2/day2-4_feature_dimred.html">
+ <span class="dropdown-text">Exercise 4: Feature Selection and Dimensionality Reduction</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../day2/day2-4_annotation.html">
+    <a class="dropdown-item" href="../day2/day2-5_clustering_find_markers.html">
+ <span class="dropdown-text">Exercise 5: Clustering and Domains</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../day2/day2-6_annotation.html">
  <span class="dropdown-text">Exercise 7: Deconvolution &amp; decontamination</span></a>
   </li>  
     </ul>
@@ -240,10 +244,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning objectives</a></li>
   <li><a href="#biology-of-the-tissue" id="toc-biology-of-the-tissue" class="nav-link" data-scroll-target="#biology-of-the-tissue">Biology of the tissue</a></li>
   <li><a href="#dataset-loading" id="toc-dataset-loading" class="nav-link" data-scroll-target="#dataset-loading">Dataset loading</a></li>
-  <li><a href="#download-the-flex-dataset" id="toc-download-the-flex-dataset" class="nav-link" data-scroll-target="#download-the-flex-dataset">Download the FLEX dataset</a></li>
-  <li><a href="#load-the-p2crc-sample" id="toc-load-the-p2crc-sample" class="nav-link" data-scroll-target="#load-the-p2crc-sample">Load the P2CRC sample</a></li>
+  <li><a href="#download-and-load-the-flex-dataset" id="toc-download-and-load-the-flex-dataset" class="nav-link" data-scroll-target="#download-and-load-the-flex-dataset">Download and load the FLEX dataset</a></li>
   <li><a href="#load-the-annotation" id="toc-load-the-annotation" class="nav-link" data-scroll-target="#load-the-annotation">Load the annotation</a></li>
-  <li><a href="#perform-the-anotation-with-singler" id="toc-perform-the-anotation-with-singler" class="nav-link" data-scroll-target="#perform-the-anotation-with-singler">Perform the anotation with <code>SingleR</code></a></li>
+  <li><a href="#perform-the-annotation-with-singler" id="toc-perform-the-annotation-with-singler" class="nav-link" data-scroll-target="#perform-the-annotation-with-singler">Perform the annotation with <code>SingleR</code></a></li>
   <li><a href="#save-the-objects" id="toc-save-the-objects" class="nav-link" data-scroll-target="#save-the-objects">Save the objects</a></li>
   </ul></nav>
     </div>
@@ -265,8 +268,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 </header><!--
 NOTE: this was moved from day2 (day2-4_annotation.qmd) to day1 now, as it is nice to know the cell type before QC steps
-
-TO DO: add this file to the "day 1" menu of _quarto.yml (done in the provided _quarto.yml)
 --><div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://bioconductor.org/packages/scater/">scater</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LTLA/scuttle">scuttle</a></span><span class="op">)</span></span>
@@ -281,13 +282,9 @@ TO DO: add this file to the "day 1" menu of _quarto.yml (done in the provided _q
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://sjmgarnier.github.io/viridis/">viridis</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">RColorBrewer</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">pheatmap</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://pachterlab.github.io/alabaster.sfe/">alabaster.sfe</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://bioconductor.org/packages/HDF5Array">HDF5Array</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://pachterlab.github.io/alabaster.sfe/">alabaster.sfe</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <section id="learning-objectives" class="level2"><h2 class="anchored" data-anchor-id="learning-objectives">Learning objectives</h2>
-<!--
-##!!! NEW: learning objectives (absent in the former day2-4 file)
--->
 <p>By the end of this exercise, you will be able to:</p>
 <ul>
 <li>Prepare an annotated scRNA-seq reference dataset.</li>
@@ -296,15 +293,44 @@ TO DO: add this file to the "day 1" menu of _quarto.yml (done in the provided _q
 <li>Recognize the main tissue structures expected in the colorectal cancer sample.</li>
 </ul></section><section id="biology-of-the-tissue" class="level2"><h2 class="anchored" data-anchor-id="biology-of-the-tissue">Biology of the tissue</h2>
 <p>Open the article related to the dataset: <a href="https://www.nature.com/articles/s41588-025-02193-3">Oliveira et al.&nbsp;2025</a> and look for information on the sampled tissue. You can help yourself from information from the web (Wikipedia, other articles , etc)</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 1
+</div>
+</div>
+<div class="callout-body-container callout-body">
 <p>Which cell types are expected to be present in a normal healthy tissue of this type?</p>
 <p>Did you recognize some of these structures in the plots from the previous practicals or on the H&amp;E image?</p>
-<!--
-- Normal colon mucosa organized with crypts/villi, with epithelial cells more or less differentiated lining it, lamina propria, muscularis mucosae
-- Tumor cells expected in addition: how is their distribution supposed to be like? (if predicatble)
-- Infiltrating immune cells
-- blood vessels, connective tissue
--->
-<p><em>Section to be written.</em></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The sampled tissue is from the colon mucosa and should be organized as an <a href="https://en.wikipedia.org/wiki/Intestinal_villus">intestinal mucosa</a> in 3 layers:</p>
+<ul>
+<li>The epithelium made of crypts/villi at the interface with the gut lum, where most digestive, absorptive and secretory processes occur</li>
+<li>The lamina propria, a layer of connective tissue</li>
+<li>The muscularis mucosae, a thin layer of smooth muscle.</li>
+</ul>
+<p>The expected cell types are thus quite diverse: epithelial cells at the surface of the crypts, immune cells, fibroblasts and endothelial cells (blood vessel) in the lamina propria, smooth muscle cells at the border with submucosa.</p>
+<p>In addition we are looking at colorectal cancer tissue so tumor cells are expected (if we did not miss them in the region of interest).</p>
+<p>In the previous practicals, from the H&amp;E image and the PIGR expression plots we could already guess the structures of the villi.</p>
+</div>
+</div>
+</div>
 </section><section id="dataset-loading" class="level2"><h2 class="anchored" data-anchor-id="dataset-loading">Dataset loading</h2>
 <p>We will start by loading the segmented Visium HD dataset stored in the <code>SpatialFeatureExperiment</code> object generated in <code>Exercise 1C</code>.</p>
 <div class="cell">
@@ -341,14 +367,15 @@ sample01: </code></pre>
 <span><span class="co"># The image is already saved in the 1c object and not needed for 1d analyses.</span></span>
 <span><span class="va">sfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/imgData-methods.html">rmvImg</a></span><span class="op">(</span><span class="va">sfe</span>, sample_id <span class="op">=</span> <span class="st">"sample01"</span>, image_id <span class="op">=</span> <span class="st">"lowres"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>To transfer cell-type labels to out Visium HD dataset, we will use a <a href="https://www.10xgenomics.com/platforms/visium/product-family/dataset-human-crc">matching scRNA-seq dataset</a> generated by the 10X team for the same article. See the record on <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE280311">GEO</a>.</p>
+<!-- TO DO: is this necessary? -->
+<p>To transfer cell-type labels to our Visium HD dataset, we will use a <a href="https://www.10xgenomics.com/platforms/visium/product-family/dataset-human-crc">matching scRNA-seq dataset</a> generated by the 10X team for the same article. See the record on <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE280311">GEO</a>.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Exercise 1
+<span class="screen-reader-only">Important</span>Exercise 2
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -359,7 +386,7 @@ sample01: </code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -368,17 +395,19 @@ sample01: </code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>This scRNA-seq was generated with the 10X FLEX technology, which is probe-based and allows to work with FFPE tissue blocks.</p>
-<p>Sample barcodes, sequenced together with the probe sequences allow to pool multiple samples together and then demultiplex them. Here 2 pools of 2 samples (P2CRC/P4CRC, P3NAT/P5NAT) and 1 pool of 4 samples (P1CRC/P3CRC/P5CRC/P2NAT) were created, so 8 samples in total, and each pool was sequenced on multiple 10X Chromium lanes.</p>
+<p>Sample barcodes (sequenced with the probe sequences on read 2, or with the cell barcode and UMI on read 1) allow to demultiplex samples pooled together.</p>
+<p>Here 2 pools of 2 samples (P2CRC/P4CRC, P3NAT/P5NAT) and 1 pool of 4 samples (P1CRC/P3CRC/P5CRC/P2NAT) were created, so 8 samples in total, and each pool was sequenced on multiple 10X Chromium channels.</p>
 </div>
 </div>
 </div>
-</section><section id="download-the-flex-dataset" class="level2"><h2 class="anchored" data-anchor-id="download-the-flex-dataset">Download the FLEX dataset</h2>
-<p>This should have already been done in the <code>Data for the course</code> section of the first practical <code>day1-1a_SpatialExperiment.qmd</code>. The pre-processed data files for the P2CRC sample, matching our Visium HD and Xenium dataset, were obtained from GEO. As the cell metadata were not included, we retrieved them from Github: https://github.com/10XGenomics/HumanColonCancer_VisiumHD/tree/main</p>
-</section><section id="load-the-p2crc-sample" class="level2"><h2 class="anchored" data-anchor-id="load-the-p2crc-sample">Load the P2CRC sample</h2>
-<p>The sample was sequenced on 4 10X channels. For simplicity here, we only load a fraction of the cells, obtained from one 10X channel. The output of the Cell Ranger pipeline is available in the <code>.h5</code> format: https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/outputs-h5-matrices</p>
+</section><section id="download-and-load-the-flex-dataset" class="level2"><h2 class="anchored" data-anchor-id="download-and-load-the-flex-dataset">Download and load the FLEX dataset</h2>
+<p>This should have already been done in the first practical <code>day1-1a_SpatialExperiment.qmd</code>.</p>
+<p>The pre-processed data files for the demultiplexed P2CRC sample were obtained from GEO. The output of the Cell Ranger pipeline is available in the <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/outputs-h5-matrices"><code>.h5</code> format</a>.</p>
+<p>The cell metadata were not included in the GEO record, so we retrieved them from Github: https://github.com/10XGenomics/HumanColonCancer_VisiumHD/tree/main</p>
+<p>For simplicity here, we only load a fraction of the cells, obtained from one 10X channel.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html">list.files</a></span><span class="op">(</span><span class="st">"data/FLEX/"</span>, pattern <span class="op">=</span> <span class="st">"P2CRC"</span><span class="op">)</span></span>
 <span></span>
@@ -398,7 +427,7 @@ sample01: </code></pre>
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Exercise 2
+<span class="screen-reader-only">Important</span>Exercise 3
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -410,7 +439,7 @@ sample01: </code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -419,7 +448,7 @@ sample01: </code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>We loaded here 10,397 cells from one 10X channel run of the P2CRC sample (multiplexed with another channel).</p>
 <p>The FLEX technology is probe-based so it doesn’t cover the full transcriptome, mostly the protein-coding genes are targeted.</p>
@@ -455,18 +484,23 @@ sample01: </code></pre>
 <span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>Sample <span class="op">=</span> <span class="fu"><a href="https://stringr.tidyverse.org/reference/str_extract.html">str_extract</a></span><span class="op">(</span><span class="va">Barcode</span>, pattern <span class="op">=</span> <span class="st">"(\\d)$"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">Patient</span> <span class="op">==</span> <span class="st">"P2CRC"</span> <span class="op">&amp;</span> <span class="va">QCFilter</span> <span class="op">==</span> <span class="st">"Keep"</span> <span class="op">&amp;</span> <span class="va">Sample</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="va">cell_metadata</span><span class="op">$</span><span class="va">Barcode</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html">dim</a></span><span class="op">(</span><span class="va">cell_metadata</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 8988    9</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="va">cell_metadata</span><span class="op">$</span><span class="va">Barcode</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 FALSE  TRUE 
  1409  8988 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ref.sce</span> <span class="op">&lt;-</span> <span class="va">ref.sce</span><span class="op">[</span>, <span class="va">cell_metadata</span><span class="op">$</span><span class="va">Barcode</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span>, <span class="va">cell_metadata</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ref.sce</span> <span class="op">&lt;-</span> <span class="va">ref.sce</span><span class="op">[</span>, <span class="va">cell_metadata</span><span class="op">$</span><span class="va">Barcode</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">DataFrame</span><span class="op">(</span><span class="va">cell_metadata</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="op">-</span><span class="va">Barcode</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## Explore the annotated object</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html">data</a></span><span class="op">(</span><span class="st">"ditto_colors"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/ggsce.html">ggcells</a></span><span class="op">(</span><span class="va">ref.sce</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">UMAP1</span>, y<span class="op">=</span><span class="va">UMAP2</span>, color<span class="op">=</span><span class="va">Level1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/ggsce.html">ggcells</a></span><span class="op">(</span><span class="va">ref.sce</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">UMAP1</span>, y<span class="op">=</span><span class="va">UMAP2</span>, color <span class="op">=</span> <span class="va">Level1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">ditto_colors</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_bw</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -476,7 +510,7 @@ FALSE  TRUE
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/ggsce.html">ggcells</a></span><span class="op">(</span><span class="va">ref.sce</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">UMAP1</span>, y<span class="op">=</span><span class="va">UMAP2</span>, color<span class="op">=</span><span class="va">Level2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/ggsce.html">ggcells</a></span><span class="op">(</span><span class="va">ref.sce</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">UMAP1</span>, y<span class="op">=</span><span class="va">UMAP2</span>, color <span class="op">=</span> <span class="va">Level2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">ditto_colors</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_bw</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -486,85 +520,8 @@ FALSE  TRUE
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## Log-normalization of the reference dataset</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## Normalization of the reference dataset</span></span>
 <span><span class="va">ref.sce</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scuttle/man/logNormCounts.html">logNormCounts</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Exercise 3
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>What do you observe?</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The cell types match the expectations. It includes tumor cells, stromal cells and immune cells.</p>
-<p>A few cells in the dataset could be misannotated, although this might be an impression induced by the distortion typical of dimensionality reductions like UMAP, and of the over-plotting.</p>
-</div>
-</div>
-</div>
-</section><section id="perform-the-anotation-with-singler" class="level2"><h2 class="anchored" data-anchor-id="perform-the-anotation-with-singler">Perform the anotation with <code>SingleR</code>
-</h2>
-<p>To annotate each cell, we use the <code><a href="https://rdrr.io/pkg/SingleR/man/SingleR.html">SingleR()</a></code> method, which uses a correlation-based approach comparing cells from the Visium HD dataset to reference cells from the FLEX dataset with known cell-type annotation.</p>
-<p>At this stage, our Visium HD object is not normalized yet. This is not a problem since <code>SingleR</code> computes Spearman (rank-based) correlations within each cell, and these ranks are the same for raw counts and log-normalized counts. We thus use the raw counts of the test dataset (<code>assay.type.test = "counts"</code>), see <code><a href="https://rdrr.io/pkg/SingleR/man/classifySingleR.html">?SingleR::classifySingleR</a></code>.</p>
-<p>We will use below the highest-level annotation available. A pseudo-bulk aggregation step before the comparison speeds up the annotation. We also disable the fine-tuning steps for faster computation:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span><span class="op">$</span><span class="va">Level1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-              B cells           Endothelial            Fibroblast 
-                  990                   309                  1058 
-Intestinal Epithelial               Myeloid              Neuronal 
-                  252                  1120                    32 
-        Smooth Muscle               T cells                 Tumor 
-                  297                  1250                  3680 </code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Predict cell-type using SingleR</span></span>
-<span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleR/man/SingleR.html">SingleR</a></span><span class="op">(</span>test <span class="op">=</span> <span class="va">sfe</span>,</span>
-<span>                ref <span class="op">=</span> <span class="va">ref.sce</span>,</span>
-<span>                labels <span class="op">=</span> <span class="va">ref.sce</span><span class="op">$</span><span class="va">Level1</span>,</span>
-<span>                assay.type.test <span class="op">=</span> <span class="st">"counts"</span>,</span>
-<span>                aggr.ref <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>                fine.tune <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                hint.sce<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span> <span class="op">&lt;-</span> <span class="va">pred</span><span class="op">$</span><span class="va">pruned.labels</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-              B cells           Endothelial            Fibroblast 
-                 3728                  2616                  8588 
-Intestinal Epithelial               Myeloid              Neuronal 
-                 5249                  2538                    64 
-        Smooth Muscle               T cells                 Tumor 
-                  977                  1030                 10084 </code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># visualize the predictions on the tissue slide.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>,</span>
-<span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
-<span>                   features <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output-display">
-<div>
-<figure class="figure"><p><img src="day1-1d_annotation_files/figure-html/day1-1d-annotation-3-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -576,11 +533,7 @@ Intestinal Epithelial               Myeloid              Neuronal
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>What do you think about this annotation?</p>
-<p>How do the proportions of different cell types compare to the annotated scRNA-seq dataset?</p>
-<p>Do you identify the expected biological structures?</p>
-<p>Could the annotation be useful for the QC step? How?</p>
-<p>BONUS: Try annotating the dataset with the higher-resolution cell-types labels in <code>ref.sce$Level2</code></p>
+<p>What do you observe?</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -595,9 +548,89 @@ Intestinal Epithelial               Myeloid              Neuronal
 </div>
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<p>Some cells were likely filtered out at the QC steps, they are not in the annotation data frame.</p>
+<p>The cell types match the expectations. They include immune cells (B, T, and myeloid cells), epithelial cells, fibroblasts, smooth muscle cells, endothelial cells, tumor cells. A few neuronal cells might come sectioned nerves?</p>
+<p>It is a bit difficult to judge from the UMAP plots (which is distorting the distances between cells and where many cells overlap), but it seems that a few cells in the dataset could be misannotated. For example a few cells are annotated as “Myeloid” in the cluster of “Tumor” cells, and some “Endothelial” and “Tumor” cells are in the cluster of “T cells”. A proper reanalysis of the reference dataset might be a good idea, but it’s out of the scope of this course… But the SIB offers a dedicated <a href="https://sib-swiss.github.io/single-cell-r-training/">Single Cell Transcriptomics course</a> ;-)</p>
+</div>
+</div>
+</div>
+</section><section id="perform-the-annotation-with-singler" class="level2"><h2 class="anchored" data-anchor-id="perform-the-annotation-with-singler">Perform the annotation with <code>SingleR</code>
+</h2>
+<p>To annotate each cell, we use the <code><a href="https://rdrr.io/pkg/SingleR/man/SingleR.html">SingleR()</a></code> method, which uses a correlation-based approach comparing cells to annotate (from the Visium HD dataset) to reference cells with known cell-type annotation (from the FLEX dataset).</p>
+<p>At this stage, our Visium HD object is not normalized yet. This is not a problem since <code>SingleR</code> computes Spearman (rank-based) correlations within each cell, and these ranks are the same for raw counts and log-normalized counts. We can thus use the <code>assay.type.test = "counts"</code> argument, see <code><a href="https://rdrr.io/pkg/SingleR/man/classifySingleR.html">?SingleR::classifySingleR</a></code>.</p>
+<p>We will use the high-level annotation (<code>Level1</code>). The option <code>aggr.ref = TRUE</code> performs pseudo-bulk aggregation of the reference cells within each label to speed up the comparisons. The option <code>fine.tune = FALSE</code> disables the fine-tuning steps for faster computation:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span><span class="op">$</span><span class="va">Level1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+              B cells           Endothelial            Fibroblast 
+                  990                   309                  1058 
+Intestinal Epithelial               Myeloid              Neuronal 
+                  252                  1120                    32 
+        Smooth Muscle               T cells                 Tumor 
+                  297                  1250                  3680 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Predict cell-type using SingleR</span></span>
+<span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleR/man/SingleR.html">SingleR</a></span><span class="op">(</span>test <span class="op">=</span> <span class="va">sfe</span>,</span>
+<span>                ref <span class="op">=</span> <span class="va">ref.sce</span>,</span>
+<span>                labels <span class="op">=</span> <span class="va">ref.sce</span><span class="op">$</span><span class="va">Level1</span>,</span>
+<span>                assay.type.test <span class="op">=</span> <span class="st">"counts"</span>,</span>
+<span>                aggr.ref <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                fine.tune <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                hint.sce <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span> <span class="op">&lt;-</span> <span class="va">pred</span><span class="op">$</span><span class="va">pruned.labels</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+              B cells           Endothelial            Fibroblast 
+                 3713                  2722                  8520 
+Intestinal Epithelial               Myeloid              Neuronal 
+                 5286                  2599                    44 
+        Smooth Muscle               T cells                 Tumor 
+                  852                  1046                 10092 </code></pre>
+</div>
+</div>
+<p>Visualize the predictions on the tissue slide:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotSpatialFeature</span>(sfe,</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">colGeometryName =</span> <span class="st">"cellSeg"</span>,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">features =</span> ___)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 5
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><p>What do you think about this annotation?</p></li>
+<li><p>How do the proportions of different cell types compare to the annotated scRNA-seq dataset?</p></li>
+<li><p>Do you identify the expected biological structures?</p></li>
+<li><p>Could the annotation be useful for the QC step? How?</p></li>
+<li><p>BONUS: annotate the dataset with the higher-resolution cell-types labels in <code>ref.sce$Level2</code></p></li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <p>Let’s calculate the proportion of cells from each cell type:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">$</span><span class="va">Level1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">$</span><span class="va">Level1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
               B cells           Endothelial            Fibroblast 
@@ -607,60 +640,74 @@ Intestinal Epithelial               Myeloid              Neuronal
         Smooth Muscle               T cells                 Tumor 
           0.033044059           0.139074321           0.409434802 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
               B cells           Endothelial            Fibroblast 
-          0.106899123           0.075012904           0.246257957 
+          0.106469003           0.078052417           0.244308081 
 Intestinal Epithelial               Myeloid              Neuronal 
-          0.150513276           0.072776280           0.001835178 
+          0.151574239           0.074525434           0.001261685 
         Smooth Muscle               T cells                 Tumor 
-          0.028015140           0.029534897           0.289155245 </code></pre>
+          0.024430808           0.029993692           0.289384642 </code></pre>
 </div>
 </div>
-<p>We observe a relatively higher proportion of Endothelial cells, Fibroblast and Epithelial cells in the Visium HD. Maybe such cell-types are less easily captured by the droplet-based FLEX assay? In proportion the Myeloid, Smooth Muscle, T cells and Tumor cells are more abundant in the FLEX dataset.</p>
-<p>The annotation allows us to identify the different structures of the <a href="https://en.wikipedia.org/wiki/Intestinal_villus">intestine mucosa</a> very clearly, with the epithelial cells composing the intestinal villi, the smooth muscle layer, and the more scattered immune cells. In this colorectal cancer sample, the invading tumor is identified very clearly.</p>
-<p>The annotation can help interpreting the QC metrics, since some cell types are expected to have lower RNA content (see <code>Exercise 2A</code>). We can check that some too stringent QC filtering is not excluding entirely some cell types.</p>
+<p>We observe a relatively higher proportion of Endothelial cells, Fibroblast and Epithelial cells in the Visium HD. Maybe such cell-types are less easily captured by the droplet-based FLEX assay? On the other hand the Myeloid, Smooth Muscle, T cells and Tumor cells are more abundant in the FLEX dataset.</p>
+<p>Predictions on the tissue slide:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">#|eval: false</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>,</span>
+<span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
+<span>                   features <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day1-1d_annotation_files/figure-html/day1-1d-annotation-3c-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The annotation allows us to identify the different structures of the colon mucosa very clearly, with the epithelial cells lining the intestinal villi, the lamina propria rich in immune cells, the thin layer of smooth muscle cells, the endothelial cells from the blood vessels and the invading tumor.</p>
+<p>The annotation can help for QC, since different cell types are expected to have different properties (e.g., RNA content, see <code>Exercise 2A</code>). We can check that we’re not excluding entirely some cell types with too stringent QC thresholds.</p>
 <p>Annotation with the higher-resolution labels:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pred2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleR/man/SingleR.html">SingleR</a></span><span class="op">(</span>test <span class="op">=</span> <span class="va">sfe</span>,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pred2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleR/man/SingleR.html">SingleR</a></span><span class="op">(</span>test <span class="op">=</span> <span class="va">sfe</span>,</span>
 <span>                 ref <span class="op">=</span> <span class="va">ref.sce</span>,</span>
 <span>                 labels <span class="op">=</span> <span class="va">ref.sce</span><span class="op">$</span><span class="va">Level2</span>,</span>
 <span>                 assay.type.test <span class="op">=</span> <span class="st">"counts"</span>,</span>
 <span>                 aggr.ref <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                 fine.tune <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                 hint.sce<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span>                 hint.sce <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label_L2</span> <span class="op">&lt;-</span> <span class="va">pred2</span><span class="op">$</span><span class="va">pruned.labels</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label_L2</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label_L2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
                 Adipocyte                       CAF                CD4 T cell 
-                       62                      6994                       496 
+                       58                      7140                       567 
                CD8 T cell                     cDC I               Endothelial 
-                      206                        61                      1897 
+                      230                        64                      1639 
             Enteric Glial                Enterocyte                Epithelial 
-                       14                       391                       146 
+                       14                       383                       197 
                Fibroblast                    Goblet     Lymphatic Endothelial 
-                      110                      4592                       228 
+                      127                      4670                       226 
                Macrophage                      Mast                  Mature B 
-                     1826                        46                        33 
+                     1802                        46                        43 
                    mRegDC             Myofibroblast                Neutrophil 
-                       59                        69                       317 
+                       44                       688                       289 
                        NK                       pDC                 Pericytes 
-                      423                        55                       889 
+                      173                        51                       789 
                    Plasma  Proliferating Fibroblast   Proliferating Immune II 
-                     3459                       114                       135 
+                     3431                       112                       120 
 Proliferating Macrophages        SM Stress Response             Smooth Muscle 
-                       92                        23                         7 
+                      100                        35                         4 
                      Tuft                   Tumor I                  Tumor II 
-                        4                       217                      1099 
+                        4                       209                       841 
                 Tumor III                  Tumor IV                   Tumor V 
-                     9771                       172                        33 
+                     9750                       165                        60 
          Unknown III (SM)       Vascular Fibroblast                       vSM 
-                       44                         8                       782 </code></pre>
+                       41                         8                       754 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>,</span>
 <span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
 <span>                   features <span class="op">=</span> <span class="st">"SingleR_label_L2"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
@@ -679,15 +726,19 @@ Proliferating Macrophages        SM Stress Response             Smooth Muscle
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Exercise 5: Xenium (Bonus)
+<span class="screen-reader-only">Important</span>Exercise 6: Xenium (Bonus)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Perform the same annotation task on the Xenium dataset. How do the results compare? What could be a limitation here?</p>
+<p>Perform the same annotation task on the Xenium dataset.</p>
+<ul>
+<li>What could be a limitation here?</li>
+<li>How do the results compare to the VisiumHD slide?</li>
+</ul>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -696,14 +747,11 @@ Proliferating Macrophages        SM Stress Response             Smooth Muscle
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>One limitation of this Xenium dataset is the limited number of genes targeted by the probe panel. But some recent benchmarks seem to suggest that the classical scRNA-seq annotation methods (label-transfer methods) perform relatively well: https://link.springer.com/article/10.1186/s12859-025-06044-0</p>
+<p>One limitation of this Xenium dataset is the limited number of genes targeted by the probe panel. Some <a href="https://link.springer.com/article/10.1186/s12859-025-06044-0">benchmarks</a> seem to suggest that the classical scRNA-seq annotation methods (label-transfer methods) perform relatively well though.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sfe_xen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/alabaster.base/man/readObject.html">readObject</a></span><span class="op">(</span><span class="st">"results/day1/01.1b_sfe_xenium"</span><span class="op">)</span></span>
-<span><span class="co">## Keep only the real gene targets (no negative controls)</span></span>
-<span><span class="va">sfe_xen</span> <span class="op">&lt;-</span> <span class="va">sfe_xen</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">sfe_xen</span><span class="op">)</span><span class="op">$</span><span class="va">Type</span> <span class="op">==</span> <span class="st">"Gene Expression"</span>, <span class="op">]</span></span>
-<span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sfe_xen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/alabaster.base/man/readObject.html">readObject</a></span><span class="op">(</span><span class="st">"results/day1/01.1b_sfe_xenium"</span><span class="op">)</span></span>
 <span><span class="co">## The fix below was necessary due to some mismatched versions from the SparseArray package. This should be fixed in the latest Bioconductor release</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">sfe_xen</span>, <span class="st">"counts"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html">as</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">sfe_xen</span>, <span class="st">"counts"</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
 <span></span>
@@ -713,45 +761,41 @@ Proliferating Macrophages        SM Stress Response             Smooth Muscle
 <span>                    assay.type.test <span class="op">=</span> <span class="st">"counts"</span>,</span>
 <span>                    aggr.ref <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                    fine.tune <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                    hint.sce<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span>                    hint.sce <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span></span>
 <span><span class="va">sfe_xen</span><span class="op">$</span><span class="va">SingleR_label</span> <span class="op">&lt;-</span> <span class="va">pred_xen</span><span class="op">$</span><span class="va">pruned.labels</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="va">sfe_xen</span><span class="op">$</span><span class="va">SingleR_label</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
-<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">sfe_xen</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_xen</span>,</span>
 <span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
 <span>                   features <span class="op">=</span> <span class="st">"SingleR_label"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## Compare the proportion across data types</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="va">sfe_xen</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/table.html">table</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">sfe_xen</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
 </div>
 </section><section id="save-the-objects" class="level2"><h2 class="anchored" data-anchor-id="save-the-objects">Save the objects</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="st">"results/day1/01.1d_sfe_visium"</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="st">"results/day1/01.1d_sfe_visium"</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.exists</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unlink.html">unlink</a></span><span class="op">(</span><span class="va">out</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe</span>, <span class="va">out</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co">## Save the FLEX reference for later use in Day 2 (deconvolution)</span></span>
-<span><span class="va">ref_out</span> <span class="op">&lt;-</span> <span class="st">"results/day1/01.1d_ref_"</span></span>
+<span><span class="co">## Save the reference for later use in Day 2 (deconvolution)</span></span>
+<span><span class="va">ref_out</span> <span class="op">&lt;-</span> <span class="st">"results/day1/01.1d_ref"</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.exists</a></span><span class="op">(</span><span class="va">ref_out</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unlink.html">unlink</a></span><span class="op">(</span><span class="va">ref_out</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/HDF5Array/man/saveHDF5SummarizedExperiment.html">saveHDF5SummarizedExperiment</a></span><span class="op">(</span><span class="va">ref.sce</span>,</span>
-<span>  dir <span class="op">=</span> <span class="st">"results/day1"</span>, prefix <span class="op">=</span> <span class="st">"01.1d_ref_"</span>, replace <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  chunkdim <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="cn">NULL</span>, as.sparse <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">NA</span></span>
-<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="fu">alabaster.se</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">ref.sce</span>, <span class="va">ref_out</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Clear your environment:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/rm.html">rm</a></span><span class="op">(</span>list <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ls.html">ls</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/rm.html">rm</a></span><span class="op">(</span>list <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ls.html">ls</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/gc.html">gc</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">.rs.restartR</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p><strong>Next:</strong> In <a href="../day1/day1-2a_spotsweeper_qc_segmented.html">Exercise 2A</a>, we will cover sequencing-based QC, normalization, dimensionality reduction, clustering, and deconvolution.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -846,7 +890,7 @@ Important
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/sib-swiss\.github\.io\/intro-spatial-transcriptomics-training\/");
+        var filterRegex = new RegExp('/' + window.location.host + '/');
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

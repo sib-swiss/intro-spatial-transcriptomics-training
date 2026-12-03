@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<meta charset="utf-8">
-<meta name="generator" content="quarto-1.8.27">
+<meta charset="UTF-8">
+<meta name="generator" content="quarto-1.10.19">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>Exercise 1A: SpatialExperiment - VisiumHD binned – Spatial Transcriptomics</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -64,15 +69,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../assets/SIB_logo.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-416d0afab5eaf77b6e3abee7d4113ad9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-1981c2c22ee14895ba5a110b61766fab.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
@@ -157,10 +161,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="../day1/day1-2a_spotsweeper_qc_segmented.html">
  <span class="dropdown-text">Exercise 2A: Visium HD QC</span></a>
   </li>  
-        <li>
-    <a class="dropdown-item" href="../day1/day1-2b_img_qc.html">
- <span class="dropdown-text">Exercise 2B: Xenium QC</span></a>
-  </li>  
     </ul>
 </li>
   <li class="nav-item dropdown ">
@@ -169,23 +169,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-day-2">
 <li>
-    <a class="dropdown-item" href="../day2/day2-1a_normalization_visium_segmented.html">
- <span class="dropdown-text">Exercise 4A: Visium HD Normalization</span></a>
+    <a class="dropdown-item" href="../day2/day2-2b_img_qc.html">
+ <span class="dropdown-text">Exercise 2B: Xenium QC</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../day2/day2-1b_normalization_xenium.html">
- <span class="dropdown-text">Exercise 4B: Xenium Normalization</span></a>
+    <a class="dropdown-item" href="../day2/day2-3a_normalization_visium_segmented.html">
+ <span class="dropdown-text">Exercise 3A: Visium HD Normalization</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../day2/day2-2_feature_dimred.html">
- <span class="dropdown-text">Exercise 5: Feature Selection and Dimensionality Reduction</span></a>
+    <a class="dropdown-item" href="../day2/day2-3b_normalization_xenium.html">
+ <span class="dropdown-text">Exercise 3B: Xenium Normalization</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../day2/day2-3_clustering_find_markers.html">
- <span class="dropdown-text">Exercise 6: Clustering and Domains</span></a>
+    <a class="dropdown-item" href="../day2/day2-4_feature_dimred.html">
+ <span class="dropdown-text">Exercise 4: Feature Selection and Dimensionality Reduction</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../day2/day2-4_annotation.html">
+    <a class="dropdown-item" href="../day2/day2-5_clustering_find_markers.html">
+ <span class="dropdown-text">Exercise 5: Clustering and Domains</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../day2/day2-6_annotation.html">
  <span class="dropdown-text">Exercise 7: Deconvolution &amp; decontamination</span></a>
   </li>  
     </ul>
@@ -285,7 +289,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- TO DO: check here and in other qmd which packages are required -->
 </section><section id="data-for-the-course" class="level2"><h2 class="anchored" data-anchor-id="data-for-the-course">Data for the course</h2>
 <p>We will work on a human colorectal cancer study by <a href="https://www.nature.com/articles/s41588-025-02193-3">Oliveira <em>et al</em></a>. The dataset contains normal adjacent tissue (NAT) and colorectal carcinoma (CRC) from 5 patients. We will focus on data from a patient called “P2”, available from the <a href="https://www.10xgenomics.com/datasets/visium-hd-cytassist-gene-expression-libraries-of-human-crc">10X website</a>.</p>
-<p>For this sample, the study provides Visium HD data at 2, 8, and 16 um resolution and the per-cell output after cell segmentation. Matching Xenium data generated from serial sections of the same sample is also available and can be used for cross-platform comparisons.</p>
+<p>For this sample, the study provides Visium HD data at 2, 8, and 16 um resolution and the per-cell output after cell segmentation.</p>
 <p>In this exercise we will work with <strong>Visium HD</strong> data and focus on the “binned output” available as an output of the Space Ranger pipeline (version 3.0). The full output is very large, so for practical reasons we use a region of interest, selected to include an interesting part of the tissue, because it contains gland-like epithelial structures together with stromal or lower-density areas:</p>
 <!--
 ##!!! TO DO (notes + participant feedback): is subsetting really needed? Options to evaluate before the course:
@@ -311,7 +315,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 49000 58000  7500 16000 </code></pre>
 </div>
 </div>
-<p><em>Note</em>: In <code>Exercise 1B</code> we focus on the matching Xenium dataset from a serial section of the same P2CRC sample, subsetted to an approximately matching region of interest.</p>
+<p><em>Note</em>: In <code>Exercise 1B</code> we focus on the matching Xenium dataset from a serial section of the same P2CRC sample, subsetted to an approximately matching region of interest. This will allow us to make comparisons across platforms.</p>
 <p>Download P2 Visium HD data:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>timeout <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span> <span class="co"># Increase if download takes too long</span></span>
@@ -369,7 +373,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>[1] TRUE</code></pre>
 </div>
 </div>
-<p>We will first import the 16 um binned Visium HD output into a <code>SpatialExperiment</code> object:</p>
+<p>We will first import the 16 um binned Visium HD output into a <code>SpatialExperiment</code> object using the <code><a href="https://rdrr.io/pkg/VisiumIO/man/TENxVisiumHD-class.html">TENxVisiumHD()</a></code> function from the <code>VisiumIO</code> package:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Import data into a SpatialExperiment object</span></span>
 <span><span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/VisiumIO/man/TENxVisiumHD-class.html">TENxVisiumHD</a></span><span class="op">(</span></span>
@@ -513,7 +517,7 @@ imgData names(4): sample_id image_id data scaleFactor</code></pre>
 <ul>
 <li>What kind of data is stored in each slot?</li>
 <li>How many bins and genes are retained in the subsetted <code>spe</code> object?</li>
-<li>Are the bins within the tissue area? Why? (see the tissue detection algorithm description: https://www.10xgenomics.com/support/software/space-ranger/3.0/algorithms-overview/image-processing#tissue-detection)</li>
+<li>Are the bins within the tissue area? Why? (see the <a href="https://www.10xgenomics.com/support/software/space-ranger/3.0/algorithms-overview/image-processing#tissue-detection">tissue detection algorithm description</a>)</li>
 <li>Bonus: what class is used to store the UMI count matrix? What is special about it?</li>
 </ul>
 </div>
@@ -725,7 +729,7 @@ s_016um_00116_00279-1           56989.11          15791.601</code></pre>
 </div>
 </div>
 </div>
-<p>Produce the same plot without the H&amp;E background (fill-in the blanks <code>___</code> in the skeleton).</p>
+<p>Produce the same plot without the H&amp;E background (<strong>fill-in the blanks <code>___</code> in the skeleton before opening the answer</strong>).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>?plotVisium</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plotVisium</span>(spe,</span>
@@ -779,7 +783,7 @@ s_016um_00116_00279-1           56989.11          15791.601</code></pre>
 </div>
 <div class="callout-body-container callout-body">
 <p>Check the usage of <code>plotVisium</code> with <code><a href="https://rdrr.io/pkg/ggspavis/man/plotVisium.html">?plotVisium</a></code>. Create a plot that zooms into the selected region and colors the bins according to column <code>array_row</code>.</p>
-<p>In which slot is <code>array_row</code> stored, and what does it represent? Fill-in the blanks <code>___</code> in the skeleton before opening the answer.</p>
+<p>In which slot is <code>array_row</code> stored, and what does it represent? <strong>Fill-in the blanks <code>___</code> in the skeleton before opening the answer</strong>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotVisium</span>(</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  spe,</span>
@@ -855,13 +859,16 @@ s_016um_00116_00279-1           56989.11          15791.601</code></pre>
     1 
 22419 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">## let's assume that the spots not overlapping the tissue will not collect many UMI counts</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span>, prob<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.02</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can safely assume that the spots not overlapping the tissue will not collect many UMI counts, so we can flag these spots by looking at the most extreme spots in terms of UMI counts.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span>, prob<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.02</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   1%    2%    5% 
  32.0  50.0 229.9 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">spe</span><span class="op">$</span><span class="va">overlap_tissue</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">50</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># 2% of the spots show less than 50 counts, let's flag these</span></span>
+<span><span class="va">spe</span><span class="op">$</span><span class="va">overlap_tissue</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">50</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">overlap_tissue</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
@@ -877,7 +884,7 @@ FALSE  TRUE
 <span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
-<figure class="figure"><p><img src="day1-1a_SpatialExperiment_files/figure-html/day1-1a-SpatialExperiment-20-1.png" class="img-fluid figure-img" width="672"></p>
+<figure class="figure"><p><img src="day1-1a_SpatialExperiment_files/figure-html/day1-1a-SpatialExperiment-20b-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -888,12 +895,12 @@ FALSE  TRUE
 <span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
-<figure class="figure"><p><img src="day1-1a_SpatialExperiment_files/figure-html/day1-1a-SpatialExperiment-20-2.png" class="img-fluid figure-img" width="672"></p>
+<figure class="figure"><p><img src="day1-1a_SpatialExperiment_files/figure-html/day1-1a-SpatialExperiment-20b-2.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Thresholding on the library size thus seems to flag a few “empty” bins not overlapping cells. Let’s keep that in mind for the Exercise 2 where we perform QC filtering.</p>
+<p>Thresholding on the library size seems to appropriately flag “empty” spots not overlapping cells. Let’s keep in mind that this might not be the only reason for having low UMI counts (see Exercise 2 where we perform QC filtering).</p>
 </div>
 </div>
 </div>
@@ -1051,7 +1058,7 @@ Important
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/sib-swiss\.github\.io\/intro-spatial-transcriptomics-training\/");
+        var filterRegex = new RegExp('/' + window.location.host + '/');
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
