@@ -1,5 +1,5 @@
 ---
-title: "Exercise 5: Feature Selection and Dimensionality Reduction"
+title: "Exercise 4: Feature Selection and Dimensionality Reduction"
 format: html
 editor: source
 editor_options: 
@@ -51,7 +51,7 @@ We will start by loading the normalized Visium HD dataset stored in the `Spatial
 
 ```{r day2-2-feature-dimred-2}
 # Reload the SpatialFeatureExperiment object if not in the R session already
-sfe <- readObject("results/day2/02.1_sfe/")
+sfe <- readObject("results/day2/02.3_sfe/")
 sfe
 ```
 

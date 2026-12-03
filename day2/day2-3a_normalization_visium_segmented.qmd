@@ -1,5 +1,5 @@
 ---
-title: "Exercise 4A: Visium HD Normalization"
+title: "Exercise 3A: Visium HD Normalization"
 format: html
 editor: source
 editor_options:
@@ -61,7 +61,7 @@ sizeFactors(sfe) |> summary()
 ```
 
 ::: callout-important
-## Exercise 1
+### Exercise 1
 
 Which assay was added to the Visium HD object? 
 
@@ -69,7 +69,7 @@ What are the size factors and what do they reflect?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 ```{r day2-1a-normalization-visium-segmented-4}
 assayNames(sfe)
@@ -87,7 +87,7 @@ plotSpatialFeature(sfe, colGeometryName = "cellSeg", features = "sizeFactor")
 ```
 
 ::: callout-important
-## Exercise 2
+### Exercise 2
 
 Do size factors show a spatial pattern across the tissue region? What biological or technical effects could explain this?
 
@@ -95,7 +95,7 @@ Compare the size factors across the cell types annotated in `Exercise 1D`. What 
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 ```{r day2-1a-normalization-visium-segmented-5b}
 data("ditto_colors")
@@ -137,13 +137,13 @@ visium_scaled[, 1:5]
 <!-- TO DO: Is this really useful? Why not compare heatmaps of selected, with the argument asking to scale by row or not? -->
 
 ::: callout-important
-## Exercise 3
+### Exercise 3
 
 What does a positive scaled value mean for a gene in one cell? Why should scaling be applied after normalization rather than directly to raw counts?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 A positive scaled value means that the cell has expression above the average for that gene, relative to the variation of that gene across the dataset. Scaling should be applied after normalization because raw counts are not normally distributed and also reflect the effect of sequencing depth and cell area.
 :::
@@ -161,13 +161,13 @@ For this course, we keep the required workflow simple and use `logNormCounts()`.
 :::
 
 ::: callout-important
-## Exercise 4
+### Exercise 4
 
 Go back to the plot of size factors on the slide. Would you expect a spatially-aware normalization method to be helful? Why or why not?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 Not necessarily. We do not observe large region-wide trend to normalize for, but rather differences in size factors associated with tissue structure and the distribution of cell types. Visualizing size factors on a log scales, we identify areas of lower signal, maybe indicating lower transcript capture rate, or tissue damage: 
 
@@ -190,7 +190,7 @@ HumanDLPFC = SpaNorm(HumanDLPFC, BPPARAM = MulticoreParam(workers = 4))
 ### Bonus: running SpaNorm
 
 ::: callout-important
-## Bonus exercise
+### Bonus exercise
 Run `SpaNorm` on the Visium HD object (see the [package vignette](https://bioconductor.org/packages/SpaNorm)) and compare the normalized expression of `PIGR` with the library-size normalized values and with non-normalized values (`log1p` of the counts). Focus on the complex villi structures.
 
 - What does the `logcounts` assay contain after running `SpaNorm`?
@@ -199,7 +199,7 @@ Run `SpaNorm` on the Visium HD object (see the [package vignette](https://biocon
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 ```{r day2-1a-normalization-visium-segmented-7b}
 #| eval: false

@@ -1,5 +1,5 @@
 ---
-title: "Exercise 6: Clustering and Domains"
+title: "Exercise 5: Clustering and Domains"
 format: html
 editor: source
 editor_options: 

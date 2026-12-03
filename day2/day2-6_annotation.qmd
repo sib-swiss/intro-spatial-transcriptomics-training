@@ -1,6 +1,5 @@
 ---
-##!!! CHANGED: title (was "Exercise 7: Annotation"). SingleR annotation moved to day 1 (day1/day1-1d_annotation.qmd)
-title: "Exercise 7: Deconvolution and decontamination"
+title: "Exercise 6: Deconvolution and decontamination"
 format: html
 editor: source
 editor_options:
