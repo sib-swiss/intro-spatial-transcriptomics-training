@@ -160,9 +160,9 @@ How would you define the spatial expression patterns of these genes in compariso
 #### Answer
 Some of the HVGs show clear spatial patterns, but not all. Some are sinply variable across cells, but this is uniform across the slide.
 
-####
+:::
 
-#### Bonus: SVG detection with nnSVG
+### Bonus: SVG detection with nnSVG
 
 `nnSVG` detects SVGs by modeling spatial gene expression using Gaussian processes, capturing smooth gradients or spatial trends. 
 
@@ -209,11 +209,12 @@ plotExpression(sfe, features = res_nnSVG$Symbol, x = "SingleR_label", colour_by 
 ```
 :::
 
-#### Bonus: SVG detection with Moran's I
+### Bonus: SVG detection with Moran's I
+
+A faster, simpler alternative is to compute the Moran's I spatial autocorrelation statistic for each gene, as implemented in the `Voyager` package. 
+It requires to compute first a spatial neighborhood graph.
 
 (This will be developped more in day 3)
-
-A faster, simpler alternative is to compute the Moran's I spatial autocorrelation statistic for each gene, as implemented in the `Voyager` package. It requires a spatial neighborhood graph.
 
 ```{r day2-2-svg-moran-1}
 #| eval: false
@@ -221,21 +222,18 @@ A faster, simpler alternative is to compute the Moran's I spatial autocorrelatio
 colGraph(sfe, "knn") <- findSpatialNeighbors(sfe, method = "knearneigh", k = 5)
 
 # Moran's I for all HVGs
-sfe <- runMoransI(sfe, features = rownames(sfe)[rowData(sfe)$hvg], colGraphName = "knn")
+sfe <- runMoransI(sfe, features = random_HVG, colGraphName = "knn")
 
 # Results are stored in rowData
-moran_col <- grep("^moran", colnames(rowData(sfe)), value = TRUE)
-moran_col
-res_moran <- rowData(sfe)[rowData(sfe)$hvg, moran_col, drop = FALSE]
-head(res_moran[order(res_moran[, 1], decreasing = TRUE), , drop = FALSE], 10)
+res_moran <- rowData(sfe)[random_HVG, "moran_sample01", drop = FALSE]
+res_moran[order(res_moran[, 1], decreasing = TRUE), , drop = FALSE]
 
 ## Compare with nnSVG on the 20 genes tested above
-plot(rowData(sfe)[rownames(sub), moran_col[1]], rowData(sub)$LR_stat,
-     xlab = "Moran's I", ylab = "nnSVG LR statistic")
+df <- as.data.frame(cbind(rowData(sfe)[random_HVG, ], rowData(sub)))
+ggplot(df, aes(x=moran_sample01, y=LR_stat)) +
+  geom_point() + 
+  labs( x = "Moran's I", y = "nnSVG LR statistic")
 ```
-
-<!-- TO DO: this is too long? Run on a subset of HVGs? -->
-<!-- STOPPED HERE -->
 
 ## Dimensionality Reduction (DR)
 Thereafter we make use of the highly variable genes (HVGs) to perform dimensionality reduction and clustering.
@@ -248,87 +246,118 @@ We can perform dimensionality reduction using Principal Component Analysis (PCA)
 
 ```{r day2-2-feature-dimred-7}
 # Run PCA on the log-normalized counts of the HVGs
-sfe <- runPCA(sfe, ncomponents = 30, subset_row = rowData(sfe)$hvg)
+sfe <- runPca.se(sfe, features = rowData(sfe)$hvg, number = 50)  
+reducedDims(sfe) # PCA stored as reducedDim "PCA"; "PCA_artifacts" might be there if you ran SpotSweeper earlier on
 
-## TO DO: replace wiht ##!!!   sfe <- runPca.se(sfe, features = rowData(sfe)$hvg, number = 10)   # PCA stored as reducedDim "PCA"
-
-
-
-# Visualize the explained variance by each principal component.
+# "Scree" plot to visualize the explained variance by each principal component.
 # This helps in determining how many PCs capture most of the variance.
-plot(attr(reducedDim(sfe, "PCA"), "percentVar"),
-  xlab = "PC", ylab = "Proportion of variance explained",
-  main = "PCA Scree Plot"
-)
+ggplot(data.frame(PC = seq_along(metadata(sfe)$PCA$variance.explained),
+                  percent = metadata(sfe)$PCA$variance.explained / metadata(sfe)$PCA$total.variance * 100),
+       aes(x = PC, y = percent)) +
+  geom_point() + geom_line() +
+  scale_y_log10() +
+  labs(x = "PC", y = "Variance explained (%)", caption = "red: elbow point; blue: denoising")
+
 ```
 
 <!--
+Somehow this doesn;t wortk: investivate!
 ```{r day2-2-feature-dimred-8}
+#| eval: false
 library(Voyager)
 ElbowPlot(sfe)
+# Error in base::rowSums(x, na.rm = na.rm, dims = dims, ...) : 
+#  'x' must be an array of at least two dimensions
 plotDimLoadings(sfe)
+#Error in array(x, c(length(x), 1L), if (!is.null(names(x))) list(names(x),  : 
+#  'data' must be of a vector type, was 'NULL'
 ```
 -->
 
 ::: callout-important
-#### Exercise 4
+##### Exercise 4
 Based on the scree plot, how many principal components would you consider for downstream analysis? Why? 
 
-Bonus: You can also have look at the `scran::getDenoisedPCs` function to help you make this choice.
+Bonus: You can also have look at the `PCAtools::findElbowPoint()` or `scran::denoisePCANumber()` functions to help you make this choice.
 :::
 
 ::: {.callout-tip collapse="true"}
-#### Answer
-We can select the first 10 PCs for downstream analysis, as they seem to capture a significant proportion of the variance in the data before the explained variance starts to level off.
+##### Answer
+We can select the first 20 PCs for downstream analysis, as they seem to capture a significant proportion of the variance in the data before the the explained variance starts to level off.
+
+A more objective criterion is to find the elbow point, or to test which PCs start to be explained only by random Poisson noise:
+
+```{r day2-2-feature-dimred-8b}
+PCAtools::findElbowPoint(metadata(sfe)$PCA$variance.explained / metadata(sfe)$PCA$total.variance * 100)
+
+## Denoising: number of PCs such that the discarded variance is equal to the technical variance 
+decomposeVar <- modelGeneVarByPoisson(sfe)
+denoisePCANumber(var.exp = metadata(sfe)$PCA$variance.explained,
+                 var.tech = sum(decomposeVar$tech[rowData(sfe)$hvg]),
+                 var.total = metadata(sfe)$PCA$total.variance)
+```
 :::
 
 Choose the number of PCs accordingly for downstream analysis. Visualize the PCs on the tissue slice coordinates.
 
 ```{r day2-2-feature-dimred-9}
-# Run PCA on the log-normalized counts of the HVGs using the top PCs, for example 10 PCs
-sfe <- runPCA(sfe, ncomponents = 10, subset_row = rowData(sfe)$hvg)
+reducedDim(sfe, "PCA") <- reducedDim(sfe, "PCA")[, 1:20] 
+ncol(reducedDim(sfe, "PCA"))
 
-# Plot each principal component
+# Plot the top 10 principal component
 spatialReducedDim(sfe, "PCA", 10, colGeometryName = "cellSeg", 
+                  ncol = 2,
                   scattermore = TRUE, divergent = TRUE, diverge_center = 0)
 
 ```
 
 ::: callout-important
-#### Exercise 5
+##### Exercise 5
 What do you notice? How do you interpret it?
 
-#### Bonus Exercise
+::: {.callout-tip collapse="true"}
+##### Answer
+We notice that PCs are clearly associated to specific cell-types or domains
+
+:::
+
+##### Bonus Exercise
 Extract the genes most associated with one of these PCs
 :::
 
 ::: {.callout-tip collapse="true"}
-#### Answer
+##### Answer
 
 We observe a strong correlation between the PCs scores and the expression patterns observed above for the top HVGs, suggesting that they reflect cell type or domain biology.
 
 To extract the 10 genes most associated to PC2:
 ```{r day2-2-feature-dimred-10}
-attributes(reducedDims(sfe)[["PCA"]])$rotation[, "PC2"] |> abs() |> sort(decreasing = TRUE) |> names() |> head(n=10)
+chosen_pc <- 2
+metadata(sfe)$PCA$rotation[, chosen_pc] |> abs() |> sort(decreasing = TRUE) |> names() |> head(n=10)
 ```
-:::
 
-<!--
-##!!! NEW (notes: annotation moved earlier to visualize cell types on reduced dims; "Talk about 'Bleeding' effect / show on a PCA").
-##!!! UNTESTED. TODO: pick the marker/cell-type pair that best shows the effect on the rendered plots (PIGR in non-epithelial cells is a guess).
--->
+We observe most of the B-cell specific genes that we discussed earlier.
+:::
 
 #### PCA and cell types
 
 Since the cells were annotated in `Exercise 1D`, we can color the PCA by cell type:
 
 ```{r day2-2-feature-dimred-10b}
-plotReducedDim(sfe, dimred = "PCA", ncomponents = 2, colour_by = "SingleR_label")
+data("ditto_colors")
+
+ggcells(sfe, aes(x=PCA.1, y=PCA.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
+
+ggcells(sfe, aes(x=PCA.3, y=PCA.4, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
 ```
 
 ::: callout-important
 #### Exercise 5b
-Are the cell types well separated on the first PCs? Some cells are located between two groups of cells.
+Are the cell types well separated on the first PCs? 
 
 Color the PCA by the expression of the epithelial marker `PIGR`. Is it expressed in cells annotated as non-epithelial? Where are these cells located on the tissue?
 :::
@@ -336,14 +365,18 @@ Color the PCA by the expression of the epithelial marker `PIGR`. Is it expressed
 ::: {.callout-tip collapse="true"}
 #### Answer
 
+Some cells are located between groups of cells, there is rather a gradient that a clear separation
+
 ```{r day2-2-feature-dimred-10c}
-plotReducedDim(sfe, dimred = "PCA", ncomponents = 2, colour_by = "PIGR")
+ggcells(sfe, aes(x=PCA.1, y=PCA.2, colour = PIGR)) +
+  geom_point() + 
+  scale_colour_distiller(palette = "Blues", direction = 1)
 
 plotExpression(sfe, features = "PIGR", x = "SingleR_label", colour_by = "SingleR_label") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
-Transcripts can "bleed" from one cell to its neighbors, because of segmentation errors, overlapping cells in the tissue section, or diffusion of transcripts before capture. Cells then show a mixture of the profiles of neighboring cell types, and are located between groups of cells in the PCA. This contamination is addressed with deconvolution methods in `Exercise 7`.
+Transcripts can "bleed" from one cell to its neighbors, because of segmentation errors, overlapping cells in the tissue section, or diffusion of transcripts before capture. Cells then show a mixture of the profiles of neighboring cell types, and are located between groups of cells in the PCA. This contamination is addressed with deconvolution methods in `Exercise 6`.
 :::
 
 ### Spatially aware DR with Banksy
@@ -367,7 +400,7 @@ tmp <- computeBanksy(sfe[rowData(sfe)$hvg, ],
                      num_cores=4)
 tmp <- runBanksyPCA(tmp, 
                     lambda=l, 
-                    npcs=10)
+                    npcs=20)
 reducedDim(sfe, "PCA_banksy") <- reducedDim(tmp, "PCA_M0_lam0.8") # transfer 'Banksy' PCs to original object
 ```
 
@@ -375,7 +408,7 @@ reducedDim(sfe, "PCA_banksy") <- reducedDim(tmp, "PCA_M0_lam0.8") # transfer 'Ba
 #### Exercise 6
 While this is running, have a look at the [Banksy paper](https://www.nature.com/articles/s41588-024-01664-3) to understand better what the method is doing.
 
-Have a look at the `sfe` object to see the dimensionality reduction slots. How many dimensionality reductions are stored now? What are their names and what do they represent?
+Have a look at the object to explore the dimensionality reduction slots. How many dimensionality reductions are stored now? What are their names and what do they represent?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -386,20 +419,16 @@ sfe
 reducedDimNames(sfe)
 ```
 
-<!--
-##!!! CORRECTED: the previous answer mentioned 3 reductions including "PCA_artifacts", which is not computed in the current QC exercise
--->
+There is now the newly added `PCA_banksy`.
 
-There are now two dimensionality reductions stored in the `sfe` object: `PCA` calculated above, and the newly added `PCA_banksy`.
-
-"PCA" represents the non-spatially aware principal components, while "PCA_banksy" represents the spatially aware principal components computed using the Banksy method. Both methods have used HVGs for dimensionality reduction.
+"PCA" represents the non-spatially aware principal components, while "PCA_banksy" represents the spatially aware principal components computed using the Banksy method. Both methods are based on the HVGs for dimensionality reduction.
 :::
 
 In the same way as before, we can visualise the Banksy PCs on the tissue slice coordinates.
 
 ::: callout-important
 #### Exercise 7
-Select PCs from Banksy dimensionality reduction space and visualise them on the tissue slice. Do you observe any spatial patterns? How do they compare to the non-spatial PCs?
+Select the top 1- PCs from Banksy dimensionality reduction space and visualise them on the tissue slice. Do you observe any spatial patterns? How do they compare to the non-spatial PCs?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -408,49 +437,39 @@ Select PCs from Banksy dimensionality reduction space and visualise them on the 
 ```{r day2-2-feature-dimred-13}
 ## Visualize PCs on the tissue slice coordinates
 spatialReducedDim(sfe, "PCA_banksy", 10, colGeometryName = "cellSeg", 
+                  ncol = 2,
                   scattermore = TRUE, divergent = TRUE, diverge_center = 0)
 ```
 :::
 
-<!--
-##!!! NEW (notes: "How do the PCA and PCA_banksy differ: correlation of PC scores => not strong!" and
-##!!! "show PC1 vs PC2 and color by cell type: should be more 'connected' across cell types")
--->
-
 ::: callout-important
 #### Exercise 7b
-Compare the PC scores of the non-spatial PCA and the Banksy PCA. Are they correlated? Plot PC1 vs. PC2 for both reductions and color the cells by cell type. What do you observe?
+Compare the PC scores of the non-spatial PCA and the Banksy PCA. Are they correlated? 
+
+Plot PC1 vs. PC2 for both reductions and color the cells by cell type. What do you observe?
 :::
 
 ::: {.callout-tip collapse="true"}
 #### Answer
 
 ```{r day2-2-feature-dimred-13b}
-## Correlation of the PC1 scores
-plot(reducedDim(sfe, "PCA")[, 1], reducedDim(sfe, "PCA_banksy")[, 1],
-     col = rgb(0, 0, 0, 0.02), pch = 16,
-     xlab = "PCA - PC1", ylab = "Banksy PCA - PC1")
-## Correlation matrix of the first 5 PCs of both reductions
-cor(reducedDim(sfe, "PCA")[, 1:5], reducedDim(sfe, "PCA_banksy")[, 1:5]) |> round(2)
-
 ## PC1 vs PC2 colored by cell type
-plotReducedDim(sfe, dimred = "PCA", ncomponents = 2, colour_by = "SingleR_label") + ggtitle("PCA") +
-  plotReducedDim(sfe, dimred = "PCA_banksy", ncomponents = 2, colour_by = "SingleR_label") + ggtitle("Banksy PCA")
+ggcells(sfe, aes(x=PCA.1, y=PCA.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
+ggcells(sfe, aes(x=PCA_banksy.1, y=PCA_banksy.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
+
+## Correlation of the PC1 scores
+ggcells(sfe, aes(x=PCA.1, y=PCA_banksy.1, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
 ```
 
-<!--
-##!!! TODO: write the interpretation after running (notes: correlation "not strong"; Banksy PCs expected to be more "connected" across cell types,
-##!!! since the neighborhood expression of a cell mixes the profiles of neighboring cell types)
--->
-:::
+There is an overall good correlation, maybe the Banksy PCs can be described as more "connected" across cell types (since the neighborhood expression of a cell mixes the profiles of neighboring cell types)
 
-<!--
-##!!! NEW (notes: "Compare different lambda more formally"). runBanksyPCA() accepts a vector of lambda values and stores one reduction per value
-##!!! (named "PCA_M0_lam<lambda>"). lambda = 0 uses only the cell's own expression (non-spatial).
-##!!! Banksy documentation: "Larger values (e.g. 0.8) incorporate more spatial neighborhood and find spatial domains, while smaller values
-##!!! (e.g. 0.2) perform spatial cell-typing." Notes: this was not obvious on the plots last time, possibly because of too few clusters.
-##!!! UNTESTED. Formal comparison of the resulting clusters is in Exercise 6.
--->
+:::
 
 ::: callout-important
 #### Bonus Exercise
@@ -469,48 +488,39 @@ for (lam in c("0", "0.2", "0.8")) {
   reducedDim(sfe, paste0("PCA_banksy_lam", lam)) <- reducedDim(tmp, paste0("PCA_M0_lam", lam))
 }
 
-plotReducedDim(sfe, "PCA_banksy_lam0", colour_by = "SingleR_label") + ggtitle("lambda = 0") +
-  plotReducedDim(sfe, "PCA_banksy_lam0.2", colour_by = "SingleR_label") + ggtitle("lambda = 0.2") +
-  plotReducedDim(sfe, "PCA_banksy_lam0.8", colour_by = "SingleR_label") + ggtitle("lambda = 0.8")
+ggcells(sfe, aes(x=PCA_banksy_lam0.1, y=PCA_banksy_lam0.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
+ggcells(sfe, aes(x=PCA_banksy_lam0.2.1, y=PCA_banksy_lam0.2.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
+ggcells(sfe, aes(x=PCA_banksy_lam0.8.1, y=PCA_banksy_lam0.8.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
 ```
+
+It is not so clear but the cell types get mor eand more mixed and it seesm that 2 groups emerge more and more clearly as we incorporate more spatial neighbourhood with larger lambda values
 :::
 
-<!--
-##!!! TODO (notes: "BANKSY: run the PCA_banksy with runPCA() function to simplify"). Possible approach, UNTESTED:
-##!!! extract the weighted BANKSY matrix with Banksy::getBanksyMatrix() and run a standard PCA on it with scater::calculatePCA().
-##!!! This gives the same type of output (incl. percentVar) as the non-spatial PCA, and makes the lambda weighting explicit.
-##!!! Not used as default because it does not reduce the number of steps (computeBanksy() is still needed).
--->
+### UMAP and comparison of non-spatially to spatially aware DR
 
-```{r day2-2-feature-dimred-13d}
-#| eval: false
-bm <- getBanksyMatrix(tmp, M = 0, lambda = 0.8, assay_name = "logcounts", scale = TRUE)
-bm <- bm[MatrixGenerics::rowSds(bm) != 0, ]
-reducedDim(sfe, "PCA_banksy_v2") <- calculatePCA(bm, ncomponents = 10, ntop = nrow(bm), scale = FALSE)
-```
-
-
-### UMAP and comparison of non-spatially aware and spatially aware DR
-
-For visualization purposes only, we'll produce UMAPs based on both spatially aware and not spatially aware PCA results:
+For visualization purposes only, we'll also produce UMAPs based on both spatially aware and not spatially aware results:
 
 ```{r day2-2-feature-dimred-14}
-# UMAP
-sfe <- runUMAP(sfe, dimred="PCA", name="UMAP")
-sfe <- runUMAP(sfe, dimred="PCA_banksy", name="UMAP_banksy")
+sfe <- runUmap.se(sfe, reddim.type = "PCA", num.threads = 4)
+
+sfe <- runUmap.se(sfe, reddim.type = "PCA_banksy", output.name = "UMAP_banksy", num.threads = 4)
 ```
 
 ```{r day2-2-feature-dimred-15}
 # Visualise
-plotReducedDim(sfe, dimred = "UMAP", colour_by = "detected") + 
-  scale_colour_gradient(trans = "log", high = "yellow", low = "red")
+ggcells(sfe, aes(x=UMAP.1, y=UMAP.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
 
-plotReducedDim(sfe, dimred = "UMAP_banksy", colour_by = "detected") +
-    scale_colour_gradient(trans = "log", high = "yellow", low = "red")
-
-##!!! MOVED from the former Exercise 7 (annotation): UMAPs colored by cell type
-plotReducedDim(sfe, dimred = "UMAP", colour_by = "SingleR_label") + ggtitle("UMAP")
-plotReducedDim(sfe, dimred = "UMAP_banksy", colour_by = "SingleR_label") + ggtitle("UMAP Banksy")
+ggcells(sfe, aes(x=UMAP_banksy.1, y=UMAP_banksy.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
 ```
 
 ::: callout-important
@@ -518,26 +528,37 @@ plotReducedDim(sfe, dimred = "UMAP_banksy", colour_by = "SingleR_label") + ggtit
 If you tried different parameters for Banksy, how does it affect the UMAP results?
 :::
 
-<!-- TO DO: Identify potential pitfalls of segmentation (contamination, “bleeding” effect)? -->
-<!--
-##!!! DONE: bleeding effect now shown on the PCA (Exercise 5b). Notes also suggested to "group clustering together with reducedDims
-##!!! so that you can directly compare? Maybe not needed if we have the annotation already" => not done, cell types are used instead.
--->
-
-<!--
-##!!! NEW (participant feedback: less copy-pasting): fill-in-the-blanks skeleton for the UMAP step (could replace the chunk above)
--->
-
 ```{r day2-2-feature-dimred-15b}
 #| eval: false
-sfe <- runUMAP(sfe, dimred = ___, name = ___)
-plotReducedDim(sfe, dimred = ___, colour_by = ___)
+sfe <- runUmap.se(sfe, reddim.type = ____, output.name = ____, num.threads = 4)
+
+ggcells(sfe, aes(x=____.1, y=____.2, colour = SingleR_label)) +
+  geom_point() + 
+  scale_colour_manual(values = ditto_colors) 
 ```
 
-**Next:** In [`Exercise 6`](../day2/day2-3_clustering_find_markers.qmd), we will perform clustering and find marker genes.
+**Next:** In [`Exercise 5`](../day2/day2-5_clustering_find_markers.qmd), we will perform clustering and find marker genes.
 
 ## Save data for later
 
 ```{r day2-2-feature-dimred-16}
-alabaster.sfe::saveObject(sfe, "results/day2/02.2_sfe")
+alabaster.sfe::saveObject(sfe, "results/day2/02.4_sfe")
 ```
+
+Clear your environment:
+
+```{r day2-1a-normalization-visium-segmented-9}
+#| eval: false
+rm(list = ls())
+gc()
+.rs.restartR()
+```
+
+<!-- 
+TO DO:
+::: callout-important
+**Key Takeaways:**
+
+- ...
+
+:::
