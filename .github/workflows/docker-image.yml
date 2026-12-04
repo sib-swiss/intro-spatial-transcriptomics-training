@@ -10,11 +10,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  docker:
+  build-amd64:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    outputs:
+      tags: ${{ steps.meta.outputs.tags }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -29,10 +31,10 @@ jobs:
           images: |
             sibswiss/training-intro-spatial-transcriptomics-rstudio
           tags: |
-            type=ref,event=branch
-            type=sha,prefix=
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch,suffix=-amd64
+            type=sha,prefix=,suffix=-amd64
+            type=semver,pattern={{major}}.{{minor}},suffix=-amd64
+            type=raw,value=amd64,enable={{is_default_branch}}
 
       - name: Log in to Docker Hub
         run: |
@@ -40,16 +42,122 @@ jobs:
           echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
         shell: bash
 
-      - name: Build and push Docker image
+      - name: Build and push AMD64 image
         uses: docker/build-push-action@v5
         with:
           context: ./Docker
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=renv
-          cache-to: type=gha,mode=max,scope=renv
+          cache-from: type=gha,scope=renv-amd64
+          cache-to: type=gha,mode=max,scope=renv-amd64
           build-args: |
             NCPUS=4
             RENV_PATHS_CACHE=/tmp/renv-cache
+
+  build-arm64:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tags: ${{ steps.meta.outputs.tags }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            sibswiss/training-intro-spatial-transcriptomics-rstudio
+          tags: |
+            type=ref,event=branch,suffix=-arm64
+            type=sha,prefix=,suffix=-arm64
+            type=semver,pattern={{major}}.{{minor}},suffix=-arm64
+            type=raw,value=arm64,enable={{is_default_branch}}
+
+      - name: Log in to Docker Hub
+        run: |
+          echo "Logging into Docker Hub"
+          echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
+        shell: bash
+
+      - name: Build and push ARM64 image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./Docker
+          platforms: linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=renv-arm64
+          cache-to: type=gha,mode=max,scope=renv-arm64
+          build-args: |
+            NCPUS=4
+            RENV_PATHS_CACHE=/tmp/renv-cache
+
+  manifest:
+    needs: [build-amd64, build-arm64]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        run: |
+          echo "Logging into Docker Hub"
+          echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
+        shell: bash
+
+      - name: Get branch/tag info
+        id: ref
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            VERSION="${{ github.ref }}" | sed 's|refs/tags/||'
+            echo "version=$VERSION" >> $GITHUB_OUTPUT
+            echo "is_release=true" >> $GITHUB_OUTPUT
+          else
+            BRANCH="${{ github.ref }}" | sed 's|refs/heads/||'
+            echo "branch=$BRANCH" >> $GITHUB_OUTPUT
+            if [[ "$BRANCH" == "main" ]]; then
+              echo "push_latest=true" >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - name: Create and push manifest (latest)
+        if: steps.ref.outputs.push_latest == 'true'
+        run: |
+          docker manifest create sibswiss/training-intro-spatial-transcriptomics-rstudio:latest \
+            --amend sibswiss/training-intro-spatial-transcriptomics-rstudio:amd64 \
+            --amend sibswiss/training-intro-spatial-transcriptomics-rstudio:arm64
+          docker manifest push sibswiss/training-intro-spatial-transcriptomics-rstudio:latest
+
+      - name: Create and push manifest (branch)
+        if: steps.ref.outputs.push_latest != 'true'
+        run: |
+          BRANCH="${{ steps.ref.outputs.branch }}"
+          docker manifest create sibswiss/training-intro-spatial-transcriptomics-rstudio:$BRANCH \
+            --amend sibswiss/training-intro-spatial-transcriptomics-rstudio:$BRANCH-amd64 \
+            --amend sibswiss/training-intro-spatial-transcriptomics-rstudio:$BRANCH-arm64
+          docker manifest push sibswiss/training-intro-spatial-transcriptomics-rstudio:$BRANCH
+
+      - name: Create and push manifest (semver)
+        if: steps.ref.outputs.is_release == 'true'
+        run: |
+          VERSION="${{ steps.ref.outputs.version }}"
+          docker manifest create sibswiss/training-intro-spatial-transcriptomics-rstudio:$VERSION \
+            --amend sibswiss/training-intro-spatial-transcriptomics-rstudio:$VERSION-amd64 \
+            --amend sibswiss/training-intro-spatial-transcriptomics-rstudio:$VERSION-arm64
+          docker manifest push sibswiss/training-intro-spatial-transcriptomics-rstudio:$VERSION
