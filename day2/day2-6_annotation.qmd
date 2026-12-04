@@ -73,7 +73,6 @@ How would you describe and interpret the results?
 ### Answer
 
 ```{r day2-4-annotation-6}
-#| eval: false
 sort(table(ref.sce$Level1))
 sort(table(ref.sce$Level2))
 ## A minimum number of cells per cell type is required in the reference, so we'll go for Level1 here
@@ -174,7 +173,6 @@ Compare the expression of a few clear HVGs or cell-type markers before and after
 ### Answer
 
 ```{r day2-4-annotation-7b}
-#| eval: false
 # pak::pak("bdsc-tds/SPLIT")
 library(SPLIT) # v0.3
 
