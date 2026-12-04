@@ -251,6 +251,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul>
 </li>
   <li><a href="#comparison-of-results-from-the-different-clustering-methods" id="toc-comparison-of-results-from-the-different-clustering-methods" class="nav-link" data-scroll-target="#comparison-of-results-from-the-different-clustering-methods">Comparison of results from the different clustering methods</a></li>
+  <li><a href="#save-the-object" id="toc-save-the-object" class="nav-link" data-scroll-target="#save-the-object">Save the object</a></li>
   </ul></nav>
     </div>
 <!-- main -->
@@ -445,7 +446,7 @@ spe$array_row and spe$array_col missing?
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -454,7 +455,7 @@ spe$array_row and spe$array_col missing?
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The clusters match more or less on-to-one with the annotated cell types, of course given that the resolution parameters is set up to give a sufficient number of clusters. They group transcriptionally similar cells, which is what we usually expect from cells of a cell-type (although different cell states could be obserbed within a cell-type)</p>
 <p>The Banksy clusters define spatially contiguous region made of a mixture of cell types. These can be interpreted as domains, homogeneous in their composition of specific cell-types</p>
@@ -507,6 +508,9 @@ spe$array_row and spe$array_col missing?
 <span>  main <span class="op">=</span> <span class="st">"Banksy domains vs. SingleR labels"</span></span>
 <span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</div>
+</div>
+</div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -521,7 +525,7 @@ spe$array_row and spe$array_col missing?
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -530,7 +534,7 @@ spe$array_row and spe$array_col missing?
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Small <code>lambda</code> values give clusters closer to cell types, and large values clusters closer to domains</p>
 <div class="cell">
@@ -552,7 +556,7 @@ spe$array_row and spe$array_col missing?
 </div>
 </div>
 <p><strong>Next:</strong> In <a href="../day2/day2-4_annotation.qmd"><code>Exercise 6</code></a>, we will perform deconvolution with RCTD and decontamination with SPLIT.</p>
-<section id="save-the-object" class="level2"><h2 class="anchored" data-anchor-id="save-the-object">Save the object</h2>
+</section><section id="save-the-object" class="level2"><h2 class="anchored" data-anchor-id="save-the-object">Save the object</h2>
 <p>Save the <code>SpatialFeatureExperiment</code> object for the next steps:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"results/day2/02.5_sfe"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -565,10 +569,6 @@ spe$array_row and spe$array_col missing?
 </div>
 
 
-</section>
-</div>
-</div>
-</div>
 </section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
