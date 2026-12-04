@@ -429,7 +429,7 @@ In the same way as before, we can visualise the Banksy PCs on the tissue slice c
 
 ::: callout-important
 #### Exercise 7
-Select the top 1- PCs from Banksy dimensionality reduction space and visualise them on the tissue slice. Do you observe any spatial patterns? How do they compare to the non-spatial PCs?
+Select the top 10 PCs from Banksy dimensionality reduction space and visualise them on the tissue slice. Do you observe any spatial patterns? How do they compare to the non-spatial PCs?
 :::
 
 ::: {.callout-tip collapse="true"}

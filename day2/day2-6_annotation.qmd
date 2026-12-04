@@ -240,15 +240,20 @@ sfe_zoomed <- sfe_split[, spatialCoords(sfe_split)[, 1] >= roi_zoomed[["xmin"]] 
                         spatialCoords(sfe_split)[, 1] <= roi_zoomed[["xmax"]] &
                         spatialCoords(sfe_split)[, 2] >= roi_zoomed[["ymin"]] &
                         spatialCoords(sfe_split)[, 2] <= roi_zoomed[["ymax"]]]
-
-p4 <- plotSpatialFeature(sfe_zoomed, "IGHM", colGeometryName = "cellSeg", exprs_values = "counts") + 
+p1b <- plotSpatialFeature(sfe_zoomed, "PIGR", colGeometryName = "cellSeg", exprs_values = "counts") + 
   ggtitle("Raw") +
   scale_fill_distiller(palette = "Blues", direction = 1, trans = "log1p")
-p5 <- plotSpatialFeature(sfe_zoomed, "IGHM", colGeometryName = "cellSeg", exprs_values = "purified_counts") + 
+p2b <- plotSpatialFeature(sfe_zoomed, "PIGR", colGeometryName = "cellSeg", exprs_values = "purified_counts") + 
   ggtitle("SPLIT") + 
   scale_fill_distiller(palette = "Blues", direction = 1, trans = "log1p")
-p4 / p5
 
+p3b <- plotSpatialFeature(sfe_zoomed, "IGHM", colGeometryName = "cellSeg", exprs_values = "counts") + 
+  ggtitle("Raw") +
+  scale_fill_distiller(palette = "Blues", direction = 1, trans = "log1p")
+p4b <- plotSpatialFeature(sfe_zoomed, "IGHM", colGeometryName = "cellSeg", exprs_values = "purified_counts") + 
+  ggtitle("SPLIT") + 
+  scale_fill_distiller(palette = "Blues", direction = 1, trans = "log1p")
+(p1b / p2b) | (p3b / p4b)
 ```
 
 
