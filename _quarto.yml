@@ -54,7 +54,7 @@ website:
           - href: "day2/day2-4_feature_dimred.qmd"
           - href: "day2/day2-5_clustering_find_markers.qmd"
           - href: "day2/day2-6_annotation.qmd"
-            text: "Exercise 7: Deconvolution & decontamination"
+            text: "Exercise 6: Deconvolution & decontamination"
       - text: "day 3"
         menu:
           - href: "day3/day3-1_spatial_stats.qmd"

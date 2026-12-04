@@ -159,12 +159,6 @@ Overall there is a very good agreement with SingleR for the annotatiom, but it g
 This technical phenomenon in 2D segmented datasets, and is partially confounded to biology since cell-types are not randomly organized on a tissue. See the [OSTA book chapter](https://bioconductor.org/books/release/OSTA/pages/img-segmentation.html#spatial-bleeding) discussing this.
 
 The method SPLIT ([Bilous et al., Nature Methods 2026](https://doi.org/10.1038/s41592-026-03089-8)), available from [GitHub](https://github.com/bdsc-tds/SPLIT) uses the deconvolution results to purify the counts for each cell.
-##!!! Not on Bioconductor: install from GitHub (remotes::install_github("bdsc-tds/SPLIT")) on the course VM.
-##!!! UNTESTED. The SPLIT tutorials use the GitHub spacexr RCTD object (SPLIT::convert_rctd_result_to_purify_input()).
-##!!! The reference built below (mean normalized expression per cell type) is an assumption: check which scale SPLIT expects
-##!!! (see the VisiumHD tutorial: https://github.com/bdsc-tds/SPLIT/blob/main/vignettes/Run_RCTD_and_SPLIT_on_VisiumHD.Rmd).
-##!!! Could also become a project for the "challenging tasks in subgroups" suggested in the participant feedback.
--->
 
 :::{.callout-important}
 ## Bonus exercise
@@ -182,7 +176,7 @@ Compare the expression of a few clear HVGs or cell-type markers before and after
 ```{r day2-4-annotation-7b}
 #| eval: false
 # pak::pak("bdsc-tds/SPLIT")
-library(SPLIT) # v0.3s
+library(SPLIT) # v0.3
 
 ## Genes x cell types reference: mean expression profile of each cell type (proportions of counts)
 ## (sparse computation to avoid a dense genes x cells matrix)
@@ -210,6 +204,10 @@ res_split
 ## Compare raw and purified counts for a few clear cell-type markers
 sfe_split <- sfe[genes, cells]
 assay(sfe_split, "purified_counts") <- assay(res_split, "purified_counts")[, cells]
+
+ggcells(sfe_split, aes(x=log1p(sum), y=log1p(sum_split))) + 
+  geom_point(alpha = 0.5) + 
+  geom_density2d()
 
 ## PIGR
 p1 <- plotSpatialFeature(sfe_split, "PIGR", colGeometryName = "cellSeg", exprs_values = "counts") + 

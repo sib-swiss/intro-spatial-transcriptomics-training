@@ -28,14 +28,14 @@ title: "Course schedule"
 | recap | 9:00 | 9:15 | Recap from day 1 | David Francisco | \- | [link](../assets/pdf/recap_day1.pdf) |  |
 | block 1 | 9:15 | 10:30 | Quality control (image-based) | Ivan Berest | Xenium | |  [Exercise 2B](../day2/day2-2b_img_qc.qmd) |
 | break | 10:30 | 11:00 | Coffee break |  | \- |  |  |
-| block 2 | 11:00 | 12:00 | Normalization and scaling | Deepak Tanwar, Julien Roux | P2 CRC Visium HD and Xenium | [link](../assets/pdf/07_norm_scale.pdf) | [Exercise 4A](../day2/day2-3a_normalization_visium_segmented.qmd), [Exercise 4B](../day2/day2-3b_normalization_xenium.qmd) |
+| block 2 | 11:00 | 12:00 | Normalization and scaling | Deepak Tanwar, Julien Roux | P2 CRC Visium HD and Xenium | [link](../assets/pdf/07_norm_scale.pdf) | [Exercise 3A](../day2/day2-3a_normalization_visium_segmented.qmd), [Exercise 3B](../day2/day2-3b_normalization_xenium.qmd) |
 | block 3 | 12:400 | 12:30 | Lecture: feature selection, dimensionality reduction | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/08_feature_selection_dim_red.pdf) |  |
 | break | 12:30 | 1:30 | Lunch |  | \- |  |  |
-| block 3 | 1:30 | 2:30 | Exercise: feature selection, dimensionality reduction | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 5](../day2/day2-4_feature_dimred.qmd) |
+| block 3 | 1:30 | 2:30 | Exercise: feature selection, dimensionality reduction | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 4](../day2/day2-4_feature_dimred.qmd) |
 | block 4 | 2:30 | 3:00 | Lecture: clustering | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/09_clustering.pdf) |  |
 | break | 3:00 | 3:30 | Coffee break |  | \- |  |  |
-| block 4 | 3:30 | 4:15 | Exercise: clustering and visualization | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 6](../day2/day2-5_clustering_find_markers.qmd) |
-| block 5 | 4:15 | 5:15 | Exercise: deconvolution & decontamination | Ivan Berest, Julien Roux | single-cell reference; dataset to be confirmed |  | [Exercise 7](../day2/day2-6_annotation.qmd) |
+| block 4 | 3:30 | 4:15 | Exercise: clustering and visualization | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 5](../day2/day2-5_clustering_find_markers.qmd) |
+| block 5 | 4:15 | 5:15 | Exercise: deconvolution & decontamination | Ivan Berest, Julien Roux | single-cell reference; dataset to be confirmed |  | [Exercise 6](../day2/day2-6_annotation.qmd) |
 
 ## Day 3
 

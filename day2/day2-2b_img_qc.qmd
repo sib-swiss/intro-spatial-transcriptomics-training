@@ -80,10 +80,14 @@ theme_set(theme_clean)
 
 ## Load the Xenium object
 
-We start with the `SpatialFeatureExperiment` object saved at the end of Exercise 1B with the `alabaster.sfe` package. 
+We start with the `SpatialFeatureExperiment` object saved at the end of Exercise 1B with the `alabaster.sfe` package, or the annotated one from Exercise 1D if this bonus exercise was run:
 
 ```{r day2-2b-img-qc-2}
-sfe <- alabaster.base::readObject("results/day1/01.1b_sfe_xenium")
+if (dir.exists("results/day1/01.1d_sfe_xenium")){
+  sfe <- alabaster.base::readObject("results/day1/01.1d_sfe_xenium")
+} else {
+  sfe <- alabaster.base::readObject("results/day1/01.1b_sfe_xenium")
+}
 
 ## Remove cells without any count
 sfe <- sfe[, colSums(counts(sfe)) != 0]

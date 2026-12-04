@@ -306,9 +306,10 @@ Perform the same annotation task on the Xenium dataset.
 One limitation of this Xenium dataset is the limited number of genes targeted by the probe panel. Some [benchmarks](https://link.springer.com/article/10.1186/s12859-025-06044-0) seem to suggest that the classical scRNA-seq annotation methods (label-transfer methods) perform relatively well though.
 
 ```{r day1-1d-annotation-5}
-#| eval: false
+#| eval: true
+
 sfe_xen <- readObject("results/day1/01.1b_sfe_xenium")
-## The fix below was necessary due to some mismatched versions from the SparseArray package. This should be fixed in the latest Bioconductor release
+## Some fix needed... Should be fixed in the latest Bioconductor release
 assay(sfe_xen, "counts") <- as(assay(sfe_xen, "counts"), "dgCMatrix")
 
 pred_xen <- SingleR(test = sfe_xen,
@@ -330,6 +331,9 @@ plotSpatialFeature(sfe_xen,
 ## Compare the proportion across data types
 prop.table(table(sfe_xen$SingleR_label))
 prop.table(table(sfe$SingleR_label))
+
+## Save it for later
+alabaster.sfe::saveObject(sfe_xen, "results/day1/01.1d_sfe_xenium")
 ```
 :::
 
