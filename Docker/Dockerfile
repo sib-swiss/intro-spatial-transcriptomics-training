@@ -66,6 +66,8 @@ RUN --mount=type=cache,id=renv,target=${RENV_PATHS_CACHE} \
     RENV_CONFIG_PAK_ENABLED=FALSE \
     Rscript -e 'renv::restore(exclude = "renv")'
 
+RUN Rscript -e 'renv::install("bdsc-tds/SPLIT")'
+
 EXPOSE 8787
 
 CMD ["/init"]
