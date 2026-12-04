@@ -79,6 +79,7 @@ summary(sizeFactors(sfe))
 The `logcounts` assay contains log-normalized expression values.
 
 The size factors are scaling factors used to divide the raw counts of a particular cell to obtain normalized expression values. This allows to compare cells without the influence of differences in library size (induced by differences in RNA content). 
+:::
 
 We can inspect the size factors on the slide:
 
