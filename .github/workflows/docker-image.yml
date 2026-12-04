@@ -11,7 +11,7 @@ on:
 
 jobs:
   docker:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -44,12 +44,12 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: ./Docker
-          platforms: linux/arm64
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=renv
           cache-to: type=gha,mode=max,scope=renv
           build-args: |
-            NCPUS=16
+            NCPUS=4
             RENV_PATHS_CACHE=/tmp/renv-cache
