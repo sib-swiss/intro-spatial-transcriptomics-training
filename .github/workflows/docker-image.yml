@@ -10,8 +10,52 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-amd64:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            sibswiss/training-intro-spatial-transcriptomics-rstudio
+          tags: |
+            type=ref,event=branch,suffix=-amd64
+            type=sha,prefix=,suffix=-amd64
+            type=semver,pattern={{major}}.{{minor}},suffix=-amd64
+            type=raw,value=amd64,enable={{is_default_branch}}
+
+      - name: Log in to Docker Hub
+        run: |
+          echo "Logging into Docker Hub"
+          echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
+        shell: bash
+
+      - name: Build and push AMD64 image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./Docker
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=renv-amd64
+          cache-to: type=gha,mode=max,scope=renv-amd64
+          build-args: |
+            NCPUS=4
+            RENV_PATHS_CACHE=/tmp/renv-cache
+
+  build-arm64:
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
@@ -40,16 +84,16 @@ jobs:
           echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
         shell: bash
 
-      - name: Build and push Docker image (multi-arch)
+      - name: Build and push ARM64 image
         uses: docker/build-push-action@v5
         with:
           context: ./Docker
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=renv
-          cache-to: type=gha,mode=max,scope=renv
+          cache-from: type=gha,scope=renv-arm64
+          cache-to: type=gha,mode=max,scope=renv-arm64
           build-args: |
-            NCPUS=4
+            NCPUS=16
             RENV_PATHS_CACHE=/tmp/renv-cache
