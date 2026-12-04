@@ -125,11 +125,11 @@ jobs:
         id: ref
         run: |
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            VERSION="${{ github.ref }}" | sed 's|refs/tags/||'
+            VERSION=$(echo "${{ github.ref }}" | sed 's|refs/tags/||')
             echo "version=$VERSION" >> $GITHUB_OUTPUT
             echo "is_release=true" >> $GITHUB_OUTPUT
           else
-            BRANCH="${{ github.ref }}" | sed 's|refs/heads/||'
+            BRANCH=$(echo "${{ github.ref }}" | sed 's|refs/heads/||')
             echo "branch=$BRANCH" >> $GITHUB_OUTPUT
             if [[ "$BRANCH" == "main" ]]; then
               echo "push_latest=true" >> $GITHUB_OUTPUT
