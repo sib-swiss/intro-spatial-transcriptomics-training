@@ -84,6 +84,8 @@ Why would zero-count cells be a problem for size-factor normalization?
 Cells with zero total counts would have zero size factors, resulting in division by 0 during the log-normalization step.
 :::
 
+## Targeted panel representation 
+
 ::: callout-important
 ### Exercise 2
 
@@ -93,22 +95,57 @@ How does normalization of Xenium data differs from normalization of Visium HD da
 ::: {.callout-tip collapse="true"}
 ### Answer
 
-In both Visium HD or Xenium segmented cells, differences in total counts can reflect cell size and transcriptome composition, in addition to technical factyors such as segmentation, local detection efficiency, etc
+In both Visium HD or Xenium segmented cells, differences in total counts can reflect cell size and transcriptome composition, in addition to technical factors such as segmentation, local detection efficiency, etc
 
-Specific to the Xenium is the targeted panel design, which might be biased to target specific sets of genes. Indeed the panels are often create to study specific cell-types (e.g., immune cells), which breaks some assumptions of the normalization methods. See this [interesting paper](https://link.springer.com/article/10.1186/s13059-024-03303-w) about the issue of normalizing gene panels that overrepresent genes  expressed in specific tissue regions or cell types. 
+Specific to the Xenium is the targeted panel design, which might be biased to target specific sets of genes. Indeed the panels are often create to study specific cell-types (e.g., immune cells), which breaks some assumptions of the normalization methods. See this [interesting paper](https://link.springer.com/article/10.1186/s13059-024-03303-w) about the issue of normalizing gene panels that over-represent genes  expressed in specific tissue regions or cell types. 
 
-Because of these issues, normalized values should be taken with care! 
+Because of these issues, size factor log-normalization should be taken with care! 
+:::
+
+To illustrate the bias in panel representation for different cell types, we will make use of our reference FLEX scRNA-seq dataset. For each cell we calculate the fraction of reads originating from genes present in the Xenium panel.
+
+```{r day2-1b-normalization-xenium-3b}
+ref.sce <- readObject("results/day1/01.1d_ref")
+
+## How many genes are shared between both objects?
+table(row.names(ref.sce) %in% row.names(sfe))
+
+## Calculate for each cell the fraction of reads on shared genes, relative to the library size
+ref.sce$representation <- colSums(counts(ref.sce)[row.names(ref.sce) %in% row.names(sfe), ]) / colSums(counts(ref.sce)) 
+
+data("ditto_colors")
+ggcells(ref.sce, aes(x=Level1, y=representation, fill=Level1)) +
+  geom_boxplot(outliers = FALSE) +
+  scale_fill_manual(values = ditto_colors) 
+```
+
+::: callout-important
+### Exercise 3
+
+What do you notice? 
+
+How would you circumvent the issues induced by biased panel representation?
+
+:::
+
+::: {.callout-tip collapse="true"}
+### Answer
+
+We notice that the panel is enriched for genes expressed in epithelial and myeloid cell-types 
+
+- One idea would be to design less biased panels, or at least include a set of "housekeeping" gene among the targets
+- Another idea is to normalize to something that is independent from the panel. We've seen before that a log of the variability in library size is explained by the size of the cell, so normalizing to the cell area could be an option. 
 
 :::
 
 ::: callout-important
-## Bonus exercise
+### Bonus: Exercise 4
 
 With a targeted panel, the library size of a cell depends on which genes were included in the panel. An alternative is to use the cell area as size factor, which does not depend on the panel. Normalize the data using the cell area (argument `size.factors` of `normalizeRnaCounts.se()`) and compare with the library-size normalization. How correlated are the two size factors? 
 :::
 
 ::: {.callout-tip collapse="true"}
-## Answer
+### Answer
 
 ```{r day2-1b-normalization-xenium-4b}
 #| eval: false
@@ -118,14 +155,21 @@ sfe <- normalizeRnaCounts.se(sfe, size.factors = sfe$cell_area,
 ggcells(sfe, aes(x=sizeFactor, y=sizeFactor_area)) +
   geom_point(alpha=0.5) +
   scale_x_log10() + scale_y_log10() +
-  geom_smooth() 
-
+  geom_density_2d() 
 cor(sfe$sizeFactor, sfe$sizeFactor_area, method="spearman")
 
+## Split by cell type 
+ggcells(sfe, aes(x=sizeFactor, y=sizeFactor_area)) +
+  geom_point(alpha=0.5) +
+  scale_x_log10() + scale_y_log10() +
+  facet_wrap(~ SingleR_label) +
+  geom_smooth(method = "lm") 
 ```
 :::
 
-We can compare the raw and log-normalized spatial patterns for a marker present in the Xenium panel.
+## Effect of the normalization
+
+We can compare the raw, log-transformed and log-normalized spatial patterns for a cell type marker present in the Xenium panel.
 
 ```{r day2-1b-normalization-xenium-5}
 p1 <- plotSpatialFeature(sfe, "PIGR", colGeometryName = "cellSeg", exprs_values = "counts") + ggtitle("Raw counts")
@@ -136,11 +180,16 @@ p1 + p1b + p2
 ```
 
 ::: callout-important
-### Exercise 3
+### Exercise 5
 
 How does the `PIGR` pattern change after log-transformation and after log-normalization? Does normalization remove all spatial structure?
 :::
 
+::: {.callout-tip collapse="true"}
+### Answer
+It is clear that normalization removes a lot of unwanted variation in expression level. For example we noticed easily in the log-transformed that larger cells had more counts.
+
+:::
 <!-- I removed this as it is redundant with 3A
 ## Scaling selected features
 
