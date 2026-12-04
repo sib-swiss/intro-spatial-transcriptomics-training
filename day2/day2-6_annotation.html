@@ -190,7 +190,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
         <li>
     <a class="dropdown-item" href="../day2/day2-6_annotation.html">
- <span class="dropdown-text">Exercise 7: Deconvolution &amp; decontamination</span></a>
+ <span class="dropdown-text">Exercise 6: Deconvolution &amp; decontamination</span></a>
   </li>  
     </ul>
 </li>
@@ -244,7 +244,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning objectives</a></li>
   <li><a href="#dataset-loading" id="toc-dataset-loading" class="nav-link" data-scroll-target="#dataset-loading">Dataset loading</a></li>
   <li><a href="#deconvolution-with-rctd" id="toc-deconvolution-with-rctd" class="nav-link" data-scroll-target="#deconvolution-with-rctd">Deconvolution with RCTD</a></li>
-  <li><a href="#bonus-decontamination-with-split" id="toc-bonus-decontamination-with-split" class="nav-link" data-scroll-target="#bonus-decontamination-with-split">Bonus: decontamination with SPLIT</a></li>
+  <li><a href="#spatial-bleeding-decontamination-with-split" id="toc-spatial-bleeding-decontamination-with-split" class="nav-link" data-scroll-target="#spatial-bleeding-decontamination-with-split">Spatial bleeding decontamination with SPLIT</a></li>
   <li><a href="#saving-the-final-spatialfeatureexperiment-object" id="toc-saving-the-final-spatialfeatureexperiment-object" class="nav-link" data-scroll-target="#saving-the-final-spatialfeatureexperiment-object">Saving the final <code>SpatialFeatureExperiment</code> object</a></li>
   </ul></nav>
     </div>
@@ -291,47 +291,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Reload the SpatialFeatureExperiment object if not in the R session already</span></span>
 <span><span class="va">sfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/alabaster.base/man/readObject.html">readObject</a></span><span class="op">(</span><span class="st">"results/day2/02.5_sfe/"</span><span class="op">)</span></span>
-<span><span class="va">sfe</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>class: SpatialFeatureExperiment 
-dim: 18882 32797 
-metadata(3): Samples qc PCA
-assays(2): counts logcounts
-rownames(18882): OR4F5 SAMD11 ... DEPRECATED_ENSG00000291096
-  DEPRECATED_TRIM16L
-rowData names(8): ID Symbol ... residuals hvg
-colnames(32797): 80404 80411 ... 189312 189341
-colData names(37): Sample Barcode ... Leiden Banksy
-reducedDimNames(5): PCA_artifacts PCA PCA_banksy UMAP UMAP_banksy
-mainExpName: NULL
-altExpNames(0):
-spatialCoords names(2) : pxl_col_in_fullres pxl_row_in_fullres
-imgData names(4): sample_id image_id data scaleFactor
-
-unit: full_res_image_pixel
-Geometries:
-colGeometries: centroids (POINT), cellSeg (POLYGON), nucSeg (POLYGON) 
-
-Graphs:
-sample01: </code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Reload the FLEX reference saved in Exercise 1D</span></span>
+<span><span class="va">sfe</span></span>
+<span></span>
+<span><span class="co"># Reload the FLEX reference saved in Exercise 1D</span></span>
 <span><span class="va">ref.sce</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/alabaster.base/man/readObject.html">readObject</a></span><span class="op">(</span><span class="st">"results/day1/01.1d_ref"</span><span class="op">)</span></span>
 <span><span class="va">ref.sce</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>class: SingleCellExperiment 
-dim: 18082 8988 
-metadata(1): Samples
-assays(2): counts logcounts
-rownames(18082): SAMD11 NOC2L ... MT-ND6 MT-CYB
-rowData names(3): ID Symbol Type
-colnames(8988): AAACAAGCAACAGCTAACTTTAGG-1 AAACAAGCAACTGTTCACTTTAGG-1
-  ... TTTGTGAGTCGTTCGAACTTTAGG-1 TTTGTGAGTTTACCGGACTTTAGG-1
-colData names(11): Patient BC ... Barcode sizeFactor
-reducedDimNames(0):
-mainExpName: NULL
-altExpNames(0):</code></pre>
-</div>
 </div>
 </section><section id="deconvolution-with-rctd" class="level2"><h2 class="anchored" data-anchor-id="deconvolution-with-rctd">Deconvolution with RCTD</h2>
 <p>We’ve discussed already at the PCA step that spatial transcriptomics data suffer from a “bleeding” effect. There are segmentation errors, multiple cells can overlap on the slide, and in general transcripts can diffuse locally. All these result in contamination of each cell’s transcriptome with transcripts from other cells.</p>
@@ -347,7 +311,8 @@ altExpNames(0):</code></pre>
 </div>
 <div class="callout-body-container callout-body">
 <p>Try to run the RCTD method on our dataset. You can refer to <a href="https://bioconductor.org/books/release/OSTA/pages/seq-deconvolution.html#rctd">this section of the OSTA book</a> and to the <a href="https://bioconductor.org/packages/release/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html">Bioconductor vignette of spacexr</a> for guidance.</p>
-<p>How do you interpret the results?</p>
+<p>Which value would you use for the argument <code>rctd_mode</code> of the <code><a href="https://rdrr.io/pkg/spacexr/man/runRCTD.html">runRctd()</a></code> function?</p>
+<p>How would you describe and interpret the results?</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -362,17 +327,8 @@ altExpNames(0):</code></pre>
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<!--
-##!!! CHANGED: Bioconductor spacexr API (createRctd() / runRctd() on SummarizedExperiment / SpatialExperiment objects)
-##!!! instead of the GitHub API (Reference() / SpatialRNA() / create.RCTD() / run.RCTD()). Previous code kept below (eval: false).
-##!!! Based on the Bioconductor vignette (https://bioc.r-universe.dev/spacexr/doc/rctd-tutorial.html):
-##!!!   - reference: SummarizedExperiment with a "counts" assay and a cell type column (default "cell_type", set with cell_type_col)
-##!!!   - results: SpatialExperiment with assays "weights", "weights_unconfident", "weights_full" (cell types x cells)
-##!!!     and colData columns spot_class, first_type, second_type (doublet mode)
-##!!! UNTESTED. Sparse in-memory matrices are used for safety; check whether DelayedArray inputs are accepted.
--->
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">$</span><span class="va">Level1</span><span class="op">)</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">$</span><span class="va">Level1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">$</span><span class="va">Level2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">## A minimum number of cells per cell type is required in the reference, so we'll go for Level1 here</span></span>
 <span></span>
@@ -392,19 +348,14 @@ altExpNames(0):</code></pre>
 <span><span class="co">## Preprocess</span></span>
 <span><span class="va">rctd_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/spacexr/man/createRCTD.html">createRctd</a></span><span class="op">(</span><span class="va">spatial_spe</span>, <span class="va">reference_se</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co">## Run RCTD</span></span>
+<span><span class="co">## Run RCTD:</span></span>
 <span><span class="co">## We use here the "doublet" mode to fit at most two cell types per segmented cell, probably this is a reasonable assumption for a high-resolution technology such as Visium HD.</span></span>
 <span><span class="va">results_spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/spacexr/man/runRCTD.html">runRctd</a></span><span class="op">(</span><span class="va">rctd_data</span>, rctd_mode <span class="op">=</span> <span class="st">"doublet"</span>, max_cores <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">results_spe</span></span>
 <span></span>
 <span><span class="co">## Inspect results</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">results_spe</span>, <span class="st">"weights"</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">results_spe</span>, <span class="st">"weights"</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">results_spe</span><span class="op">$</span><span class="va">spot_class</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">## Weights for each cell type</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/spacexr/man/plotAllWeights.html">plotAllWeights</a></span><span class="op">(</span><span class="va">results_spe</span>, r <span class="op">=</span> <span class="fl">20</span>, lwd <span class="op">=</span> <span class="fl">0</span>, title <span class="op">=</span> <span class="st">"RCTD doublet mode"</span><span class="op">)</span></span>
-<span><span class="co">##!!! TODO: adjust the point radius r to the coordinate units (full-resolution pixels)</span></span>
-<span></span>
 <span><span class="co">## Transfer results to the sfe object (some cells may be filtered by RCTD, e.g. low UMI counts)</span></span>
 <span><span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.doublet</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.doublet</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">results_spe</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op">(</span><span class="va">results_spe</span><span class="op">$</span><span class="va">spot_class</span><span class="op">)</span></span>
@@ -419,7 +370,7 @@ altExpNames(0):</code></pre>
 <span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
 <span>                   features <span class="op">=</span> <span class="st">"RCTD.first"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co">##!!! NEW: comparison with the SingleR annotation of Exercise 1D</span></span>
+<span><span class="co">## Comparison with the SingleR annotation of Exercise 1D</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span>SingleR <span class="op">=</span> <span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span>, RCTD <span class="op">=</span> <span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.first</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## Plotting the weights for each cell type</span></span>
@@ -433,7 +384,7 @@ altExpNames(0):</code></pre>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span>nrow<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<!-- NOTE: I had to remove some chached files
+<!-- NOTE: I had to remove some cached files to make runRctd work
 
 ::: {.cell}
 
@@ -448,85 +399,19 @@ bfcremove(bfc, hits$rid)
 
 
 -->
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">##!!! PREVIOUS VERSION (GitHub spacexr), kept for reference</span></span>
-<span><span class="co">## Install latest version from Github</span></span>
-<span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html">install</a></span><span class="op">(</span><span class="st">"dmcable/spacexr"</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ggrajeda/spacexr">spacexr</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">$</span><span class="va">Level2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">## We need a minimum of 25 cells for each cell type in the reference, so we'll go for Level1 here</span></span>
-<span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu">Reference</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span>,</span>
-<span>                       cell_types<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">$</span><span class="va">Level1</span><span class="op">)</span>, nm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                       nUMI<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">ref.sce</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">## Create SpatialRNA object</span></span>
-<span><span class="va">to_annotate</span> <span class="op">&lt;-</span> <span class="fu">SpatialRNA</span><span class="op">(</span>coords<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                          counts<span class="op">=</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span>,</span>
-<span>                          nUMI<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">rctd_data</span> <span class="op">&lt;-</span> <span class="fu">create.RCTD</span><span class="op">(</span><span class="va">to_annotate</span>, <span class="va">reference</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">## Run RCTD</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">run.RCTD</span><span class="op">(</span><span class="va">rctd_data</span>, doublet_mode<span class="op">=</span><span class="st">"doublet"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">## Inspect results</span></span>
-<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">@</span><span class="va">results</span></span>
-<span><span class="co"># normalize the cell type proportions to sum to 1.</span></span>
-<span><span class="va">norm_weights</span> <span class="op">&lt;-</span> <span class="fu">normalize_weights</span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">weights</span><span class="op">)</span></span>
-<span><span class="va">cell_type_names</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">@</span><span class="va">cell_type_info</span><span class="op">$</span><span class="va">info</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span> <span class="co">#list of cell type names</span></span>
-<span></span>
-<span><span class="co"># Plots the confident weights for each cell type as in full_mode (saved as</span></span>
-<span><span class="co"># 'results/cell_type_weights.pdf')</span></span>
-<span><span class="fu">plot_weights</span><span class="op">(</span><span class="va">cell_type_names</span>, <span class="va">to_annotate</span>, <span class="st">"./results/"</span>, <span class="va">norm_weights</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">## Likely "doublets"</span></span>
-<span><span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.doublet</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/row.names.html">row.names</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">results_df</span><span class="op">)</span>, <span class="op">]</span><span class="op">$</span><span class="va">RCTD.doublet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">results_df</span><span class="op">$</span><span class="va">spot_class</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>,</span>
-<span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
-<span>                   features <span class="op">=</span> <span class="st">"RCTD.doublet"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">## Extract major cell type</span></span>
-<span><span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.first</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/row.names.html">row.names</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">results_df</span><span class="op">)</span>, <span class="op">]</span><span class="op">$</span><span class="va">RCTD.first</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">results_df</span><span class="op">$</span><span class="va">first_type</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>,</span>
-<span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
-<span>                   features <span class="op">=</span> <span class="st">"RCTD.first"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">## Plotting the normalized weights for each cell type</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">norm_weights</span><span class="op">)</span>, \<span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">$</span><span class="va">foo</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/row.names.html">row.names</a></span><span class="op">(</span><span class="va">norm_weights</span><span class="op">)</span>, <span class="op">]</span><span class="op">$</span><span class="va">foo</span> <span class="op">&lt;-</span> <span class="va">norm_weights</span><span class="op">[</span>, <span class="va">k</span><span class="op">]</span></span>
-<span>    <span class="va">plt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>, features <span class="op">=</span> <span class="st">"foo"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>      <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html">scale_color_gradientn</a></span><span class="op">(</span>colors<span class="op">=</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/continuous.html">jet</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="va">plt</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html">guides</a></span><span class="op">(</span>fill<span class="op">=</span><span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span>nrow<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<p>Overall there is a very good agreement with SingleR for the annotatiom, but it gets blurrier, and more cells are annotated as “doublets” at the boundaries between anatomical structures</p>
 <!--
-Weird vertical line, esp. visible for epithelial, fibroblast... Is this a tile boundary?
-##!!! NOTE: linked to the new question on tile borders in Exercise 2A
--->
-<!--
-##!!! TODO (notes): "also try other packages such as Cell2location" (Python, would need reticulate/basilisk or a separate Python setup)
-##!!! and "Is this faster? https://github.com/JEFworks-Lab/STdeconvolve" (reference-free deconvolution). Not implemented.
+## TO DO? Try other packages such as:
+- CARD https://bioconductor.org/books/release/OSTA/pages/seq-deconvolution.html#card
+- Cell2location" (Python, would need reticulate/basilisk or a separate Python setup)
+- https://github.com/JEFworks-Lab/STdeconvolve" (reference-free deconvolution)
 -->
 </div>
 </div>
 </div>
-</section><section id="bonus-decontamination-with-split" class="level2"><h2 class="anchored" data-anchor-id="bonus-decontamination-with-split">Bonus: decontamination with SPLIT</h2>
-<!--
-##!!!   - NEW: SPLIT bonus (notes: "Try SPLIT: add as bonus exercise + project?")
--->
-<!--
-##!!! NEW (notes: "Try SPLIT: add as bonus exercise + project?").
-##!!! SPLIT (Bilous et al., Nature Methods 2026, https://doi.org/10.1038/s41592-026-03089-8; https://github.com/bdsc-tds/SPLIT)
-##!!! purifies the counts of each cell using deconvolution results. Since v0.2.0 it accepts any deconvolution result:
-##!!! cells x cell-types weights, genes x cell-types reference, and a primary cell type per cell.
-##!!! Not on Bioconductor: install from GitHub (remotes::install_github("bdsc-tds/SPLIT")) on the course VM.
-##!!! UNTESTED. The SPLIT tutorials use the GitHub spacexr RCTD object (SPLIT::convert_rctd_result_to_purify_input()).
-##!!! The reference built below (mean normalized expression per cell type) is an assumption: check which scale SPLIT expects
-##!!! (see the VisiumHD tutorial: https://github.com/bdsc-tds/SPLIT/blob/main/vignettes/Run_RCTD_and_SPLIT_on_VisiumHD.Rmd).
-##!!! Could also become a project for the "challenging tasks in subgroups" suggested in the participant feedback.
--->
+</section><section id="spatial-bleeding-decontamination-with-split" class="level2"><h2 class="anchored" data-anchor-id="spatial-bleeding-decontamination-with-split">Spatial bleeding decontamination with SPLIT</h2>
+<p>This technical phenomenon in 2D segmented datasets, and is partially confounded to biology since cell-types are not randomly organized on a tissue. See the <a href="https://bioconductor.org/books/release/OSTA/pages/img-segmentation.html#spatial-bleeding">OSTA book chapter</a> discussing this.</p>
+<p>The method SPLIT (<a href="https://doi.org/10.1038/s41592-026-03089-8">Bilous et al., Nature Methods 2026</a>), available from <a href="https://github.com/bdsc-tds/SPLIT">GitHub</a> uses the deconvolution results to purify the counts for each cell.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -538,6 +423,8 @@ Weird vertical line, esp. visible for epithelial, fibroblast... Is this a tile b
 </div>
 <div class="callout-body-container callout-body">
 <p>The <a href="https://github.com/bdsc-tds/SPLIT">SPLIT</a> method uses the deconvolution results to remove the transcripts likely coming from neighboring cells. Run SPLIT on the RCTD results and compare the expression of a few marker genes (e.g., <code>PIGR</code>) before and after purification.</p>
+<p>Try running it using the weights from the RCTD run above.</p>
+<p>Compare the expression of a few clear HVGs or cell-type markers before and after decontamination. What do you observe?</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -553,7 +440,8 @@ Weird vertical line, esp. visible for epithelial, fibroblast... Is this a tile b
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">SPLIT</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># pak::pak("bdsc-tds/SPLIT")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">SPLIT</span><span class="op">)</span> <span class="co"># v0.3</span></span>
 <span></span>
 <span><span class="co">## Genes x cell types reference: mean expression profile of each cell type (proportions of counts)</span></span>
 <span><span class="co">## (sparse computation to avoid a dense genes x cells matrix)</span></span>
@@ -571,25 +459,71 @@ Weird vertical line, esp. visible for epithelial, fibroblast... Is this a tile b
 <span></span>
 <span><span class="va">res_split</span> <span class="op">&lt;-</span> <span class="fu">SPLIT</span><span class="fu">::</span><span class="fu">purify</span><span class="op">(</span></span>
 <span>  counts                <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html">as</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html">counts</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">[</span><span class="va">genes</span>, <span class="va">cells</span><span class="op">]</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span>,</span>
-<span>  reference             <span class="op">=</span> <span class="va">reference_mat</span><span class="op">[</span><span class="va">genes</span>, <span class="op">]</span>,</span>
+<span>  reference             <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">reference_mat</span><span class="op">[</span><span class="va">genes</span>, <span class="op">]</span><span class="op">)</span>,</span>
 <span>  primary_cell_type     <span class="op">=</span> <span class="va">primary</span>,</span>
 <span>  deconvolution_weights <span class="op">=</span> <span class="va">weights</span>,</span>
 <span>  DO_output_sce         <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">res_split</span></span>
 <span></span>
-<span><span class="co">## Compare raw and purified counts of PIGR</span></span>
+<span><span class="co">## Compare raw and purified counts for a few clear cell-type markers</span></span>
 <span><span class="va">sfe_split</span> <span class="op">&lt;-</span> <span class="va">sfe</span><span class="op">[</span><span class="va">genes</span>, <span class="va">cells</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"purified_counts"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">res_split</span>, <span class="st">"purified_counts"</span><span class="op">)</span><span class="op">[</span>, <span class="va">cells</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"PIGR"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"Raw"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"PIGR"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"purified_counts"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"SPLIT"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/ggsce.html">ggcells</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log1p</a></span><span class="op">(</span><span class="va">sum</span><span class="op">)</span>, y<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log1p</a></span><span class="op">(</span><span class="va">sum_split</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density_2d.html">geom_density2d</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co">## PIGR</span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"PIGR"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"Raw"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"PIGR"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"purified_counts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"SPLIT"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
+<span><span class="va">p1</span> <span class="op">/</span> <span class="va">p2</span></span>
+<span></span>
+<span><span class="co">## IGHM</span></span>
+<span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"IGHM"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"Raw"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
+<span><span class="va">p4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"IGHM"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"purified_counts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"SPLIT"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
+<span><span class="va">p3</span> <span class="op">/</span> <span class="va">p4</span></span>
+<span></span>
+<span><span class="co">## Zooming in </span></span>
+<span><span class="va">roi_zoomed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>  xmin <span class="op">=</span> <span class="fl">53000</span>,</span>
+<span>  xmax <span class="op">=</span> <span class="fl">56000</span>,</span>
+<span>  ymin <span class="op">=</span> <span class="fl">11000</span>,</span>
+<span>  ymax <span class="op">=</span> <span class="fl">14000</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">sfe_zoomed</span> <span class="op">&lt;-</span> <span class="va">sfe_split</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sfe_split</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="va">roi_zoomed</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span> <span class="op">&amp;</span></span>
+<span>                        <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sfe_split</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">roi_zoomed</span><span class="op">[[</span><span class="st">"xmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">&amp;</span></span>
+<span>                        <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sfe_split</span><span class="op">)</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="va">roi_zoomed</span><span class="op">[[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">]</span> <span class="op">&amp;</span></span>
+<span>                        <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sfe_split</span><span class="op">)</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">roi_zoomed</span><span class="op">[[</span><span class="st">"ymax"</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">p1b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_zoomed</span>, <span class="st">"PIGR"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"Raw"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
+<span><span class="va">p2b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_zoomed</span>, <span class="st">"PIGR"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"purified_counts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"SPLIT"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p3b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_zoomed</span>, <span class="st">"IGHM"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"Raw"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
+<span><span class="va">p4b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_zoomed</span>, <span class="st">"IGHM"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"purified_counts"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"SPLIT"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
+<span><span class="op">(</span><span class="va">p1b</span> <span class="op">/</span> <span class="va">p2b</span><span class="op">)</span> <span class="op">|</span> <span class="op">(</span><span class="va">p3b</span> <span class="op">/</span> <span class="va">p4b</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
 </div>
 </section><section id="saving-the-final-spatialfeatureexperiment-object" class="level2"><h2 class="anchored" data-anchor-id="saving-the-final-spatialfeatureexperiment-object">Saving the final <code>SpatialFeatureExperiment</code> object</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe</span>, <span class="st">"results/day2/02.4_sfe"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"results/day2/02.6_sfe"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 
