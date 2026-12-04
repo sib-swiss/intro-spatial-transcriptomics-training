@@ -3,9 +3,6 @@ name: Render and publish
 on:
     workflow_dispatch:
     push:
-      # Only trigger on explicit dispatch or freeze file changes (which are committed after local builds)
-      paths:
-        - '_freeze/**'
       branches:
         - main
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
