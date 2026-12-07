@@ -142,18 +142,16 @@ plotSpatialFeature(sfe,
 
 ```
 
-<!-- NOTE: I had to remove some cached files to make runRctd work
+<!-- NOTE: I had to remove some cached files to make runRctd work -->
 ```{r}
-#| eval: false
+#| eval: true
 
 library(BiocFileCache)
 bfc <- BiocFileCache(ask = FALSE)   # default cache; spacexr may use another one (unverified)
 hits <- bfcquery(bfc, "Q", field = "rname")
 hits                                 # check these are the spacexr Q matrices before removing
 bfcremove(bfc, hits$rid)
-```
-
---> 
+``` 
 The object `results_spe` includes relatively self-explanatory `colData` slots (`spot_class`, `first_type`, etc), and 3 assays, which are matrices of estimated cell-type composition weights for each cell: `weights`, `weights_unconfident` and `weights_full`. See https://bioconductor.org/packages/3.24/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html#rctd-results
 
 Overall there is a very good agreement with SingleR for the annotation of the singlets, but it gets blurrier, and more cells are annotated as "doublets" at the boundaries between anatomical structures. We clearly observe that those cells are contaminated with the neighbouring cell types.
@@ -287,10 +285,9 @@ p4b <- plotSpatialFeature(sfe_zoomed, "IGHM", colGeometryName = "cellSeg", exprs
 (p0b /p1b / p2b) | ( p0 / p3b / p4b)
 ```
 
-<!--
 For Xenium, zoomed in area could be
 ```{r day2-4-annotation-7c}
-#| eval: false
+#| eval: true
 
 roi_zoomed <- c(
   xmin = 4000,
@@ -298,9 +295,7 @@ roi_zoomed <- c(
   ymin = 2500,
   ymax = 3000
 )
-```
-
---> 
+``` 
 :::
 
 The method RCTD does not use spatial information to infer the weights for cell-type composition, only a comparison to the provided reference profiles. Thus the SPLIT method used with RCTD weights does not use spatial information either.
