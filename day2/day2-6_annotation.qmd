@@ -289,7 +289,7 @@ p4b <- plotSpatialFeature(sfe_zoomed, "IGHM", colGeometryName = "cellSeg", exprs
 
 <!--
 For Xenium, zoomed in area could be
-```{r day2-4-annotation-7b}
+```{r day2-4-annotation-7c}
 #| eval: false
 
 roi_zoomed <- c(
