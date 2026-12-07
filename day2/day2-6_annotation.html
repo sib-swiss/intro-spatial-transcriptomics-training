@@ -312,7 +312,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container callout-body">
 <p>Try to run the RCTD method on our dataset. You can refer to <a href="https://bioconductor.org/books/release/OSTA/pages/seq-deconvolution.html#rctd">this section of the OSTA book</a> and to the <a href="https://bioconductor.org/packages/release/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html">Bioconductor vignette of spacexr</a> for guidance.</p>
 <p>Which value would you use for the argument <code>rctd_mode</code> of the <code><a href="https://rdrr.io/pkg/spacexr/man/runRCTD.html">runRctd()</a></code> function?</p>
-<p>How would you describe and interpret the results?</p>
+<p>What are the slots of the resulting object including?</p>
+<p>How would you describe and interpret the results? Do they agree with the SingleR annotation results?</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -372,6 +373,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span></span>
 <span><span class="co">## Comparison with the SingleR annotation of Exercise 1D</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span>SingleR <span class="op">=</span> <span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span>, RCTD <span class="op">=</span> <span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.first</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
+<span><span class="co">## Only on singlets</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span>SingleR <span class="op">=</span> <span class="va">sfe</span><span class="op">$</span><span class="va">SingleR_label</span><span class="op">[</span><span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.doublet</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="st">"singlet"</span><span class="op">]</span>, RCTD <span class="op">=</span> <span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.first</span><span class="op">[</span><span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.doublet</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="st">"singlet"</span><span class="op">]</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## Plotting the weights for each cell type</span></span>
 <span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">results_spe</span>, <span class="st">"weights"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -382,7 +385,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span>      <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html">scale_fill_gradientn</a></span><span class="op">(</span>colors<span class="op">=</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/continuous.html">jet</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="va">plt</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span>nrow<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span>nrow<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co">## What is the cell type contributing most to contamination?</span></span>
+<span><span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.second</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.second</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">results_spe</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op">(</span><span class="va">results_spe</span><span class="op">$</span><span class="va">second_type</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span>RCTD_first <span class="op">=</span> <span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.first</span>, RCTD_second <span class="op">=</span> <span class="va">sfe</span><span class="op">$</span><span class="va">RCTD.second</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe</span>,</span>
+<span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
+<span>                   features <span class="op">=</span> <span class="st">"RCTD.second"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <!-- NOTE: I had to remove some cached files to make runRctd work
 
@@ -399,7 +410,8 @@ bfcremove(bfc, hits$rid)
 
 
 -->
-<p>Overall there is a very good agreement with SingleR for the annotatiom, but it gets blurrier, and more cells are annotated as “doublets” at the boundaries between anatomical structures</p>
+<p>The object <code>results_spe</code> includes relatively self-explanatory <code>colData</code> slots (<code>spot_class</code>, <code>first_type</code>, etc), and 3 assays, which are matrices of estimated cell-type composition weights for each cell: <code>weights</code>, <code>weights_unconfident</code> and <code>weights_full</code>. See https://bioconductor.org/packages/3.24/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html#rctd-results</p>
+<p>Overall there is a very good agreement with SingleR for the annotation of the singlets, but it gets blurrier, and more cells are annotated as “doublets” at the boundaries between anatomical structures. We clearly observe that those cells are contaminated with the neighbouring cell types.</p>
 <!--
 ## TO DO? Try other packages such as:
 - CARD https://bioconductor.org/books/release/OSTA/pages/seq-deconvolution.html#card
@@ -411,7 +423,7 @@ bfcremove(bfc, hits$rid)
 </div>
 </section><section id="spatial-bleeding-decontamination-with-split" class="level2"><h2 class="anchored" data-anchor-id="spatial-bleeding-decontamination-with-split">Spatial bleeding decontamination with SPLIT</h2>
 <p>This technical phenomenon in 2D segmented datasets, and is partially confounded to biology since cell-types are not randomly organized on a tissue. See the <a href="https://bioconductor.org/books/release/OSTA/pages/img-segmentation.html#spatial-bleeding">OSTA book chapter</a> discussing this.</p>
-<p>The method SPLIT (<a href="https://doi.org/10.1038/s41592-026-03089-8">Bilous et al., Nature Methods 2026</a>), available from <a href="https://github.com/bdsc-tds/SPLIT">GitHub</a> uses the deconvolution results to purify the counts for each cell.</p>
+<p>The method SPLIT (<a href="https://doi.org/10.1038/s41592-026-03089-8">Bilous et al., Nature Methods 2026</a>), available from <a href="https://github.com/bdsc-tds/SPLIT">GitHub</a> uses deconvolution results to purify the counts for each cell.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -422,9 +434,10 @@ bfcremove(bfc, hits$rid)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The <a href="https://github.com/bdsc-tds/SPLIT">SPLIT</a> method uses the deconvolution results to remove the transcripts likely coming from neighboring cells. Run SPLIT on the RCTD results and compare the expression of a few marker genes (e.g., <code>PIGR</code>) before and after purification.</p>
-<p>Try running it using the weights from the RCTD run above.</p>
-<p>Compare the expression of a few clear HVGs or cell-type markers before and after decontamination. What do you observe?</p>
+<p>How does the SPLIT method use spatial information?</p>
+<p>Run SPLIT using the RCTD deconvolution weights. Which matrix of cell-type weights from RCTD would you use?</p>
+<p>Compare the expression of a few clear HVGs or cell-type markers (e.g., <code>PIGR</code>) before and after decontamination. What do you observe?</p>
+<p>Try out the new option <code>DO_remove_residual_contamination = TRUE</code>. Do you see any difference?</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -454,7 +467,9 @@ bfcremove(bfc, hits$rid)
 <span><span class="co">## Inputs from the RCTD results</span></span>
 <span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">results_spe</span><span class="op">)</span></span>
 <span><span class="va">genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">sfe</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">reference_mat</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">weights</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">results_spe</span>, <span class="st">"weights"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>          <span class="co"># cells x cell types</span></span>
+<span><span class="va">weights</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">results_spe</span>, <span class="st">"weights_unconfident"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>  </span>
+<span><span class="co"># or if you only want to decontaminate the doublets: </span></span>
+<span><span class="co"># weights &lt;- t(as.matrix(assay(results_spe, "weights")))</span></span>
 <span><span class="va">primary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op">(</span><span class="va">results_spe</span><span class="op">$</span><span class="va">first_type</span><span class="op">)</span>, <span class="va">cells</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res_split</span> <span class="op">&lt;-</span> <span class="fu">SPLIT</span><span class="fu">::</span><span class="fu">purify</span><span class="op">(</span></span>
@@ -470,6 +485,16 @@ bfcremove(bfc, hits$rid)
 <span><span class="va">sfe_split</span> <span class="op">&lt;-</span> <span class="va">sfe</span><span class="op">[</span><span class="va">genes</span>, <span class="va">cells</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"purified_counts"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">res_split</span>, <span class="st">"purified_counts"</span><span class="op">)</span><span class="op">[</span>, <span class="va">cells</span><span class="op">]</span></span>
 <span></span>
+<span><span class="co">## Which cells are corrected?</span></span>
+<span><span class="va">sfe_split</span><span class="op">$</span><span class="va">purification_status</span> <span class="op">&lt;-</span> <span class="va">res_split</span><span class="op">$</span><span class="va">purification_status</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">sfe_split</span><span class="op">$</span><span class="va">purification_status</span>, <span class="va">sfe_split</span><span class="op">$</span><span class="va">RCTD.doublet</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_split</span>,</span>
+<span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
+<span>                   features <span class="op">=</span> <span class="st">"purification_status"</span><span class="op">)</span></span>
+<span></span>
+<span></span>
+<span><span class="co">## Change in the library size</span></span>
+<span><span class="va">sfe_split</span><span class="op">$</span><span class="va">sum_split</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">res_split</span>, <span class="st">"purified_counts"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/scater/man/ggsce.html">ggcells</a></span><span class="op">(</span><span class="va">sfe_split</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log1p</a></span><span class="op">(</span><span class="va">sum</span><span class="op">)</span>, y<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log1p</a></span><span class="op">(</span><span class="va">sum_split</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density_2d.html">geom_density2d</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -503,6 +528,12 @@ bfcremove(bfc, hits$rid)
 <span>                        <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sfe_split</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">roi_zoomed</span><span class="op">[[</span><span class="st">"xmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">&amp;</span></span>
 <span>                        <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sfe_split</span><span class="op">)</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="va">roi_zoomed</span><span class="op">[[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">]</span> <span class="op">&amp;</span></span>
 <span>                        <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">sfe_split</span><span class="op">)</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">roi_zoomed</span><span class="op">[[</span><span class="st">"ymax"</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">p0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_zoomed</span>,</span>
+<span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
+<span>                   features <span class="op">=</span> <span class="st">"purification_status"</span><span class="op">)</span></span>
+<span><span class="va">p0b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_zoomed</span>,</span>
+<span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
+<span>                   features <span class="op">=</span> <span class="st">"RCTD.doublet"</span><span class="op">)</span></span>
 <span><span class="va">p1b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_zoomed</span>, <span class="st">"PIGR"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"Raw"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
@@ -516,11 +547,33 @@ bfcremove(bfc, hits$rid)
 <span><span class="va">p4b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Voyager/man/plotSpatialFeature.html">plotSpatialFeature</a></span><span class="op">(</span><span class="va">sfe_zoomed</span>, <span class="st">"IGHM"</span>, colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>, exprs_values <span class="op">=</span> <span class="st">"purified_counts"</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="st">"SPLIT"</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html">scale_fill_distiller</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="fl">1</span>, trans <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span>
-<span><span class="op">(</span><span class="va">p1b</span> <span class="op">/</span> <span class="va">p2b</span><span class="op">)</span> <span class="op">|</span> <span class="op">(</span><span class="va">p3b</span> <span class="op">/</span> <span class="va">p4b</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span></span>
+<span><span class="op">(</span><span class="va">p0b</span> <span class="op">/</span><span class="va">p1b</span> <span class="op">/</span> <span class="va">p2b</span><span class="op">)</span> <span class="op">|</span> <span class="op">(</span> <span class="va">p0</span> <span class="op">/</span> <span class="va">p3b</span> <span class="op">/</span> <span class="va">p4b</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!--
+For Xenium, zoomed in area could be
+
+::: {.cell}
+
+```{.r .cell-code}
+roi_zoomed <- c(
+  xmin = 4000,
+  xmax = 4500,
+  ymin = 2500,
+  ymax = 3000
+)
+```
+:::
+
+
+-->
 </div>
 </div>
 </div>
-</div>
+<p>The method RCTD does not use spatial information to infer the weights for cell-type composition, only a comparison to the provided reference profiles. Thus the SPLIT method used with RCTD weights does not use spatial information either.</p>
+<p>If the matrix <code>weights</code> from RCTD is used, only the profile of the confident doublets will be purified, so the effect of decontamination should be very low for this slide.</p>
+<p>If <code>weights_unconfident</code> is used, every cell should decontaminated, and we observbe this effect quite clearly, although some remaining contaminating counts seem to be present…</p>
+<p>Some genes are not specific to any of the cell types assigned to a given cell. This residual contamination from cell types entirely absent from the local deconvolution model cannot be resolved through proportional redistribution and persists in the purified profile. This should be addressed by the option <code>DO_remove_residual_contamination</code>.</p>
 </section><section id="saving-the-final-spatialfeatureexperiment-object" class="level2"><h2 class="anchored" data-anchor-id="saving-the-final-spatialfeatureexperiment-object">Saving the final <code>SpatialFeatureExperiment</code> object</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"results/day2/02.6_sfe"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
