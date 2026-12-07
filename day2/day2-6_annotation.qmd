@@ -65,8 +65,9 @@ Try to run the RCTD method on our dataset. You can refer to [this section of the
 
 Which value would you use for the argument `rctd_mode` of the `runRctd()` function?
 
-How would you describe and interpret the results?
+What are the slots of the resulting object including?
 
+How would you describe and interpret the results? Do they agree with the SingleR annotation results?
 :::
 
 :::{.callout-tip collapse="true"}
@@ -117,6 +118,8 @@ plotSpatialFeature(sfe,
 
 ## Comparison with the SingleR annotation of Exercise 1D
 table(SingleR = sfe$SingleR_label, RCTD = sfe$RCTD.first, useNA = "ifany")
+## Only on singlets
+table(SingleR = sfe$SingleR_label[sfe$RCTD.doublet %in% "singlet"], RCTD = sfe$RCTD.first[sfe$RCTD.doublet %in% "singlet"], useNA = "ifany")
 
 ## Plotting the weights for each cell type
 w <- t(as.matrix(assay(results_spe, "weights")))
@@ -128,6 +131,15 @@ lapply(colnames(w), \(k) {
     plt + ggtitle(k)
 }) |>
   wrap_plots(nrow=3)
+
+## What is the cell type contributing most to contamination?
+sfe$RCTD.second <- NA
+sfe$RCTD.second[match(colnames(results_spe), colnames(sfe))] <- as.character(results_spe$second_type)
+table(RCTD_first = sfe$RCTD.first, RCTD_second = sfe$RCTD.second, useNA = "ifany")
+plotSpatialFeature(sfe,
+                   colGeometryName = "cellSeg",
+                   features = "RCTD.second")
+
 ```
 
 <!-- NOTE: I had to remove some cached files to make runRctd work
@@ -142,7 +154,9 @@ bfcremove(bfc, hits$rid)
 ```
 
 --> 
-Overall there is a very good agreement with SingleR for the annotatiom, but it gets blurrier, and more cells are annotated as "doublets" at the boundaries between anatomical structures
+The object `results_spe` includes relatively self-explanatory `colData` slots (`spot_class`, `first_type`, etc), and 3 assays, which are matrices of estimated cell-type composition weights for each cell: `weights`, `weights_unconfident` and `weights_full`. See https://bioconductor.org/packages/3.24/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html#rctd-results
+
+Overall there is a very good agreement with SingleR for the annotation of the singlets, but it gets blurrier, and more cells are annotated as "doublets" at the boundaries between anatomical structures. We clearly observe that those cells are contaminated with the neighbouring cell types.
 
 <!--
 ## TO DO? Try other packages such as:
@@ -157,16 +171,18 @@ Overall there is a very good agreement with SingleR for the annotatiom, but it g
 
 This technical phenomenon in 2D segmented datasets, and is partially confounded to biology since cell-types are not randomly organized on a tissue. See the [OSTA book chapter](https://bioconductor.org/books/release/OSTA/pages/img-segmentation.html#spatial-bleeding) discussing this.
 
-The method SPLIT ([Bilous et al., Nature Methods 2026](https://doi.org/10.1038/s41592-026-03089-8)), available from [GitHub](https://github.com/bdsc-tds/SPLIT) uses the deconvolution results to purify the counts for each cell.
+The method SPLIT ([Bilous et al., Nature Methods 2026](https://doi.org/10.1038/s41592-026-03089-8)), available from [GitHub](https://github.com/bdsc-tds/SPLIT) uses deconvolution results to purify the counts for each cell.
 
 :::{.callout-important}
 ## Bonus exercise
 
-The [SPLIT](https://github.com/bdsc-tds/SPLIT) method uses the deconvolution results to remove the transcripts likely coming from neighboring cells. Run SPLIT on the RCTD results and compare the expression of a few marker genes (e.g., `PIGR`) before and after purification.
+How does the SPLIT method use spatial information? 
 
-Try running it using the weights from the RCTD run above. 
+Run SPLIT using the RCTD deconvolution weights. Which matrix of cell-type weights from RCTD would you use?
 
-Compare the expression of a few clear HVGs or cell-type markers before and after decontamination. What do you observe?
+Compare the expression of a few clear HVGs or cell-type markers (e.g., `PIGR`) before and after decontamination. What do you observe?
+
+Try out the new option `DO_remove_residual_contamination = TRUE`. Do you see any difference?
 :::
 
 :::{.callout-tip collapse="true"}
@@ -187,7 +203,9 @@ rownames(reference_mat) <- rownames(ref.sce)
 ## Inputs from the RCTD results
 cells <- colnames(results_spe)
 genes <- intersect(rownames(sfe), rownames(reference_mat))
-weights <- t(as.matrix(assay(results_spe, "weights")))          # cells x cell types
+weights <- t(as.matrix(assay(results_spe, "weights_unconfident")))  
+# or if you only want to decontaminate the doublets: 
+# weights <- t(as.matrix(assay(results_spe, "weights")))
 primary <- setNames(as.character(results_spe$first_type), cells)
 
 res_split <- SPLIT::purify(
@@ -203,6 +221,16 @@ res_split
 sfe_split <- sfe[genes, cells]
 assay(sfe_split, "purified_counts") <- assay(res_split, "purified_counts")[, cells]
 
+## Which cells are corrected?
+sfe_split$purification_status <- res_split$purification_status
+table(sfe_split$purification_status, sfe_split$RCTD.doublet)
+plotSpatialFeature(sfe_split,
+                   colGeometryName = "cellSeg",
+                   features = "purification_status")
+
+
+## Change in the library size
+sfe_split$sum_split <- colSums(assay(res_split, "purified_counts"))
 ggcells(sfe_split, aes(x=log1p(sum), y=log1p(sum_split))) + 
   geom_point(alpha = 0.5) + 
   geom_density2d()
@@ -236,6 +264,12 @@ sfe_zoomed <- sfe_split[, spatialCoords(sfe_split)[, 1] >= roi_zoomed[["xmin"]] 
                         spatialCoords(sfe_split)[, 1] <= roi_zoomed[["xmax"]] &
                         spatialCoords(sfe_split)[, 2] >= roi_zoomed[["ymin"]] &
                         spatialCoords(sfe_split)[, 2] <= roi_zoomed[["ymax"]]]
+p0 <- plotSpatialFeature(sfe_zoomed,
+                   colGeometryName = "cellSeg",
+                   features = "purification_status")
+p0b <- plotSpatialFeature(sfe_zoomed,
+                   colGeometryName = "cellSeg",
+                   features = "RCTD.doublet")
 p1b <- plotSpatialFeature(sfe_zoomed, "PIGR", colGeometryName = "cellSeg", exprs_values = "counts") + 
   ggtitle("Raw") +
   scale_fill_distiller(palette = "Blues", direction = 1, trans = "log1p")
@@ -249,11 +283,33 @@ p3b <- plotSpatialFeature(sfe_zoomed, "IGHM", colGeometryName = "cellSeg", exprs
 p4b <- plotSpatialFeature(sfe_zoomed, "IGHM", colGeometryName = "cellSeg", exprs_values = "purified_counts") + 
   ggtitle("SPLIT") + 
   scale_fill_distiller(palette = "Blues", direction = 1, trans = "log1p")
-(p1b / p2b) | (p3b / p4b)
+
+(p0b /p1b / p2b) | ( p0 / p3b / p4b)
 ```
 
+<!--
+For Xenium, zoomed in area could be
+```{r day2-4-annotation-7b}
+#| eval: false
 
+roi_zoomed <- c(
+  xmin = 4000,
+  xmax = 4500,
+  ymin = 2500,
+  ymax = 3000
+)
+```
+
+--> 
 :::
+
+The method RCTD does not use spatial information to infer the weights for cell-type composition, only a comparison to the provided reference profiles. Thus the SPLIT method used with RCTD weights does not use spatial information either.
+
+If the matrix `weights` from RCTD is used, only the profile of the confident doublets will be purified, so the effect of decontamination should be very low for this slide.
+
+If `weights_unconfident` is used, every cell should decontaminated, and we observbe this effect quite clearly, although some remaining contaminating counts seem to be present...
+
+Some genes are not specific to any of the cell types assigned to a given cell. This residual contamination from cell types entirely absent from the local deconvolution model cannot be resolved through proportional redistribution and persists in the purified profile. This should be addressed by the option `DO_remove_residual_contamination`.
 
 ## Saving the final `SpatialFeatureExperiment` object
 
