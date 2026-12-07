@@ -16,9 +16,9 @@ title: "Course schedule"
 | block 2 | 10:45 | 11:45 | Segmentation | Ivan Berest | \- | [link](../assets/pdf/03_segmentation.pdf) |  |
 | block 3 | 11:45 | 12:30 | Lecture: pre-processing, and data structure | Deepak Tanwar | \- | [link](../assets/pdf/04_datastr.pdf) |  |
 | break | 12:30 | 13:30 | Lunch |  | \- |  |  |
-| block 3 | 1:30 | 3:00 | Exercise: setup and data structure | Deepak Tanwar, Julien Roux | Visium HD binned, Xenium, Visium HD segmented |  | [Setup](../day1/day1-0_setup.qmd), [Exercise 1A](../day1/day1-1a_SpatialExperiment.qmd), [Exercise 1B](../day1/day1-1b_SpatialFeatureExperiment.qmd), [Exercise 1C](../day1/day1-1c_visium_HD_segmented.qmd), [Exercise 1D](../day1/day1-1d_annotation.qmd) |
-| break | 3:00 | 3:30 | Coffee break |  | \- |  |  |
-| block 4 | 3:30 | 5:00 | Quality control (sequencing-based) | Deepak Tanwar, Julien Roux | Visium HD | [link](../assets/pdf/05_qc_seq.pdf) | [Exercise 2A](../day1/day1-2a_spotsweeper_qc_segmented.qmd) |
+| block 3 | 13:30 | 15:00 | Exercise: setup and data structure | Deepak Tanwar, Julien Roux | Visium HD binned, Xenium, Visium HD segmented |  | [Setup](../day1/day1-0_setup.qmd), [Exercise 1A](../day1/day1-1a_SpatialExperiment.qmd), [Exercise 1B](../day1/day1-1b_SpatialFeatureExperiment.qmd), [Exercise 1C](../day1/day1-1c_visium_HD_segmented.qmd), [Exercise 1D](../day1/day1-1d_annotation.qmd) |
+| break | 15:00 | 15:30 | Coffee break |  | \- |  |  |
+| block 4 | 15:30 | 17:00 | Quality control (sequencing-based) | Deepak Tanwar, Julien Roux | Visium HD | [link](../assets/pdf/05_qc_seq.pdf) | [Exercise 2A](../day1/day1-2a_spotsweeper_qc_segmented.qmd) |
 
 
 ## Day 2
@@ -30,12 +30,12 @@ title: "Course schedule"
 | break | 10:30 | 11:00 | Coffee break |  | \- |  |  |
 | block 2 | 11:00 | 12:00 | Normalization and scaling | Deepak Tanwar, Julien Roux | P2 CRC Visium HD and Xenium | [link](../assets/pdf/07_norm_scale.pdf) | [Exercise 3A](../day2/day2-3a_normalization_visium_segmented.qmd), [Exercise 3B](../day2/day2-3b_normalization_xenium.qmd) |
 | block 3 | 12:00 | 12:30 | Lecture: feature selection, dimensionality reduction | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/08_feature_selection_dim_red.pdf) |  |
-| break | 12:30 | 1:30 | Lunch |  | \- |  |  |
-| block 3 | 1:30 | 2:30 | Exercise: feature selection, dimensionality reduction | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 4](../day2/day2-4_feature_dimred.qmd) |
-| block 4 | 2:30 | 3:00 | Lecture: clustering | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/09_clustering.pdf) |  |
-| break | 3:00 | 3:30 | Coffee break |  | \- |  |  |
-| block 4 | 3:30 | 4:15 | Exercise: clustering and visualization | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 5](../day2/day2-5_clustering_find_markers.qmd) |
-| block 5 | 4:15 | 5:15 | Exercise: deconvolution & decontamination | Ivan Berest, Julien Roux | single-cell reference; dataset to be confirmed |  | [Exercise 6](../day2/day2-6_annotation.qmd) |
+| break | 12:30 | 13:30 | Lunch |  | \- |  |  |
+| block 3 | 13:30 | 14:30 | Exercise: feature selection, dimensionality reduction | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 4](../day2/day2-4_feature_dimred.qmd) |
+| block 4 | 14:30 | 15:00 | Lecture: clustering | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/09_clustering.pdf) |  |
+| break | 15:00 | 15:30 | Coffee break |  | \- |  |  |
+| block 4 | 15:30 | 16:15 | Exercise: clustering and visualization | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 5](../day2/day2-5_clustering_find_markers.qmd) |
+| block 5 | 16:15 | 17:15 | Exercise: deconvolution & decontamination | Ivan Berest, Julien Roux | single-cell reference; dataset to be confirmed |  | [Exercise 6](../day2/day2-6_annotation.qmd) |
 
 ## Day 3
 
@@ -46,6 +46,6 @@ title: "Course schedule"
 | break | 10:15 | 10:45 | Coffee break |  | \- |  |  |
 | block 2 | 10:45 | 12:30 | Multi-scale analysis | Samuel Gunz | P2 CRC Visium HD | | [Exercise 8](../day3/day3-1_spatial_stats.qmd) |
 | break | 12:30 | 13:30 | Lunch |  | \- |  |  |
-| block 3 | 1:30 | 3:00 | SVG and DSP for spatial data | Peiying Cai | P1 CRC, P5 CRC, P3 NAT, P5 NAT (Visium HD) | | [Exercise 9](../day3/day3-2_differential_spatial_pattern.qmd) |
-| break | 3:00 | 3:30 | Coffee break |  | \- |  |  |
-| post-course | 4:45 | 5:00 | Post-course information | David Francisco | \- | [link](../assets/pdf/14_post_course.pdf) |  |
+| block 3 | 13:30 | 15:00 | SVG and DSP for spatial data | Peiying Cai | P1 CRC, P5 CRC, P3 NAT, P5 NAT (Visium HD) | | [Exercise 9](../day3/day3-2_differential_spatial_pattern.qmd) |
+| break | 15:00 | 15:30 | Coffee break |  | \- |  |  |
+| post-course | 16:45 | 17:00 | Post-course information | David Francisco | \- | [link](../assets/pdf/14_post_course.pdf) |  |
