@@ -22,7 +22,7 @@ jobs:
 
       - name: Build site
         run: |
-          quarto render --no-execute
+          quarto render --use-freezer
       
       - name: Setup Pages
         uses: actions/configure-pages@v5
