@@ -1,21 +1,21 @@
 name: Render and publish
 
 on:
-    workflow_dispatch:
-    push:
-      branches:
-        - main
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 jobs:
   publish-site:
     runs-on: ubuntu-24.04-arm
+
     container:
       image: sibswiss/training-intro-spatial-transcriptomics-rstudio:latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -23,31 +23,23 @@ jobs:
       - name: Build site
         run: |
           quarto render --no-execute
-      
+
       - name: Copy frozen figures to site
         run: |
-          # Copy all _freeze figure directories to _site
           find _freeze -type d -name "figure-html" | while read dir; do
             target_dir="_site/$(echo $dir | sed 's|_freeze/||;s|/figure-html||')_files/figure-html"
             mkdir -p "$target_dir"
             cp "$dir"/* "$target_dir/" 2>/dev/null || true
           done
-      
+
       - name: Inject figures into HTML
         run: python3 inject_figures.py
-      
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: '_site/'
-      
+
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         if: github.ref == 'refs/heads/main'
         with:
-            github_token: ${{ secrets.GITHUB_TOKEN }}
-            publish_branch: gh-pages
-            publish_dir: ./_site
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./_site
+

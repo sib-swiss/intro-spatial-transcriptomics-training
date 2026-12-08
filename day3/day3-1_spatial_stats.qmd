@@ -263,12 +263,15 @@ plotLocalResult(
 We can also filter on the p-values for non-significant cells 
 
 ```{r day3-1-spatial-stats-13}
+#| eval: false
+
 localResults(sfe)[["localmoran"]][["PIGR"]] <- 
   localResults(sfe)[["localmoran"]][["PIGR"]] |>
   mutate(locClust = ifelse(`-log10p_adj` > -log10(0.05), as.character(mean), "non-siginificant"))
 ```
 
 ```{r day3-1-spatial-stats-14}
+#| eval: false
 #| fig-width: 7
 #| fig-height: 7
 plotLocalResult(
