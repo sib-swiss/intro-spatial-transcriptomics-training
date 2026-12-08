@@ -395,14 +395,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span>                   colGeometryName <span class="op">=</span> <span class="st">"cellSeg"</span>,</span>
 <span>                   features <span class="op">=</span> <span class="st">"RCTD.second"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<!-- NOTE: I had to remove some cached files to make runRctd work -->
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">BiocFileCache</span><span class="op">)</span></span>
-<span><span class="va">bfc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocFileCache/man/BiocFileCache-class.html">BiocFileCache</a></span><span class="op">(</span>ask <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># default cache; spacexr may use another one (unverified)</span></span>
-<span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocFileCache/man/BiocFileCache-class.html">bfcquery</a></span><span class="op">(</span><span class="va">bfc</span>, <span class="st">"Q"</span>, field <span class="op">=</span> <span class="st">"rname"</span><span class="op">)</span></span>
-<span><span class="va">hits</span>                                 <span class="co"># check these are the spacexr Q matrices before removing</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/BiocFileCache/man/BiocFileCache-class.html">bfcremove</a></span><span class="op">(</span><span class="va">bfc</span>, <span class="va">hits</span><span class="op">$</span><span class="va">rid</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
 <p>The object <code>results_spe</code> includes relatively self-explanatory <code>colData</code> slots (<code>spot_class</code>, <code>first_type</code>, etc), and 3 assays, which are matrices of estimated cell-type composition weights for each cell: <code>weights</code>, <code>weights_unconfident</code> and <code>weights_full</code>. See https://bioconductor.org/packages/3.24/bioc/vignettes/spacexr/inst/doc/rctd-tutorial.html#rctd-results</p>
 <p>Overall there is a very good agreement with SingleR for the annotation of the singlets, but it gets blurrier, and more cells are annotated as “doublets” at the boundaries between anatomical structures. We clearly observe that those cells are contaminated with the neighbouring cell types.</p>
 <!--
@@ -446,7 +438,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># pak::pak("bdsc-tds/SPLIT")</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># pak::pak("bdsc-tds/SPLIT")</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">SPLIT</span><span class="op">)</span> <span class="co"># v0.3</span></span>
 <span></span>
 <span><span class="co">## Genes x cell types reference: mean expression profile of each cell type (proportions of counts)</span></span>
@@ -543,9 +535,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span></span>
 <span><span class="op">(</span><span class="va">p0b</span> <span class="op">/</span><span class="va">p1b</span> <span class="op">/</span> <span class="va">p2b</span><span class="op">)</span> <span class="op">|</span> <span class="op">(</span> <span class="va">p0</span> <span class="op">/</span> <span class="va">p3b</span> <span class="op">/</span> <span class="va">p4b</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>For Xenium, zoomed in area could be</p>
+<p><em>NOTE:</em> For Xenium, the zoomed-in area could be:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roi_zoomed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roi_zoomed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
 <span>  xmin <span class="op">=</span> <span class="fl">4000</span>,</span>
 <span>  xmax <span class="op">=</span> <span class="fl">4500</span>,</span>
 <span>  ymin <span class="op">=</span> <span class="fl">2500</span>,</span>
@@ -561,7 +553,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Some genes are not specific to any of the cell types assigned to a given cell. This residual contamination from cell types entirely absent from the local deconvolution model cannot be resolved through proportional redistribution and persists in the purified profile. This should be addressed by the option <code>DO_remove_residual_contamination</code>.</p>
 </section><section id="saving-the-final-spatialfeatureexperiment-object" class="level2"><h2 class="anchored" data-anchor-id="saving-the-final-spatialfeatureexperiment-object">Saving the final <code>SpatialFeatureExperiment</code> object</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"results/day2/02.6_sfe"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">alabaster.sfe</span><span class="fu">::</span><span class="fu">saveObject</span><span class="op">(</span><span class="va">sfe_split</span>, <span class="st">"results/day2/02.6_sfe"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 
