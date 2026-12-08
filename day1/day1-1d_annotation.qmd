@@ -74,12 +74,16 @@ In the previous practicals, from the H&E image and the PIGR expression plots we 
 We will start by loading the segmented Visium HD dataset stored in the `SpatialFeatureExperiment` object generated in `Exercise 1C`.
 
 ```{r day1-1d-annotation-2}
+#| eval: !expr file.exists("results/day1/01.1c_sfe_visium/")
+
 # Reload the SpatialFeatureExperiment object if not in the R session already
 sfe <- readObject("results/day1/01.1c_sfe_visium/")
 sfe
 ```
 
 ```{r day1-1d-annotation-2b}
+#| eval: !expr exists("sfe") && !is.null(sfe)
+
 # Remove the lowres image because its external pointer becomes invalid
 # after loading from alabaster, causing saveObject to fail later.
 # The image is already saved in the 1c object and not needed for 1d analyses.

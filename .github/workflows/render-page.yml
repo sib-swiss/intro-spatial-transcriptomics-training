@@ -33,6 +33,9 @@ jobs:
             cp "$dir"/* "$target_dir/" 2>/dev/null || true
           done
       
+      - name: Inject figures into HTML
+        run: python3 inject_figures.py
+      
       - name: Setup Pages
         uses: actions/configure-pages@v5
       
