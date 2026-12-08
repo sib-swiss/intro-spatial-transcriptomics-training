@@ -22,16 +22,7 @@ jobs:
 
       - name: Build site
         run: |
-          quarto render --no-execute
-      
-      - name: Copy frozen figures to site
-        run: |
-          # Copy all _freeze figure directories to _site
-          find _freeze -type d -name "figure-html" | while read dir; do
-            target_dir="_site/$(echo $dir | sed 's|_freeze/||;s|/figure-html||')_files/figure-html"
-            mkdir -p "$target_dir"
-            cp "$dir"/* "$target_dir/" 2>/dev/null || true
-          done
+          rm -rf results/ && quarto render --use-freezer
       
       - name: Setup Pages
         uses: actions/configure-pages@v5
