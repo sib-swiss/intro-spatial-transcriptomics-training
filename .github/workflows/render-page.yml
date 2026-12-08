@@ -21,23 +21,10 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Build site
-        run: |
-          quarto render --no-execute
-
-      - name: Copy frozen figures to site
-        run: |
-          find _freeze -type d -name "figure-html" | while read dir; do
-            target_dir="_site/$(echo $dir | sed 's|_freeze/||;s|/figure-html||')_files/figure-html"
-            mkdir -p "$target_dir"
-            cp "$dir"/* "$target_dir/" 2>/dev/null || true
-          done
-
-      - name: Inject figures into HTML
-        run: python3 inject_figures.py
+        run: quarto render
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
-        if: github.ref == 'refs/heads/main'
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
