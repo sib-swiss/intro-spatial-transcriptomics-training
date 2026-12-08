@@ -1,20 +1,15 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-<meta charset="UTF-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>Exercise 9: Differential Analysis – Spatial Transcriptomics</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -69,14 +64,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../assets/SIB_logo.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-1981c2c22ee14895ba5a110b61766fab.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-416d0afab5eaf77b6e3abee7d4113ad9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
@@ -259,19 +255,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
-<div class="quarto-figure quarto-figure-center" style="margin: 1rem 0;">
-<figure class="figure">
-  <img src="day3/day3-2_differential_spatial_pattern_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" alt="">
-</figure>
-<figure class="figure">
-  <img src="day3/day3-2_differential_spatial_pattern_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" alt="">
-</figure>
-<figure class="figure">
-  <img src="day3/day3-2_differential_spatial_pattern_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" alt="">
-</figure>
-</div>
-<header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
 <h1 class="title">Exercise 9: Differential Analysis</h1>
 </div>
 
@@ -316,9 +300,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="load-preprocessed-data" class="level2"><h2 class="anchored" data-anchor-id="load-preprocessed-data">Load preprocessed data</h2>
 <p>We will work with the same VisiumHD dataset from the human colon cancer study <a href="https://www.nature.com/articles/s41588-025-02193-3">recently published</a>. Here we use a subsetted dataset containing 4 slides from three patients (P1CRC, P5CRC, P3NAT, and P5NAT), representing either colorectal carcinoma (CRC) or normal adjacent tissue (NAT), all with pre-computed clusters.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/alabaster.base/man/readObject.html">readObject</a></span><span class="op">(</span><span class="st">"data/day3/03.1_sfeMultNorm"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Extract sample labels</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/alabaster.base/man/readObject.html">readObject</a></span><span class="op">(</span><span class="st">"data/day3/03.1_sfeMultNorm"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>&gt;&gt;&gt; Reading SpatialExperiment</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>&gt;&gt;&gt; Reading colgeometries</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Extract sample labels</span></span>
 <span><span class="va">sample_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">[[</span><span class="st">"sample_id"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># Create a sample indicator matrix</span></span>
@@ -347,12 +336,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <code>cluster</code>: spatial domain labels</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">condition</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>DataFrame with 3 rows and 7 columns
+                                      row       col  cluster condition
+                                &lt;integer&gt; &lt;integer&gt; &lt;factor&gt;  &lt;factor&gt;
+s_016um_00145_00029-1.Normal_P5       145        29       3     Normal
+s_016um_00165_00109-1.Normal_P5       165       109       9     Normal
+s_016um_00188_00060-1.Normal_P5       188        60       10    Normal
+                                  sample_id array_row array_col
+                                &lt;character&gt; &lt;integer&gt; &lt;integer&gt;
+s_016um_00145_00029-1.Normal_P5   Normal_P5       145        29
+s_016um_00165_00109-1.Normal_P5   Normal_P5       165       109
+s_016um_00188_00060-1.Normal_P5   Normal_P5       188        60</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">condition</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Cancer Normal 
+ 29064  27056 </code></pre>
+</div>
 </div>
 <p>Visualize clusters for each sample.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">samples</span>, \<span class="op">(</span><span class="va">.</span><span class="op">)</span></span>
 <span>       <span class="fu"><a href="https://rdrr.io/pkg/ggspavis/man/plotCoords.html">plotCoords</a></span><span class="op">(</span><span class="va">spe</span><span class="op">[</span>, <span class="va">spe</span><span class="op">$</span><span class="va">sample_id</span> <span class="op">==</span> <span class="va">.</span><span class="op">]</span>,</span>
 <span>                  annotate<span class="op">=</span><span class="st">"cluster"</span>,</span>
@@ -363,6 +370,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_color_manual</a></span><span class="op">(</span>values<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu">pals</span><span class="fu">::</span><span class="fu"><a href="https://kwstat.github.io/pals/reference/discrete.html">trubetskoy</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">&amp;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day3-2_differential_spatial_pattern_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="384"></p>
+</figure>
+</div>
+</div>
 </div>
 </section><section id="despace" class="level2"><h2 class="anchored" data-anchor-id="despace">DESpace</h2>
 <section id="global-test" class="level3"><h3 class="anchored" data-anchor-id="global-test">Global test</h3>
@@ -372,11 +395,61 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>This may take a few minutes to run. While it is running, take a look at the <a href="https://peicai.github.io/DESpace/articles/DSP.html">package vignette</a>.</p>
 </blockquote>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res_edgeR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://peicai.github.io/DESpace/reference/dsp_test.html">dsp_test</a></span><span class="op">(</span><span class="va">spe</span>,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res_edgeR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://peicai.github.io/DESpace/reference/dsp_test.html">dsp_test</a></span><span class="op">(</span><span class="va">spe</span>,</span>
 <span>                      cluster_col <span class="op">=</span> <span class="st">"cluster"</span>,</span>
 <span>                      sample_col <span class="op">=</span> <span class="st">"sample_id"</span>,</span>
 <span>                      condition_col <span class="op">=</span> <span class="st">"condition"</span>,</span>
 <span>                      verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Using 'dsp_test' for spatial variable pattern genes detection.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Filter low quality clusters: </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Cluster levels to keep: 0, 2, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 16, 17</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>using unknown matrix fallback for 'HDF5ArraySeed'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Design model: row names represent sample names, followed by underscores and cluster names.</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            (Intercept) conditionNormal cluster_id10 cluster_id11 cluster_id13
+Cancer_P1_0           1               0            0            0            0
+Cancer_P5_0           1               0            0            0            0
+            cluster_id14 cluster_id16 cluster_id17 cluster_id2 cluster_id3
+Cancer_P1_0            0            0            0           0           0
+Cancer_P5_0            0            0            0           0           0
+            cluster_id4 cluster_id5 cluster_id6 cluster_id8 cluster_id9
+Cancer_P1_0           0           0           0           0           0
+Cancer_P5_0           0           0           0           0           0
+            conditionNormal:cluster_id10 conditionNormal:cluster_id11
+Cancer_P1_0                            0                            0
+Cancer_P5_0                            0                            0
+            conditionNormal:cluster_id13 conditionNormal:cluster_id14
+Cancer_P1_0                            0                            0
+Cancer_P5_0                            0                            0
+            conditionNormal:cluster_id16 conditionNormal:cluster_id17
+Cancer_P1_0                            0                            0
+Cancer_P5_0                            0                            0
+            conditionNormal:cluster_id2 conditionNormal:cluster_id3
+Cancer_P1_0                           0                           0
+Cancer_P5_0                           0                           0
+            conditionNormal:cluster_id4 conditionNormal:cluster_id5
+Cancer_P1_0                           0                           0
+Cancer_P5_0                           0                           0
+            conditionNormal:cluster_id6 conditionNormal:cluster_id8
+Cancer_P1_0                           0                           0
+Cancer_P5_0                           0                           0
+            conditionNormal:cluster_id9
+Cancer_P1_0                           0
+Cancer_P5_0                           0</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>calcNormFactors has been renamed to normLibSizes</code></pre>
+</div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -410,19 +483,59 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Extract gene-level results</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Extract gene-level results</span></span>
 <span><span class="va">dsp_global</span> <span class="op">&lt;-</span> <span class="va">res_edgeR</span><span class="op">$</span><span class="va">gene_results</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">dsp_global</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Count significant DSP genes (at 5% FDR significance level)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">dsp_global</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;=</span> <span class="fl">0.05</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Top 3 DSP genes</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">dsp_global</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          gene_id logFC.conditionNormal.cluster_id10
+SPIB         SPIB                           3.431289
+ADAMTSL1 ADAMTSL1                          -2.563174
+SLITRK6   SLITRK6                           3.662532
+         logFC.conditionNormal.cluster_id11 logFC.conditionNormal.cluster_id13
+SPIB                              -5.972778                         -0.3320409
+ADAMTSL1                          -1.180444                          6.4257374
+SLITRK6                           -5.099448                          0.5478834
+         logFC.conditionNormal.cluster_id14 logFC.conditionNormal.cluster_id16
+SPIB                               6.168458                         -5.8221866
+ADAMTSL1                           5.989991                         -3.2963389
+SLITRK6                           -6.551771                          0.5230245
+         logFC.conditionNormal.cluster_id17 logFC.conditionNormal.cluster_id2
+SPIB                              0.5079186                         -1.193760
+ADAMTSL1                         -1.9537620                         -3.390552
+SLITRK6                           7.0525169                          3.060257
+         logFC.conditionNormal.cluster_id3 logFC.conditionNormal.cluster_id4
+SPIB                              1.090849                         2.0751770
+ADAMTSL1                         -2.713356                        -2.5254615
+SLITRK6                           2.607082                         0.9073989
+         logFC.conditionNormal.cluster_id5 logFC.conditionNormal.cluster_id6
+SPIB                              5.157687                         -0.507043
+ADAMTSL1                         -3.247155                         -1.409972
+SLITRK6                           3.160862                          2.234490
+         logFC.conditionNormal.cluster_id8 logFC.conditionNormal.cluster_id9
+SPIB                              3.130009                          2.330858
+ADAMTSL1                         -4.228531                         -2.516468
+SLITRK6                           5.448334                         -1.101106
+           logCPM        F       PValue        FDR
+SPIB     5.873793 5.402754 2.809600e-06 0.03110959
+ADAMTSL1 5.379773 5.420206 5.136139e-06 0.03110959
+SLITRK6  5.185589 4.888189 9.465481e-06 0.03175667</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Count significant DSP genes (at 5% FDR significance level)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">dsp_global</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;=</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+FALSE  TRUE 
+12107     7 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Top 3 DSP genes</span></span>
 <span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">dsp_global</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">gs</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "SPIB"     "ADAMTSL1" "SLITRK6" </code></pre>
+</div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">samples</span>, \<span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">samples</span>, \<span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># Subset to sample s</span></span>
 <span>  <span class="va">spe_j</span> <span class="op">&lt;-</span> <span class="va">spe</span><span class="op">[</span>, <span class="va">spe</span><span class="op">$</span><span class="va">sample_id</span> <span class="op">==</span> <span class="va">s</span><span class="op">]</span></span>
 <span>  </span>
@@ -451,10 +564,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span>  </span>
 <span>  <span class="co"># combine the cluster plot and 3 gene plots</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">p_cluster</span>, <span class="va">p_genes</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">plots_flat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">plots</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.
+Scale for colour is already present.
+Adding another scale for colour, which will replace the existing scale.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">plots_flat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">plots</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span><span class="va">plots_flat</span>, ncol <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day3-2_differential_spatial_pattern_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -463,7 +615,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The global test tells us which genes show different spatial patterns globally, but it does not tell us which clusters drive the differences.</p>
 <p>To identify the key spatial domain where expression changes across conditions, we use <code><a href="https://peicai.github.io/DESpace/reference/individual_dsp.html">DESpace::individual_dsp()</a></code>, which performs domain-specific DSP tests.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Focus on one cluster to decrease runtime in this exercise</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Focus on one cluster to decrease runtime in this exercise</span></span>
 <span><span class="va">spe</span><span class="op">$</span><span class="va">c8</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="va">spe</span><span class="op">$</span><span class="va">cluster</span> <span class="op">==</span> <span class="st">"8"</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dsp_clu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://peicai.github.io/DESpace/reference/individual_dsp.html">individual_dsp</a></span><span class="op">(</span><span class="va">spe</span>,</span>
 <span>                      cluster_col <span class="op">=</span> <span class="st">"c8"</span>,</span>
@@ -471,6 +623,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span>                      condition_col <span class="op">=</span> <span class="st">"condition"</span>,</span>
 <span>                      filter_gene <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                      test <span class="op">=</span> <span class="st">"LRT"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Conducting tests for layer '0' against all other layers.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>using unknown matrix fallback for 'HDF5ArraySeed'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Design model: row names represent sample names, followed by underscores and cluster names.</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                (Intercept) conditionNormal cluster_id0
+Cancer_P1_Other           1               0           0
+Cancer_P5_Other           1               0           0
+                conditionNormal:cluster_id0
+Cancer_P1_Other                           0
+Cancer_P5_Other                           0</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>calcNormFactors has been renamed to normLibSizes</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Conducting tests for layer '1' against all other layers.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>using unknown matrix fallback for 'HDF5ArraySeed'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Design model: row names represent sample names, followed by underscores and cluster names.</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                (Intercept) conditionNormal cluster_id1
+Cancer_P1_Other           1               0           0
+Cancer_P5_Other           1               0           0
+                conditionNormal:cluster_id1
+Cancer_P1_Other                           0
+Cancer_P5_Other                           0</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>calcNormFactors has been renamed to normLibSizes</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Returning results</code></pre>
+</div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -501,20 +696,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Select cluster id (because after binarization cluster 8 = "1")</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Select cluster id (because after binarization cluster 8 = "1")</span></span>
 <span><span class="va">id_clu</span> <span class="op">&lt;-</span> <span class="st">"1"</span></span>
 <span></span>
 <span><span class="co"># DSP results for cluster 8</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">dsp_clu</span><span class="op">[[</span><span class="va">id_clu</span><span class="op">]</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co"># dsp_clu[["1"]] stores DSP genes for cluster 8  (after binarization)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">dsp_clu</span><span class="op">[[</span><span class="va">id_clu</span><span class="op">]</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          gene_id      logFC   logCPM       LR       PValue          FDR
+PTGER3     PTGER3 -11.169531 3.342487 29.29157 6.226599e-08 0.0007542903
+OGN           OGN  -5.401620 5.400259 27.78484 1.355842e-07 0.0008212335
+SIGLEC10 SIGLEC10   2.580773 5.693757 25.35995 4.756912e-07 0.0019208410
+COL12A1   COL12A1  -2.520161 7.053918 24.58019 7.128088e-07 0.0021587415
+PPP1R1B   PPP1R1B  -3.449097 7.789589 23.62477 1.170709e-06 0.0028363945</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># dsp_clu[["1"]] stores DSP genes for cluster 8  (after binarization)</span></span>
 <span><span class="co"># dsp_clu[["0"]] stores DSP genes for all other regions (not useful here)</span></span>
 <span><span class="co"># If full clusters are used originally, dsp_clu[["8"]] would store cluster 8 results</span></span>
 <span></span>
 <span><span class="co"># Select the 4th-ranked DSP gene</span></span>
 <span><span class="op">(</span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">dsp_clu</span><span class="op">[[</span><span class="va">id_clu</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "COL12A1"</code></pre>
+</div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Rotate slices</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Rotate slices</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html">spatialCoords</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">spe</span><span class="op">$</span><span class="va">row</span> <span class="op">&lt;-</span> <span class="va">spe</span><span class="op">$</span><span class="va">pxl_col_in_fullres</span></span>
 <span><span class="va">spe</span><span class="op">$</span><span class="va">col</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">spe</span><span class="op">$</span><span class="va">pxl_row_in_fullres</span></span>
@@ -538,8 +744,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">""</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span> </span>
 <span>  </span>
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="va">plot</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span><span class="va">plots</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html">plot_layout</a></span><span class="op">(</span>guides <span class="op">=</span> <span class="st">'collect'</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Coordinate system already present.
+ℹ Adding new coordinate system, which will replace the existing one.
+Coordinate system already present.
+ℹ Adding new coordinate system, which will replace the existing one.
+Coordinate system already present.
+ℹ Adding new coordinate system, which will replace the existing one.
+Coordinate system already present.
+ℹ Adding new coordinate system, which will replace the existing one.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html">wrap_plots</a></span><span class="op">(</span><span class="va">plots</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html">plot_layout</a></span><span class="op">(</span>guides <span class="op">=</span> <span class="st">'collect'</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">ggtitle</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="day3-2_differential_spatial_pattern_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
 </div>
 <p>In CRC samples, COL12A1 shows higher expression in cluster 8 and covers a larger region. In normal samples, its expression is weaker and more limited.</p>
 <p>Cluster 8 might correspond to a stromal region that becomes expanded or remodeled in CRC. <code><a href="https://peicai.github.io/DESpace/reference/individual_dsp.html">individual_dsp()</a></code> helps identify which spatial domain shows condition-specific changes in gene expression.</p>
@@ -561,7 +783,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Clear your environment:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/rm.html">rm</a></span><span class="op">(</span>list <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ls.html">ls</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/rm.html">rm</a></span><span class="op">(</span>list <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ls.html">ls</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/gc.html">gc</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">.rs.restartR</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -658,7 +880,7 @@ Important
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/sib-swiss\.github\.io\/intro-spatial-transcriptomics-training\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
