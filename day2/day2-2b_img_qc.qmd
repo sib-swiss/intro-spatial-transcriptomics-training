@@ -17,7 +17,7 @@ knitr::opts_chunk$set(cache.lazy = FALSE)
 Imaging-based spatial transcriptomics platforms require specific quality control steps because of the specific technology they use. Three sources of error are specific to imaging-based ST and shape the QC strategy:
 
 - **Background / non-specific signal** — probes from the targeted panel can bind off-target, and the optical decoding can miscall a transcript. Xenium ships dedicated negative controls that let us measure this noise floor directly. See this nice paper critically assessing the off-target probes [Hallinan et al., 2026](https://elifesciences.org/articles/107070). 
-- **Segmentation quality** — the cell and nucleus boundaries are inferredm and over- and under-segmentation, anucleate cells, and bordering artifacts can corrupt downstream counts.
+- **Segmentation quality** — the cell and nucleus boundaries are inferred and over- and under-segmentation, anucleate cells, and bordering artifacts can corrupt downstream counts.
 - **Spatial context** — artifacts such as tissue-edge cells, isolated debris, and field-of-view seams are invisible to per-cell metrics alone; they reveal themselves only when QC values are mapped back onto tissue.
 
 ::: callout-note
@@ -58,7 +58,6 @@ library(scales)
 library(patchwork)
 library(dplyr)
 library(BiocNeighbors)
-library(arrow)
 library(alabaster.sfe)
 ```
 
@@ -94,19 +93,13 @@ sfe <- sfe[, colSums(counts(sfe)) != 0]
 sfe
 ```
 
-<!-- TO DO?
-- save the object after annotation (1D Bonus) and load it here? This would be nice to have the cell type info available
-- We could also remove the cells with no count at all alreadu in 1B
--->
-
-
 ## Negative probes
 
 The Xenium platform includes several categories of control features. They are flagged in `rowData(sfe)$Type` and each allows us to estimate a different source of noise:
 
 - **Negative Control Probe** — real probes targeting non-biological sequences. Their counts estimate the probe-level background, mainly non-specific hybridization, with a smaller contribution from decoding error.
-- **Negative Control Codeword** — valid codewords deliberately left unassigned to any gene; no probe should ever produce them, so their counts measure decoding / optical error alone. These are used to calibrate the per-transcript quality scores.
-- **Unassigned Codeword** — leftover unused codeword space with no assigned probe. Counts should be negligible; reported for completeness rather than used as a primary QC metric.
+- **Negative Control Codeword** — valid codewords deliberately left unassigned to any gene; no real transcript should ever produce them, so their counts measure decoding / optical errors alone. They are also used to calibrate the per-transcript quality scores (`qv`).
+- **Unassigned Codeword** — unused codeword space with no assigned probe (slots reserved for custom genes). Counts should be negligible; reported for completeness rather than used as a primary QC metric.
 
 Looking at a couple of features per category:
 
@@ -119,24 +112,27 @@ as.data.frame(rowData(sfe)) |>
   dplyr::select(feature, Type)
 ```
 
-We build a logical index for each control category. These indices are reused below, both to compute per-cell background and to exclude controls when counting "real" signal.
+Next we build a logical index for each control category. These indices are reused below, both to compute per-cell background and to exclude controls when counting "real" signal.
 
 ```{r day2-2b-img-qc-4}
-# get indices of probe controls
+# get indices of negative probes (hybridisation background)
 is_neg <- rowData(sfe)$Type == "Negative Control Probe"
 print(paste0("Probe controls in the data: ", sum(is_neg)))
 
-# get indices of probe controls
+# get indices of negative codewords (decoding error)
 is_neg2 <- rowData(sfe)$Type == "Negative Control Codeword"
 print(paste0("Decoding controls in the data: ", sum(is_neg2)))
 
-# get indices of genomic DNA control
+# get indices of unassigned codewords (unused codewords)
 is_blank <- rowData(sfe)$Type == "Unassigned Codeword"
-print(paste0("gDNA controls in the data: ", sum(is_blank)))
+print(paste0("Unassigned codewords in the data: ", sum(is_blank)))
 
-# assign all negative control indices to one vector
+# assign all negative controls indices to one vector
 is_any_neg <- is_blank | is_neg | is_neg2
-table(is_any_neg)
+# features per class
+c(negProbe = sum(is_neg), negCodeword = sum(is_neg2),
+  unassigned = sum(is_blank), any_neg = sum(is_any_neg),
+  genes = sum(!is_any_neg))
 ```
 
 The function `quickRnaQc.se()` (from `scrapper`) computes, for every cell, the total counts and the fraction of counts falling into each subset.
@@ -160,7 +156,7 @@ plotColDataHistogram(sfe, cols_use, bins = 100) +
     scale_x_log10() 
 ```
 
-Plotting the absolute per-cell sums for each category, informs on the raw magnitude of background counts; most cells should have only a handful of negative control counts.
+Xenium also reports the absolute number of control counts per cell, in the `*_counts` columns that come from `cells.csv`. Plotting the absolute per-cell sums for each category, informs on the raw magnitude of background counts; most cells should have only a handful of control counts.
 
 ```{r day2-2b-img-qc-10}
 cols_use <- names(colData(sfe))[str_detect(names(colData(sfe)), "probe|codeword_counts$")]
@@ -170,7 +166,7 @@ plotColDataHistogram(sfe, cols_use, ncol = 2) +
   scale_y_log10() 
 ```
 
-Mapping the background back to the slide is the real test: random optical/hybridisation noise should be spatially uniform. If suspicious cells cluster in a region or along a seam, this indicates a localized artifact (e.g., tissue fold, focus problem) rather than generic noise. Here we flag cells above 10% negative control probes counts.
+Mapping the background back to the slide is the real test: random optical/hybridisation noise should be spatially uniform. If suspicious cells cluster in a region or along a seam, this indicates a localized artifact (e.g., tissue fold, focus problem) rather than generic noise. Here we flag cells above 10% negative controls counts.
 
 ```{r day2-2b-img-qc-11}
 sfe$more_neg <- sfe$subset.proportion.any_neg > 0.1
@@ -192,7 +188,7 @@ sfe$more_neg <- sfe$subset.proportion.any_neg > ____
 
 plotQCmetrics(sfe,
   metric = "subset.proportion.any_neg", outliers = "more_neg",
-  point_size = 1,` stroke = 0.5) +
+  point_size = 1, stroke = 0.5) +
   scale_fill_distiller(palette = "Blues", direction = 1, limits = c(0, ____))
 ```
 
@@ -221,23 +217,24 @@ We can also go below the cell level and look at where the negative transcripts p
 neg_features <- as.character(rownames(sfe)[is_any_neg])
 
 tx <- arrow::read_parquet(
-  "data/Human_Colon_Cancer_P2/xenium/outs/transcripts.parquet"
+  "data/Human_Colon_Cancer_P2/xenium/outs/transcripts.parquet",
+  col_select = c(feature_name, cell_id, x_location, y_location, qv)
 )
-
+tx$feature_name <- as.character(tx$feature_name)
 tx_neg <- tx[tx$feature_name %in% neg_features, ]
 
 # plot only cached small object
 ggplot(tx_neg, aes(x_location, y_location)) +
   geom_bin2d(binwidth = 30) +
-  scale_fill_distiller(palette = "Blues", direction = 1) +
+  scale_fill_distiller(palette = "Blues", direction = 1) + 
   labs(x = NULL, y = NULL)
 
 gc()
 ```
 
-The negative-control signal is low across the entire tissue (most bins are pale, in the single digits), and cleanly outlines the tissue footprint, with the off-tissue area essentially empty.
+The control signal is low across the entire tissue (most bins are pale, in the single digits), and cleanly outlines the tissue footprint, with the off-tissue area essentially empty.
 
-The denser bins are not random: they coincide with morphologically crowded regions, see for example the folded edge along the left margin, or the structure in the lower-right. Cells with higher transcript complexity could also lead to more non-specific binding and misdecoding since more amplified product leads to more non-specific binding and misdecoding.
+The denser bins are not random: they coincide with morphologically crowded regions, see for example the folded edge along the left margin, or the structure in the lower-right. Areas with more transcripts also produce more control counts, because more amplified product means more chances for non-specific binding and decoding errors.
 
 Crucially, there are no straight lines, regular grids, or isolated bright squares in empty space, so there is no sign of field-of-view stitching seams or discrete optical artifacts.
 
@@ -267,7 +264,7 @@ tx |>
 
 ## Cell quality
 
-Now we turn to the cells themselves. Note that the QC metrics add in the `colData` by `scrapper` included the control feature, so we recompute them after excluding every control feature.
+Now we turn to the cells themselves. Note that the QC metrics added in the `colData` by `scrapper` included the control features, so we recompute them after excluding every control feature.
 
 Because the panel size can differ across Xenium runs, we also calculate the **panel-normalised** versions (`*_normed`), which make these metrics comparable across datasets.
 
@@ -329,10 +326,10 @@ gc()
 # Fraction below Q20
 mean(tx$qv < 20)
 
-# Lowest-confidence real genes (drop control features by their name prefixes)
+# Lowest-confidence real genes
+neg_features <- rownames(sfe)[is_any_neg]
 tx |>
-  filter(!str_detect(feature_name,
-                     "^(NegControl|UnassignedCodeword|BLANK|antisense|DeprecatedCodeword)")) |>
+  filter(!feature_name %in% neg_features) |>
   group_by(feature_name) |>
   summarise(mean_qv = mean(qv), n = n(), .groups = "drop") |>
   arrange(mean_qv) |>
@@ -375,7 +372,7 @@ plotGeometry(sfe, colGeometryName = c("cellSeg", "nucSeg"), fill = FALSE,
              dark = TRUE, image_id = NULL, bbox = roi_zoomed)
 ```
 
-The nucleus-to-cell ratio (`prop_nuc`) is a compact segmentation-quality summary. Values near 1 mean that a "cell" is essentially just composed of a nucleus, potentially indicating a failed cytoplasm segmentation. Very low values can indicate over-extended cell boundaries.
+The nucleus-to-cell area ratio (`prop_nuc`) summarises segmentation, but how to read it depends on how the cell boundaries were made. With **nuclear expansion**, each nucleus is grown outwards by a fixed distance (by default 5 µm) and cut where it meets its neighbours. `prop_nuc` then mostly reflects how crowded the tissue is: densely packed cells have values close to 1, isolated cells have low values. With **stain-based segmentation** (membrane or interior stain), the cell boundary follows the real cell outline, and `prop_nuc` says more about segmentation quality. Values near 1 point to a missing cytoplasm, and very low values to boundaries that extend too far.
 
 ```{r day2-2b-img-qc-23}
 colData(sfe)$prop_nuc <- sfe$nucleus_area / sfe$cell_area
@@ -424,12 +421,11 @@ plotGeometry(sfe, colGeometryName = c("cellSeg", "nucSeg"), fill = FALSE,
              dark = TRUE, image_id = NULL, bbox = roi_zoomed)
 ```
 
-<!-- TO DO: What do you conclude about this? Ask the students or tell them directly? -->
 
 ::: callout-important
 ### Exercise 4
 
-In the `nCounts`vs. `cell_area` pairwise plot, counts and cell area were overall positively correlated. Investigate the outlier cells with very high counts in a small area, which would be candidate for doublets or contamination. Cells with large areas and few counts are candidate for merged or empty segments. Flag scuhg outliers and check where they are located in the tissue.
+In the `nCounts` vs. `cell_area` pairwise plot, counts and cell area were overall positively correlated. Investigate the outlier cells with very high counts in a small area, which would be candidate for doublets or contamination. Cells with large areas and few counts are candidate for merged or empty segments. Flag outliers and check where they are located in the tissue.
 
 :::
 
@@ -460,6 +456,61 @@ plotSpatialFeature(sfe, "dense_outlier", colGeometryName = "cellSeg")
 ```
 
 Spatial clustering of these outliers suggests a segmentation artifact rather than genuinely dense cell types.
+:::
+
+
+::: callout-important
+### Bonus exercise 5 (only if you ran Exercise 1D)
+
+If you loaded the annotated object from Exercise 1D, `colData(sfe)` contains a cell-type label. Plot the main QC metrics (`nCounts`, `nGenes`, `cell_area`, counts per area and `subset.proportion.any_neg`) by cell type. Do all cell types have similar values? Which cell types would a single global cutoff, such as `nCounts >= 10`, affect most?
+:::
+
+:::{.callout-tip collapse="true"}
+### Answer
+
+```{r day2-2b-img-qc-28b}
+ct_col <- "SingleR_label"   # adjust to the column name used in 1D
+has_ct <- ct_col %in% names(colData(sfe))
+if (!has_ct) message("No cell-type column found: run Exercise 1D first.")
+```
+
+```{r day2-2b-img-qc-28c}
+#| eval: !expr has_ct
+#| fig-width: 10
+#| fig-height: 12
+metrics <- c("nCounts", "nGenes", "cell_area", "subset.proportion.any_neg")
+
+df <- as.data.frame(colData(sfe)[, c(ct_col, metrics, "nucleus_area")])
+df$counts_per_area <- df$nCounts / df$cell_area
+
+df |>
+  dplyr::select(-nucleus_area) |>
+  tidyr::pivot_longer(-all_of(ct_col), names_to = "metric") |>
+  ggplot(aes(x = .data[[ct_col]], y = value)) +
+  geom_violin(scale = "width", fill = "gray90", colour = "gray60") +
+  geom_boxplot(width = 0.15, outlier.shape = NA) +
+  facet_wrap(~ metric, scales = "free_y", ncol = 1) +
+  scale_y_continuous(transform = "log1p") +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+To see which cell types the filters in the final section would hit hardest, we compute the share of cells failing each criterion per cell type:
+
+```{r day2-2b-img-qc-28d}
+#| eval: !expr has_ct
+df |>
+  group_by(.data[[ct_col]]) |>
+  summarise(n_cells         = n(),
+            pct_low_counts  = round(100 * mean(nCounts < 10), 1),
+            pct_low_genes   = round(100 * mean(nGenes < 5), 1),
+            pct_high_neg    = round(100 * mean(subset.proportion.any_neg > 0.05), 1),
+            pct_no_nucleus  = round(100 * mean(is.na(nucleus_area)), 1)) |>
+  arrange(desc(pct_low_counts))
+```
+
+QC metrics differ between cell types for biological reasons. Cell types that are only weakly covered by the panel also show a higher proportion of control counts, simply because they have fewer real counts to divide by.
+
 :::
 
 ## Spatial outlier detection
@@ -500,11 +551,10 @@ We should perform QC at the gene-level. We compare each gene's mean and variance
 rowData(sfe)$means <- rowMeans(counts(sfe))
 rowData(sfe)$vars <- rowVars(counts(sfe))
 rowData(sfe)$is_neg <- rowData(sfe)$Type != "Gene Expression"
-plotRowData(sfe, x = "means", y = "is_neg") +
-    scale_y_log10() 
+plotRowData(sfe, x = "is_neg", y = "means") + scale_y_log10() 
 ```
 
-Under pure technical (Poisson) noise, variance should equal the mean. Negative controls should follow that trend, while real genes carrying biological signal are usually overdispersed, and the `y=x` line.
+Under purely technical (Poisson) noise, a feature's variance equals its mean. Negative controls should therefore fall along the red `y = x` line. Real genes that carry biological signal are usually overdispersed and sit above it.
 
 ```{r day2-2b-img-qc-32}
 plotRowData(sfe, x="means", y="vars", color_by = "is_neg") +
@@ -522,7 +572,7 @@ All QC metrics computed above will now be used to filter the final object. We de
 Reporting the cells passing each criterion *individually* and then *jointly* shows where most of the filtering happens.
 
 ```{r day2-2b-img-qc-33}
-qc_keep <- sfe$subset.proportion.any_neg < 5 &# low background
+qc_keep <- sfe$subset.proportion.any_neg < 0.05 &# low background
            sfe$nCounts >= 10 &                # enough real signal
            sfe$nGenes  >= 5  &                # enough detected genes
            sfe$has_nuclei &                   # nucleus was segmented
@@ -532,13 +582,13 @@ qc_keep <- sfe$subset.proportion.any_neg < 5 &# low background
 data.frame(
   criterion = c("neg % < 5", "nCounts >= 10", "nGenes >= 5",
                 "has_nuclei", "main_tissue", "ALL combined"),
-  cells_passing = c(sum(sfe$subsets_any_neg_percent < 5,na.rm = TRUE),
+  cells_passing = c(sum(sfe$subset.proportion.any_neg < 0.05,na.rm = TRUE),
                     sum(sfe$nCounts >= 10),
                     sum(sfe$nGenes  >= 5),
                     sum(sfe$has_nuclei),
                     sum(sfe$main_tissue),
                     sum(qc_keep)),
-  pct = round(100 * c(sum(sfe$subsets_any_neg_percent < 5,na.rm = TRUE),
+  pct = round(100 * c(sum(sfe$subset.proportion.any_neg < 0.05,na.rm = TRUE),
                       sum(sfe$nCounts >= 10),
                       sum(sfe$nGenes  >= 5),
                       sum(sfe$has_nuclei),
@@ -548,10 +598,11 @@ data.frame(
 
 # Subset the object
 sfe.f <- sfe[, qc_keep]
+# remove control features 
+sfe.f <- sfe.f[!is_any_neg, ]
 sfe.f
 ```
 
-<!-- TO DO: No filtering of genes? -->
 
 ## Save the object
 
@@ -581,5 +632,3 @@ gc()
 - The **mean–variance** plot relative to negative controls separates informative genes from those indistinguishable from background.
 
 :::
-
-
