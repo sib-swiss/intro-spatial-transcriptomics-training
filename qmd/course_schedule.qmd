@@ -26,7 +26,7 @@ title: "Course schedule"
 | block | start | end | topic | instructors | dataset | presentation | exercise |
 |----|----|----|----|----|----|----|----|
 | recap | 9:00 | 9:15 | Recap from day 1 | David Francisco | \- |  |  |
-| block 1 | 9:15 | 10:30 | Quality control (image-based) | Ivan Berest | Xenium | [link](../assets/pdf/06_qc_img.pdf) |  [Exercise 2B](../day2/day2-2b_img_qc.qmd) |
+| block 1 | 9:15 | 10:30 | Quality control (image-based) | Ivan Berest | Xenium | \- |  [Exercise 2B](../day2/day2-2b_img_qc.qmd) |
 | break | 10:30 | 11:00 | Coffee break |  | \- |  |  |
 | block 2 | 11:00 | 12:00 | Normalization and scaling | Deepak Tanwar, Julien Roux | P2 CRC Visium HD and Xenium | [link](../assets/pdf/07_norm_scale.pdf) | [Exercise 3A](../day2/day2-3a_normalization_visium_segmented.qmd), [Exercise 3B](../day2/day2-3b_normalization_xenium.qmd) |
 | block 3 | 12:00 | 12:30 | Lecture: feature selection, dimensionality reduction | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/08_feature_selection_dim_red.pdf) |  |
@@ -35,7 +35,7 @@ title: "Course schedule"
 | block 4 | 14:30 | 15:00 | Lecture: clustering | David Francisco | P2 CRC Visium HD | [link](../assets/pdf/09_clustering.pdf) |  |
 | break | 15:00 | 15:30 | Coffee break |  | \- |  |  |
 | block 4 | 15:30 | 16:15 | Exercise: clustering and visualization | David Francisco, Julien Roux | P2 CRC Visium HD |  | [Exercise 5](../day2/day2-5_clustering_find_markers.qmd) |
-| block 5 | 16:15 | 17:15 | Exercise: deconvolution & decontamination | Ivan Berest, Julien Roux | single-cell reference; dataset to be confirmed | [link](../assets/pdf/10_annotation.pdf) | [Exercise 6](../day2/day2-6_annotation.qmd) |
+| block 5 | 16:15 | 17:15 | Exercise: deconvolution & decontamination | Ivan Berest, Julien Roux | single-cell reference; dataset to be confirmed | \- | [Exercise 6](../day2/day2-6_annotation.qmd) |
 
 ## Day 3
 
