@@ -8,6 +8,8 @@ execute:
   warning: false
 ---
 
+
+
 ```{r day3-1-spatial-stats-2}
 knitr::opts_chunk$set(cache.lazy = FALSE)
 ```
@@ -184,6 +186,8 @@ Change this cutoff to a more stringent one. What do you conclude about the quali
 
 ```{r day2-2b-img-qc-11b}
 #| eval: false
+
+
 sfe$more_neg <- sfe$subset.proportion.any_neg > ____
 
 plotQCmetrics(sfe,

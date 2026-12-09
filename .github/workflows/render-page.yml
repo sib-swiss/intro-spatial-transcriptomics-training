@@ -1,4 +1,4 @@
-name: Render and publish
+name: Quarto Publish
 
 on:
   workflow_dispatch:
@@ -6,27 +6,24 @@ on:
     branches:
       - main
 
-permissions:
-  contents: write
-
 jobs:
-  publish-site:
-    runs-on: ubuntu-24.04-arm
+  publish:
+    runs-on: ubuntu-latest
 
-    container:
-      image: sibswiss/training-intro-spatial-transcriptomics-rstudio:latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
-      - name: Build site
-        run: quarto render
+      - name: Setup Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
 
-      - name: Deploy
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Render and Publish
+        uses: quarto-dev/quarto-actions/publish@v2
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ./_site
+          target: gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
